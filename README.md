@@ -5,7 +5,7 @@
 <h1 align="center">Thuế TNCN 2026</h1>
 
 <p align="center">
-  <strong>Công cụ tính thuế thu nhập cá nhân Việt Nam toàn diện nhất</strong>
+  <strong>Tính thuế, bảo hiểm và lương ở Việt Nam, so sánh mức đang áp dụng với mức từ 2027</strong>
 </p>
 
 <p align="center">
@@ -39,15 +39,15 @@
 
 ## Giới thiệu
 
-**Thuế TNCN 2026** là ứng dụng web giúp người lao động Việt Nam tính toán, so sánh và tối ưu thuế thu nhập cá nhân. Hỗ trợ các quy định của Luật Thuế TNCN số 109/2025/QH15 (sửa đổi bởi Luật số 09/2026/QH16), NĐ 253/2026/NĐ-CP và TT 87/2026/TT-BTC; biểu 5 bậc và giảm trừ gia cảnh mới áp dụng từ **kỳ tính thuế 2026** (01/01/2026) cho thu nhập từ tiền lương, tiền công.
+**Thuế TNCN 2026** là web app tính thuế, bảo hiểm, lương cho người đi làm, hộ kinh doanh và doanh nghiệp nhỏ ở Việt Nam. Phép tính chạy ngay trên trình duyệt, không cần đăng ký. Mỗi mức thuế gắn với ngày hiệu lực, nên cùng một con số có thể xem theo quy định hôm nay hoặc theo quy định từ 2027 trở đi.
 
 ### Điểm nổi bật
 
-- Tính theo **biểu thuế 5 bậc** (hiện hành, từ kỳ tính thuế 2026), so sánh với **biểu 7 bậc** cũ (đến kỳ tính thuế 2025)
-- Tính toán chính xác với **giảm trừ gia cảnh mới** (15,5 triệu/tháng bản thân, 6,2 triệu/tháng mỗi người phụ thuộc)
-- **20+ công cụ** tính thuế chuyên biệt cho mọi loại thu nhập
-- Giao diện **responsive**, tối ưu cho cả desktop và mobile
-- Chia sẻ kết quả qua **URL** hoặc **QR code**
+- Tab **Nay ⇄ 2027** liệt kê từng thay đổi về thuế, bảo hiểm: trước bao nhiêu, sau bao nhiêu, ai bị ảnh hưởng, kèm link tới công cụ tính tương ứng
+- Thuế TNCN theo **biểu 5 bậc** và giảm trừ 15,5/6,2 triệu (từ kỳ 2026), so với **biểu 7 bậc** cũ
+- Có cả thuế TNDN, tiêu thụ đặc biệt, lệ phí trước bạ, đất phi nông nghiệp, nhập khẩu, bảo vệ môi trường, GTGT
+- Quy định còn ở dạng dự thảo chỉ hiển thị để biết, không đưa vào phép tính
+- Chia sẻ kết quả qua URL hoặc mã QR
 
 ---
 
@@ -69,19 +69,32 @@
 
 | Công cụ | Mô tả | Hiệu lực |
 |---------|-------|----------|
-| **Thuế hộ kinh doanh** | Doanh thu đến 1 tỷ/năm không phải nộp thuế TNCN (NĐ 141/2026/NĐ-CP) | Kỳ tính thuế 2026 |
+| **Thuế hộ kinh doanh** | Doanh thu đến 1 tỷ/năm không phải nộp thuế (NĐ 141/2026/NĐ-CP); giảm 30% TNCN kỳ 2026, 2027 khi doanh thu đến 10 tỷ (NQ 43/2026/QH16) | Kỳ tính thuế 2026 |
 | **Thuế chuyển nhượng BĐS** | 2% TNCN + 0,5% lệ phí trước bạ | Hiện hành |
 | **Kiểm tra miễn thuế** | 21 khoản miễn thuế Luật 109/2025 Điều 4, miễn 05 năm (Điều 5) và các khoản không tính vào thu nhập chịu thuế (NĐ 253/2026) | 01/07/2026 (tiền lương: kỳ 2026) |
-| **Thuế cho thuê tài sản** | Doanh thu đến 1 tỷ/năm không nộp; vượt: 5% phần vượt 1 tỷ | Kỳ tính thuế 2026 |
+| **Thuế cho thuê tài sản** | Doanh thu đến 1 tỷ/năm không nộp; vượt: 5% phần vượt 1 tỷ, giảm 30% kỳ 2026, 2027 | Kỳ tính thuế 2026 |
 | **Thuế chứng khoán** | 0,1% trên giá bán, cổ tức, trái phiếu | Hiện hành |
 | **Thuế người nước ngoài** | Cư trú và không cư trú tại Việt Nam | Hiện hành |
+
+### Thuế khác
+
+| Công cụ | Tính gì | Đổi gì từ 2027 |
+|---------|---------|----------------|
+| **Thuế TNDN** | Theo thu nhập (15%, 17%, 20%) hoặc tỷ lệ % doanh thu, giảm 30% kỳ 2026 và 2027 khi doanh thu đến 10 tỷ | Doanh thu đến 10 tỷ được tự chọn cách tính; hết giảm 30% từ 2028 |
+| **Tiêu thụ đặc biệt** | Rượu, bia, thuốc lá, nước ngọt, ô tô, xăng, dịch vụ | Lộ trình tăng từng năm đến 2031 |
+| **Lệ phí trước bạ** | Nhà đất, ô tô, xe máy, tàu thuyền | Ô tô điện 0% kéo dài đến hết 2030 |
+| **Đất phi nông nghiệp** | Đất ở lũy tiến theo hạn mức, chung cư, đất kinh doanh | Đất bỏ hoang 0,2% từ 01/07/2027; bảng giá đất mới từ 2028 |
+| **Thuế nhập khẩu** | Chuỗi nhập khẩu, tiêu thụ đặc biệt, môi trường, GTGT | Hàng mua qua sàn: miễn đơn đến 1 triệu, tối đa 48 triệu/năm từ 01/03/2027 |
+| **Bảo vệ môi trường** | Xăng dầu, than, túi ni lông | Xăng từ 0 đ về 4.000 đ/lít |
+| **GTGT** | Khấu trừ, trực tiếp trên doanh thu | Hết giảm 8%, về 10% |
 
 ### Công cụ so sánh
 
 | Công cụ | Mô tả |
 |---------|-------|
+| **Nay ⇄ 2027** | Mọi thay đổi thuế, bảo hiểm theo mốc hiệu lực, lọc theo sắc thuế |
 | **So sánh offers** | So sánh 2-4 job offers với lương, thưởng, phụ cấp |
-| **So sánh năm** | Thuế quyết toán năm 2025 (7 bậc) và 2026 (5 bậc) |
+| **So sánh năm** | Thuế quyết toán hai năm liền nhau: 2025 → 2026 hoặc 2026 → 2027 |
 | **Freelancer vs Fulltime** | So sánh khấu trừ 10% (từ 5 triệu/lần, quyết toán lũy tiến) với lương lũy tiến + BHXH |
 | **Chi phí NTD** | Tổng chi phí doanh nghiệp khi tuyển nhân viên |
 
@@ -157,25 +170,41 @@
 | Trần lương đóng BHXH, BHYT (20 × lương cơ sở) | 46,8 triệu | **50,6 triệu** (lương cơ sở 2.530.000, NĐ 161/2026/NĐ-CP) |
 | Thuế 0,1% chuyển nhượng vàng miếng | – | **Chưa thu**, chờ Chính phủ quy định ngưỡng và thời điểm |
 
+### Các mốc từ 2027
+
+| Mốc | Nội dung | Trước | Sau |
+|-----|----------|:-----:|:---:|
+| 01/01/2027 | Lương tối thiểu vùng I | 5.310.000 đ | **5.700.000 đ** (NĐ 399/2026/NĐ-CP) |
+| 01/01/2027 | Trần đóng BHTN vùng I | 106,2 triệu | **114 triệu** |
+| 01/01/2027 | GTGT hàng hóa, dịch vụ đang được giảm | 8% | **10%** |
+| 01/01/2027 | Doanh thu được chọn nộp theo tỷ lệ % (hộ kinh doanh, doanh nghiệp) | 3 tỷ/năm | **10 tỷ/năm** (Luật 33/2026/QH16) |
+| 01/01/2027 | Bia, rượu từ 20 độ | 65% | **70%** (Luật 66/2025/QH15) |
+| 01/01/2027 | Thuế bảo vệ môi trường xăng | 0 đ | **4.000 đ/lít** |
+| 01/02/2027 | BHXH phía công ty | 17,5% | **17,3%** đến hết 31/12/2027 (NĐ 424/2026/NĐ-CP) |
+| 01/03/2027 | Miễn thuế nhập khẩu hàng mua qua sàn | Đơn đến 1 triệu | **Thêm trần 48 triệu/năm** (NĐ 417/2026/NĐ-CP) |
+| 01/01/2028 | Giảm 30% thuế thu nhập hộ kinh doanh, doanh nghiệp nhỏ | Đang giảm | **Hết giảm** |
+
+Biểu thuế 5 bậc, giảm trừ gia cảnh, trần BHXH/BHYT 50,6 triệu và tỷ lệ người lao động đóng 10,5% không đổi trong 2027.
+
 ### Bảo hiểm bắt buộc
 
 | Loại | Người lao động | Doanh nghiệp | Mức trần |
 |------|:--------------:|:------------:|----------|
-| BHXH | 8% | 17,5% | 20 × lương cơ sở: 46,8 triệu (đến 30/06/2026), 50,6 triệu (từ 01/07/2026) |
+| BHXH | 8% | 17,5% (02–12/2027: 17,3%) | 20 × lương cơ sở: 46,8 triệu (đến 30/06/2026), 50,6 triệu (từ 01/07/2026) |
 | BHYT | 1,5% | 3% | 20 × lương cơ sở: 46,8 triệu (đến 30/06/2026), 50,6 triệu (từ 01/07/2026) |
 | BHTN | 1% | 1% | 20 × lương tối thiểu vùng |
 | Công đoàn | - | 2% | Không giới hạn |
 
-### Lương tối thiểu vùng (từ 01/01/2026 - NĐ 293/2025/NĐ-CP)
+### Lương tối thiểu vùng
 
-> Địa bàn chia theo xã, phường của 34 tỉnh, thành sau sắp xếp (Phụ lục NĐ 293/2025/NĐ-CP).
+| Vùng | Năm 2026 (NĐ 293/2025/NĐ-CP) | Từ 01/01/2027 (NĐ 399/2026/NĐ-CP) | Khu vực áp dụng |
+|:----:|----------:|----------:|-----------------|
+| I | 5.310.000 ₫ | 5.700.000 ₫ | Phần lớn Hà Nội, TP.HCM, Hải Phòng; một phần Quảng Ninh, Đồng Nai, Tây Ninh |
+| II | 4.730.000 ₫ | 5.080.000 ₫ | Xã, phường Vùng II (VD: trung tâm Đà Nẵng) |
+| III | 4.140.000 ₫ | 4.450.000 ₫ | Xã, phường Vùng III |
+| IV | 3.700.000 ₫ | 4.040.000 ₫ | Các xã còn lại |
 
-| Vùng | Mức lương | Khu vực áp dụng |
-|:----:|----------:|-----------------|
-| I | 5.310.000 ₫ | Phần lớn Hà Nội, TP.HCM, Hải Phòng; một phần Quảng Ninh, Đồng Nai, Tây Ninh, Khánh Hòa |
-| II | 4.730.000 ₫ | Xã, phường Vùng II theo NĐ 293/2025 (VD: trung tâm Đà Nẵng) |
-| III | 4.140.000 ₫ | Xã, phường Vùng III theo NĐ 293/2025 |
-| IV | 3.700.000 ₫ | Các xã còn lại theo NĐ 293/2025 |
+Địa bàn chia theo xã, phường của 34 tỉnh, thành sau sắp xếp. Tra phụ lục nghị định để biết chính xác.
 
 ### Văn bản áp dụng
 
@@ -183,7 +212,9 @@
 - Nghị quyết 110/2025/UBTVQH15 (điều chỉnh mức giảm trừ gia cảnh; mức 15,5/6,2 triệu nay quy định tại Luật 109/2025/QH15 Điều 10)
 - Nghị định 253/2026/NĐ-CP (thay NĐ 65/2013) và Thông tư 87/2026/TT-BTC (thay TT 111/2013)
 - Nghị định 141/2026/NĐ-CP (ngưỡng doanh thu 1 tỷ/năm của hộ, cá nhân kinh doanh)
-- Nghị định 161/2026/NĐ-CP (lương cơ sở 2.530.000 từ 01/07/2026), Nghị định 293/2025/NĐ-CP (lương tối thiểu vùng 2026)
+- Nghị định 161/2026/NĐ-CP (lương cơ sở 2.530.000 từ 01/07/2026), Nghị định 293/2025/NĐ-CP và Nghị định 399/2026/NĐ-CP (lương tối thiểu vùng 2026, 2027), Nghị định 424/2026/NĐ-CP (quỹ tai nạn lao động 2027)
+- Nghị quyết 43/2026/QH16, Nghị định 398/2026/NĐ-CP (giảm 30% thuế thu nhập), Luật số 33/2026/QH16 (sửa Luật Thuế TNCN, TNDN, đất phi nông nghiệp)
+- Luật Thuế tiêu thụ đặc biệt 66/2025/QH15, Luật Thuế TNDN 67/2025/QH15, Nghị định 320/2025/NĐ-CP, Nghị định 202/2026/NĐ-CP (trước bạ), Nghị định 417/2026/NĐ-CP (hàng mua qua sàn), Nghị quyết 579/2018/UBTVQH14 (bảo vệ môi trường)
 
 ---
 
@@ -219,6 +250,7 @@ Mở trình duyệt tại [http://localhost:3000](http://localhost:3000)
 | `npm run lint` | Kiểm tra code với ESLint |
 | `npm run start` | Chạy production server |
 | `npm run test:golden` | Golden test (`scripts/golden/`): engine thuế, từng tab, link chia sẻ; CI chạy trước khi deploy. Luật đổi có chủ đích → `GOLDEN_UPDATE=1 node --import tsx scripts/golden/engine.ts` để ghi lại số chuẩn |
+| `npm run test:golden:2027` | Chạy lại toàn bộ golden test với đồng hồ giả 15/02/2027, để biết trước phép tính nào hỏng khi sang năm. Mốc khác: `GOLDEN_NOW=2028-01-10T09:00 npm run test:golden` |
 
 ---
 
@@ -245,7 +277,7 @@ src/
 │   ├── layout.tsx              # Root layout với SEO metadata
 │   ├── page.tsx                # Trang chủ
 │   ├── tinh-thue/
-│   │   └── page.tsx            # Trang tính thuế với 20+ tabs
+│   │   └── page.tsx            # Trang tính thuế, mỗi công cụ một tab
 │   ├── robots.ts               # Robots.txt
 │   └── sitemap.ts              # Sitemap.xml
 ├── components/
@@ -263,6 +295,8 @@ src/
 │   ├── PensionCalculator/      # Dự tính lương hưu
 │   ├── SalaryComparison/       # So sánh offers
 │   ├── SalarySlip/             # Phiếu lương
+│   ├── OtherTaxes/             # TNDN, TTĐB, trước bạ, đất, nhập khẩu, môi trường
+│   ├── TaxChangesOverview/     # Nay ⇄ 2027
 │   ├── TaxCalendar/            # Lịch thuế
 │   ├── TaxLawHistory/          # Lịch sử luật
 │   ├── TaxOptimizationTips/    # Mẹo tối ưu thuế
@@ -271,7 +305,8 @@ src/
 │   ├── SaveShare/              # Chia sẻ URL + QR
 │   └── TabNavigation.tsx       # Điều hướng tabs
 └── lib/
-    ├── taxCalculator.ts        # Logic tính thuế chính
+    ├── taxCalculator.ts        # Logic tính thuế chính, mức theo ngày hiệu lực
+    ├── lawChanges.ts           # Sổ thay đổi luật (trang chủ, lịch, Nay ⇄ 2027 dùng chung)
     ├── bonusCalculator.ts      # Tính thuế thưởng
     ├── esopCalculator.ts       # Tính thuế ESOP
     ├── foreignerTaxCalculator.ts
