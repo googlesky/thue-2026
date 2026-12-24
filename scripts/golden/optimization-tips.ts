@@ -142,6 +142,6 @@ const charity = find(d, 'charity-donation')!;
 assert.ok(charity.description.includes('giảm trừ vào thu nhập chịu thuế'));
 assert.ok(charity.description.includes('tự quyết toán'));
 assert.ok(oct.description.includes('đăng ký kèm hồ sơ chứng minh trước 31/12/2026'));
-assert.ok(find(t300, 'business-structure')!.description.includes('thường 20%'));
+assert.ok(find(t300, 'business-structure')!.description.includes('15%, 17% hoặc 20%'));
 
 console.log('misc-b1 tips: OK');

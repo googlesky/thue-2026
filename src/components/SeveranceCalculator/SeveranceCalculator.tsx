@@ -156,7 +156,7 @@ export function SeveranceCalculator({ tabState, onTabStateChange }: SeveranceCal
       {/* Header */}
       <div className="mb-6">
         <h2 className="text-xl font-bold text-gray-900">Thuế trợ cấp thôi việc, BHXH một lần</h2>
-        <p className="text-sm text-gray-500">Thuế TNCN đối với các khoản nhận khi nghỉ việc, nghỉ hưu (kỳ tính thuế 2026)</p>
+        <p className="text-sm text-gray-500">Thuế TNCN đối với các khoản nhận khi nghỉ việc, nghỉ hưu (từ kỳ tính thuế 2026)</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -304,7 +304,7 @@ export function SeveranceCalculator({ tabState, onTabStateChange }: SeveranceCal
               </div>
 
               {/* Summary Cards */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 [overflow-wrap:anywhere]">
                 <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
                   <span className="text-xs text-blue-600 font-medium">Tổng số tiền nhận</span>
                   <div className="text-lg font-bold text-blue-800">

@@ -3,9 +3,9 @@ import type { Metadata } from 'next';
 const baseUrl = 'https://thue.1devops.io';
 
 export const metadata: Metadata = {
-  title: 'Công cụ Tính Thuế TNCN 2026 | Tính Lương GROSS NET, Quyết Toán Thuế',
+  title: 'Tính thuế, lương GROSS NET, bảo hiểm 2026 và 2027',
   description:
-    'Công cụ tính thuế thu nhập cá nhân trực tuyến miễn phí. Tính lương GROSS-NET, quyết toán thuế năm, thuế thưởng Tết, ESOP, lương tăng ca. So sánh luật cũ 7 bậc và luật mới 2026 với 5 bậc thuế.',
+    'Hơn 40 công cụ: thuế TNCN, GROSS-NET, quyết toán, thưởng Tết, hộ kinh doanh, TNDN, trước bạ, nhập khẩu. Mỗi mức gắn với ngày hiệu lực, xem được từ 2027.',
   keywords: [
     'tính thuế TNCN',
     'tính thuế trực tuyến',
@@ -17,14 +17,15 @@ export const metadata: Metadata = {
     'giảm trừ gia cảnh',
     'bảo hiểm xã hội',
     'thuế 2026',
+    'thuế 2027',
   ],
   alternates: {
     canonical: `${baseUrl}/tinh-thue/`,
   },
   openGraph: {
-    title: 'Công cụ Tính Thuế TNCN 2026 | 15+ Tính năng Miễn phí',
+    title: 'Tính thuế, lương GROSS NET, bảo hiểm 2026 và 2027',
     description:
-      'Tính thuế thu nhập cá nhân trực tuyến. Quy đổi GROSS-NET, quyết toán thuế, thuế thưởng, ESOP. So sánh luật cũ và mới 2026.',
+      'Hơn 40 công cụ: thuế TNCN, GROSS-NET, quyết toán, thưởng Tết, hộ kinh doanh, TNDN, trước bạ, nhập khẩu. Mỗi mức gắn với ngày hiệu lực, xem được từ 2027.',
     url: `${baseUrl}/tinh-thue/`,
     type: 'website',
     locale: 'vi_VN',
@@ -39,9 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Công cụ Tính Thuế TNCN 2026',
+    title: 'Tính thuế, lương GROSS NET, bảo hiểm 2026 và 2027',
     description:
-      'Tính thuế TNCN trực tuyến miễn phí. GROSS-NET, quyết toán thuế, thưởng Tết, ESOP.',
+      'Hơn 40 công cụ: thuế TNCN, GROSS-NET, quyết toán, thưởng Tết, hộ kinh doanh, TNDN, trước bạ, nhập khẩu. Mỗi mức gắn với ngày hiệu lực, xem được từ 2027.',
     images: ['/og-image.png'],
   },
 };
@@ -58,14 +59,8 @@ const calculatorSchema = {
     price: '0',
     priceCurrency: 'VND',
   },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '4.8',
-    ratingCount: '150',
-    bestRating: '5',
-    worstRating: '1',
-  },
   featureList: [
+    'So sánh thuế, bảo hiểm hiện nay với mức từ 2027',
     'Tính thuế TNCN theo luật cũ và mới',
     'Quy đổi lương GROSS - NET',
     'Tính lương tăng ca',
@@ -74,6 +69,7 @@ const calculatorSchema = {
     'Tính thuế ESOP/cổ phiếu',
     'So sánh thuế theo năm',
     'Tra cứu biểu thuế lũy tiến',
+    'Thuế TNDN, tiêu thụ đặc biệt, trước bạ, đất phi nông nghiệp, nhập khẩu, bảo vệ môi trường, GTGT',
   ],
 };
 
@@ -91,7 +87,7 @@ const breadcrumbSchema = {
     {
       '@type': 'ListItem',
       position: 2,
-      name: 'Tính Thuế TNCN',
+      name: 'Công cụ tính thuế',
       item: `${baseUrl}/tinh-thue/`,
     },
   ],

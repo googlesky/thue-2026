@@ -7,6 +7,8 @@ import {
   ExemptionCheckResult,
   checkExemption,
   getExemptionRule,
+  getExemptionsFrom2027,
+  isFrom2027,
   getNew2026Exemptions,
   getOriginalExemptions,
   searchExemptions,
@@ -37,14 +39,14 @@ export function TaxExemptionChecker() {
 
     // Filter by new 2026 only
     if (showNew2026Only) {
-      rules = rules.filter((r) => r.isNew2026);
+      rules = rules.filter((r) => r.isNew2026 || isFrom2027(r));
     }
 
     // Filter by search term
     if (searchTerm.trim()) {
       rules = searchExemptions(searchTerm);
       if (showNew2026Only) {
-        rules = rules.filter((r) => r.isNew2026);
+        rules = rules.filter((r) => r.isNew2026 || isFrom2027(r));
       }
     }
 
@@ -145,10 +147,10 @@ export function TaxExemptionChecker() {
         </div>
         <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 text-center">
           <div className="text-2xl sm:text-3xl font-bold text-green-600">
-            {getNew2026Exemptions().length}
+            {getNew2026Exemptions().length + getExemptionsFrom2027().length}
           </div>
           <div className="text-xs sm:text-sm text-gray-600">
-            Mới 2026
+            Mới từ 2026
           </div>
         </div>
       </div>
@@ -203,7 +205,7 @@ export function TaxExemptionChecker() {
                 htmlFor="showNew2026"
                 className="text-sm text-gray-700"
               >
-                Chỉ hiện quy định mới, mở rộng 2026
+                Chỉ hiện quy định mới từ 2026
               </label>
             </div>
           </div>
@@ -236,13 +238,13 @@ export function TaxExemptionChecker() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
                       <h3 className="font-semibold text-gray-900">
                         {rule.name}
                       </h3>
-                      {rule.isNew2026 && (
+                      {(rule.isNew2026 || isFrom2027(rule)) && (
                         <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-medium shrink-0 whitespace-nowrap">
-                          Mới 2026
+                          {isFrom2027(rule) ? 'Từ 01/01/2027' : 'Mới 2026'}
                         </span>
                       )}
                     </div>
@@ -334,6 +336,13 @@ export function TaxExemptionChecker() {
                     </option>
                   ))}
                 </optgroup>
+                <optgroup label="Áp dụng từ 01/01/2027">
+                  {getExemptionsFrom2027().map((rule) => (
+                    <option key={rule.id} value={rule.id}>
+                      {rule.name}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
             </div>
           )}
@@ -350,9 +359,9 @@ export function TaxExemptionChecker() {
                     {selectedRule.description}
                   </p>
                 </div>
-                {selectedRule.isNew2026 && (
-                  <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-medium shrink-0">
-                    Mới 2026
+                {(selectedRule.isNew2026 || isFrom2027(selectedRule)) && (
+                  <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-medium shrink-0 whitespace-nowrap">
+                    {isFrom2027(selectedRule) ? 'Từ 01/01/2027' : 'Mới 2026'}
                   </span>
                 )}
               </div>

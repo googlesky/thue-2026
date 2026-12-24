@@ -2,7 +2,9 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import HeroCompare from '@/components/HeroCompare';
+import LawStatus from '@/components/LawStatus';
 import { TAB_GROUPS } from '@/lib/tabCatalog';
+import { LAW_CHANGES, formatViDate, type LawChangeGroup } from '@/lib/lawChanges';
 
 /**
  * Trang chủ - "Luật đổi. Lương bạn đổi bao nhiêu?"
@@ -10,144 +12,6 @@ import { TAB_GROUPS } from '@/lib/tabCatalog';
  * Việc duy nhất của trang: cho người lao động thấy ngay luật nào vừa/sắp đổi
  * và thực nhận của họ thay đổi thế nào - trước khi mời dùng công cụ chi tiết.
  */
-
-// Sổ thay đổi luật: nội dung thật, đã đối chiếu văn bản (xem chú nguồn cuối trang)
-const LAW_CHANGES: {
-  effective: string;
-  stampLabel: string;
-  status: string;
-  items: { label: string; before: string; after: string; affects: string; href?: string }[];
-}[] = [
-  {
-    effective: '01/01/2026',
-    stampLabel: 'Từ 01/01/2026',
-    status: 'Áp dụng cho cả năm tính thuế 2026',
-    items: [
-      {
-        label: 'Biểu thuế lũy tiến',
-        before: '7 bậc, 35% từ 80tr',
-        after: '5 bậc, 35% từ 100tr',
-        affects: 'Mọi người làm công ăn lương',
-        href: '/tinh-thue#table',
-      },
-      {
-        label: 'Giảm trừ bản thân',
-        before: '11.000.000 đ/tháng',
-        after: '15.500.000 đ/tháng',
-        affects: 'Mọi người nộp thuế TNCN',
-      },
-      {
-        label: 'Giảm trừ người phụ thuộc',
-        before: '4.400.000 đ/người',
-        after: '6.200.000 đ/người',
-        affects: 'Người nuôi con, cha mẹ già',
-      },
-      {
-        label: 'Thu nhập tối đa của người phụ thuộc',
-        before: '1tr/tháng',
-        after: '3tr/tháng',
-        affects: 'Cha mẹ có lương hưu thấp, con đi làm thêm',
-      },
-      {
-        label: 'Hưu trí tự nguyện, BH nhân thọ',
-        before: 'Trừ tối đa 1tr/tháng',
-        after: 'Trừ tối đa 3tr/tháng',
-        affects: 'Người tham gia bảo hiểm hưu trí, nhân thọ',
-      },
-      {
-        label: 'Chi khám chữa bệnh, học phí',
-        before: 'Không được trừ',
-        after: 'Trừ đến 23tr + 24tr/năm',
-        affects: 'Người tự quyết toán, có hóa đơn cho bản thân, người phụ thuộc',
-        href: '/tinh-thue#annual-settlement',
-      },
-      {
-        label: 'Lương làm thêm giờ, làm đêm',
-        before: 'Miễn phần trả cao hơn giờ thường',
-        after: 'Miễn toàn bộ',
-        affects: 'Người làm tăng ca, ca đêm (trong giới hạn giờ và mức trả của luật lao động)',
-        href: '/tinh-thue#overtime',
-      },
-      {
-        label: 'Trợ cấp thôi việc, mất việc',
-        before: 'Miễn trong mức luật định',
-        after: 'Miễn toàn bộ',
-        affects: 'Người nghỉ việc, kể cả khoản công ty trả cao hơn mức luật định',
-        href: '/tinh-thue#severance',
-      },
-      {
-        label: 'Lương tối thiểu vùng I',
-        before: '4.960.000 đ',
-        after: '5.310.000 đ',
-        affects: 'Lao động lương thấp; trần BHTN tăng theo',
-        href: '/tinh-thue#insurance',
-      },
-      {
-        label: 'Hộ, cá nhân kinh doanh',
-        before: 'Miễn thuế đến 100tr/năm',
-        after: 'Miễn thuế đến 1 tỷ/năm',
-        affects: 'Hộ kinh doanh, bán hàng online, cho thuê nhà',
-        href: '/tinh-thue#household-business',
-      },
-    ],
-  },
-  {
-    effective: '01/07/2026',
-    stampLabel: 'Từ 01/07/2026',
-    status: 'Đang áp dụng',
-    items: [
-      {
-        label: 'Trần đóng BHXH, BHYT',
-        before: '46,8tr (lương cơ sở 2,34tr)',
-        after: '50,6tr (lương cơ sở 2,53tr)',
-        affects: 'Ai lương trên 46,8tr/tháng: đóng thêm, thực nhận giảm',
-        href: '/tinh-thue#insurance',
-      },
-      {
-        label: 'Tiền ăn giữa ca trả bằng tiền',
-        before: 'Theo quy chế công ty',
-        after: 'Miễn tối đa 1,2tr/tháng',
-        affects: 'Người nhận tiền ăn trưa kèm lương',
-        href: '/tinh-thue',
-      },
-      {
-        label: 'Khấu trừ 10% thu nhập vãng lai',
-        before: 'Từ 2tr/lần',
-        after: 'Từ 5tr/lần',
-        affects: 'Cộng tác viên, người làm hợp đồng dưới 3 tháng',
-        href: '/tinh-thue#withholding-tax',
-      },
-      {
-        label: 'Ngưỡng thuế theo từng lần nhận',
-        before: 'Miễn phần dưới 10tr',
-        after: 'Miễn phần dưới 20tr',
-        affects: 'Trúng thưởng, thừa kế, quà tặng, bản quyền',
-        href: '/tinh-thue#other-income',
-      },
-      {
-        label: 'Tài sản số (tiền mã hóa)',
-        before: 'Chưa quy định',
-        after: '0,1% giá trị mỗi lần bán',
-        affects: 'Người bán tài sản số',
-        href: '/tinh-thue#crypto-tax',
-      },
-      {
-        label: 'Vàng miếng',
-        before: 'Không chịu thuế',
-        after: 'Chưa thu, chờ Chính phủ quy định',
-        affects: 'Người mua bán vàng miếng (luật quy định 0,1%, chờ nghị định về ngưỡng và thời điểm thu)',
-        href: '/tinh-thue#gold-tax',
-      },
-      {
-        label: 'Tên miền .vn, tín chỉ carbon, biển số đấu giá',
-        before: 'Chưa quy định riêng',
-        after: '5% phần vượt 20tr mỗi lần',
-        affects: 'Người chuyển nhượng các tài sản này',
-        href: '/tinh-thue#special-income',
-      },
-    ],
-  },
-];
 
 const FAQ: { q: string; a: string }[] = [
   {
@@ -159,18 +23,70 @@ const FAQ: { q: string; a: string }[] = [
     a: 'Lương cơ sở tăng lên 2,53 triệu kéo trần đóng BHXH, BHYT từ 46,8 lên 50,6 triệu. Nếu lương bạn trên 46,8 triệu/tháng, phần đóng bảo hiểm tăng nên thực nhận giảm một chút; đổi lại mức hưởng BHXH sau này tính trên nền cao hơn.',
   },
   {
+    q: 'Từ 01/01/2027 thuế lương có đổi không?',
+    a: 'Biểu thuế 5 bậc và mức giảm trừ không đổi. Chỉ trần đóng BHTN đổi theo lương tối thiểu vùng mới (vùng I: từ 106,2 lên 114 triệu), nên ở vùng I chỉ người lương trên 106,2 triệu/tháng mới thấy thực nhận khác.',
+  },
+  {
     q: 'Tiền học phí, viện phí có được trừ khi tính thuế không?',
     a: 'Có, từ kỳ tính thuế 2026. Chi khám chữa bệnh trong danh mục BHYT được trừ tối đa 23 triệu/năm, học phí tối đa 24 triệu/năm, cho bản thân và người phụ thuộc, cần hóa đơn chứng từ và không được chi trả từ nguồn khác. Muốn được trừ, bạn phải tự quyết toán thuế (không ủy quyền cho công ty).',
   },
   {
     q: 'Số liệu ở đây lấy từ đâu?',
-    a: 'Toàn bộ công thức bám theo văn bản gốc: Luật 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16), Nghị định 253/2026/NĐ-CP, Thông tư 87/2026/TT-BTC, Nghị quyết 110/2025/UBTVQH15, Nghị định 141/2026/NĐ-CP, Nghị định 161/2026/NĐ-CP, Nghị định 293/2025/NĐ-CP. Mỗi mốc hiệu lực được tính đúng theo ngày.',
+    a: 'Công thức bám theo văn bản pháp luật: Luật 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16), Nghị định 253/2026/NĐ-CP, Thông tư 87/2026/TT-BTC, Nghị quyết 110/2025/UBTVQH15, Nghị định 141/2026/NĐ-CP, Nghị định 161/2026/NĐ-CP, Nghị định 293/2025/NĐ-CP. Phần từ 2027 theo Luật 33/2026/QH16, Luật 66/2025/QH15, Nghị quyết 43/2026/QH16, Nghị định 398/2026, 399/2026, 417/2026 và 424/2026/NĐ-CP. Riêng mức 0% thuế tiêu thụ đặc biệt của xăng (Nghị quyết 45/2026/NQ-CP) lấy theo báo chí. Mỗi mốc hiệu lực được tính đúng theo ngày.',
   },
   {
     q: 'Tôi cần khai gì để dùng công cụ?',
     a: 'Không cần đăng ký hay nhập thông tin cá nhân. Mọi phép tính chạy ngay trên trình duyệt của bạn.',
   },
 ];
+
+const NEXT_CHANGE = LAW_CHANGES.find((g) => g.effective === '2027-01-01');
+const LATER_CHANGES = LAW_CHANGES.filter((g) => g.effective > '2027-01-01');
+const CHANGES_2026 = LAW_CHANGES.filter((g) => g.effective < '2027-01-01');
+
+function LawCard({ group }: { group: LawChangeGroup }) {
+  return (
+    <div className="card p-0 overflow-hidden">
+      <div className="flex items-center justify-between gap-3 flex-wrap px-5 sm:px-6 py-4 border-b border-line bg-primary-50/50">
+        <span className="stamp">Từ {formatViDate(group.effective)}</span>
+        <span className="text-xs text-primary-400 flex items-center gap-x-2 gap-y-1 flex-wrap">
+          <LawStatus group={{ effective: group.effective, until: group.until }} />
+          <span>{group.note}</span>
+        </span>
+      </div>
+      <ul className="divide-y divide-line">
+        {group.items.map((item) => (
+          <li key={item.label} className="px-5 sm:px-6 py-4">
+            <div className="flex items-baseline justify-between gap-x-3 gap-y-1 flex-wrap">
+              <p className="font-semibold text-primary-700 text-sm">
+                {item.tab ? (
+                  <Link
+                    href={`/tinh-thue#${item.tab}`}
+                    className="hover:underline underline-offset-4 decoration-primary-200"
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  item.label
+                )}
+              </p>
+              <p className="font-data text-[13px] text-primary-600">
+                <span className="text-primary-400 line-through decoration-seal/40">
+                  {item.before}
+                </span>{' '}
+                <span aria-hidden>→</span>{' '}
+                <span className="font-semibold">{item.after}</span>
+              </p>
+            </div>
+            <p className="text-xs text-primary-400 mt-1.5">
+              Ảnh hưởng: {item.affects}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function HomePage() {
   return (
@@ -191,10 +107,10 @@ export default function HomePage() {
                 Lương bạn đổi bao nhiêu?
               </h1>
               <p className="text-lg text-primary-500 leading-relaxed mb-8">
-                Năm 2026 có hai đợt thay đổi chạm vào lương của người lao động:
-                thuế giảm từ 01/01 và trần bảo hiểm tăng từ 01/07. Nhập lương
-                của bạn để thấy chênh lệch thực nhận qua từng mốc — tính đúng
-                theo văn bản luật, không cần đăng ký.
+                Năm 2026 đã đổi hai đợt: thuế lương giảm từ 01/01, trần bảo hiểm
+                tăng từ 01/07. Đợt 01/01/2027 chạm vào lương tối thiểu, thuế
+                GTGT, xăng, bia rượu và hộ kinh doanh. Nhập lương để xem thực
+                nhận của bạn qua từng mốc.
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Link
@@ -209,13 +125,19 @@ export default function HomePage() {
                 >
                   Xem điều gì thay đổi
                 </a>
+                <Link
+                  href="/tinh-thue#tax-changes"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 text-primary-600 font-semibold rounded-lg border border-line hover:border-primary-300 bg-white transition-colors"
+                >
+                  So sánh nay và 2027
+                </Link>
               </div>
 
               {/* Ba con số cốt lõi của đợt đổi luật */}
               <ul className="mt-10 pt-6 border-t border-line space-y-3 max-w-md">
                 {[
                   { label: 'Giảm trừ bản thân', value: '11tr → 15,5tr đ/tháng' },
-                  { label: 'Biểu thuế lũy tiến', value: '7 bậc → 5 bậc' },
+                  { label: 'Lương tối thiểu vùng I (01/01/2027)', value: '5,31tr → 5,7tr đ' },
                   { label: 'Trần BHXH · BHYT (từ 01/07)', value: '46,8tr → 50,6tr đ' },
                 ].map((row) => (
                   <li key={row.label} className="leader-row">
@@ -240,54 +162,36 @@ export default function HomePage() {
           <div className="max-w-2xl mb-10">
             <p className="eyebrow mb-3">Sổ thay đổi</p>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary-700 mb-3">
-              Điều gì thay đổi trong 2026?
+              Thuế, bảo hiểm đổi gì từ 2027?
             </h2>
             <p className="text-primary-500">
-              Từng khoản mục, trước và sau, kèm nhóm người bị ảnh hưởng — đối
-              chiếu trực tiếp từ văn bản luật.
+              Từng khoản mục, trước và sau, kèm nhóm người bị ảnh hưởng. Bấm vào
+              tên khoản mục để tính thử.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {LAW_CHANGES.map((milestone) => (
-              <div key={milestone.effective} className="card p-0 overflow-hidden">
-                <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-line bg-primary-50/50">
-                  <span className="stamp">{milestone.stampLabel}</span>
-                  <span className="text-xs text-primary-400">{milestone.status}</span>
-                </div>
-                <ul className="divide-y divide-line">
-                  {milestone.items.map((item) => (
-                    <li key={item.label} className="px-5 sm:px-6 py-4">
-                      <div className="flex items-baseline justify-between gap-x-3 gap-y-1 flex-wrap">
-                        <p className="font-semibold text-primary-700 text-sm">
-                          {item.href ? (
-                            <Link
-                              href={item.href}
-                              className="hover:underline underline-offset-4 decoration-primary-200"
-                            >
-                              {item.label}
-                            </Link>
-                          ) : (
-                            item.label
-                          )}
-                        </p>
-                        <p className="font-data text-[13px] text-primary-600">
-                          <span className="text-primary-400 line-through decoration-seal/40">
-                            {item.before}
-                          </span>{' '}
-                          <span aria-hidden>→</span>{' '}
-                          <span className="font-semibold">{item.after}</span>
-                        </p>
-                      </div>
-                      <p className="text-xs text-primary-400 mt-1.5">
-                        Ảnh hưởng: {item.affects}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            {NEXT_CHANGE && <LawCard group={NEXT_CHANGE} />}
+            <div className="grid grid-cols-1 gap-6">
+              {LATER_CHANGES.map((group) => (
+                <LawCard key={group.effective} group={group} />
+              ))}
+            </div>
           </div>
+
+          <details className="mt-12">
+            <summary className="cursor-pointer py-2.5 text-xl font-bold text-primary-700">
+              Đã đổi trong 2026{' '}
+              <span className="text-sm font-normal text-primary-400">
+                ({CHANGES_2026.reduce((n, g) => n + g.items.length, 0)} khoản mục)
+              </span>
+            </summary>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mt-5">
+              {CHANGES_2026.map((group) => (
+                <LawCard key={group.effective} group={group} />
+              ))}
+            </div>
+          </details>
         </div>
       </section>
 
@@ -305,7 +209,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-10 lg:gap-x-8 gap-y-10">
             {TAB_GROUPS.map((group) => (
               <div key={group.id}>
                 <p className="eyebrow pb-3 border-b border-line mb-1">
@@ -319,12 +223,12 @@ export default function HomePage() {
                     <li key={tab.id}>
                       <Link
                         href={`/tinh-thue#${tab.id}`}
-                        className="group flex items-baseline justify-between gap-3 py-2.5 border-b border-line/60 hover:border-primary-300 transition-colors"
+                        className="group flex items-baseline justify-between gap-3 lg:flex-col lg:items-start lg:gap-0.5 py-2.5 border-b border-line/60 hover:border-primary-300 transition-colors"
                       >
                         <span className="text-sm font-medium text-primary-600 group-hover:text-primary-700">
                           {tab.label}
                         </span>
-                        <span className="text-xs text-primary-300 text-right hidden sm:block">
+                        <span className="text-xs text-primary-300 text-right lg:text-left hidden sm:block">
                           {tab.description}
                         </span>
                       </Link>
@@ -365,7 +269,14 @@ export default function HomePage() {
                 <span className="font-data">NQ 110/2025/UBTVQH15</span> ·{' '}
                 <span className="font-data">NĐ 141/2026/NĐ-CP</span> ·{' '}
                 <span className="font-data">NĐ 161/2026/NĐ-CP</span> ·{' '}
-                <span className="font-data">NĐ 293/2025/NĐ-CP</span>. Công cụ
+                <span className="font-data">NĐ 293/2025/NĐ-CP</span> ·{' '}
+                <span className="font-data">Luật 33/2026/QH16</span> ·{' '}
+                <span className="font-data">NQ 43/2026/QH16</span> ·{' '}
+                <span className="font-data">Luật 66/2025/QH15</span> ·{' '}
+                <span className="font-data">NĐ 398/2026/NĐ-CP</span> ·{' '}
+                <span className="font-data">NĐ 399/2026/NĐ-CP</span> ·{' '}
+                <span className="font-data">NĐ 417/2026/NĐ-CP</span> ·{' '}
+                <span className="font-data">NĐ 424/2026/NĐ-CP</span>. Công cụ
                 mang tính tham khảo, không thay thế tư vấn thuế chính thức.
               </p>
             </div>

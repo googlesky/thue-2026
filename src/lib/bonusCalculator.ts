@@ -59,33 +59,41 @@ export interface BonusComparisonResult {
   savingsDetails: string;
 }
 
-// Kỳ hiện hành: cuối năm 2026 hay đầu năm 2027 (cùng biểu 5 bậc); T12/2025 chỉ để tham khảo luật cũ.
-export const BONUS_SCENARIOS: BonusScenario[] = [
-  {
-    id: 'h2-2026',
-    name: 'Cuối năm 2026',
-    description: 'Trả trong T10–T12/2026, quyết toán cùng thu nhập năm 2026',
-    taxLaw: 'new',
-    taxYear: 2026,
-    payMonth: 12,
-  },
-  {
-    id: 'jan-2027',
-    name: 'Đầu năm 2027',
-    description: 'Trả T1–T2/2027 (trước Tết), quyết toán vào năm 2027',
-    taxLaw: 'new',
-    taxYear: 2027,
-    payMonth: 1,
-  },
-  {
-    id: 'dec-2025',
-    name: 'T12/2025 (luật cũ)',
-    description: 'Tham khảo: nếu đã trả trong 12/2025 (7 bậc, giảm trừ 11tr/4,4tr)',
-    taxLaw: 'old',
-    taxYear: 2025,
-    payMonth: 12,
-  },
-];
+/**
+ * Cặp "cuối năm Y / đầu năm Y+1" theo ngày hiện tại: tháng 1-2 còn trong mùa thưởng Tết của năm trước.
+ * id giữ cố định vì bản lưu, link chia sẻ ghi phương án đang chọn theo id.
+ * T12/2025 chỉ để tham khảo luật cũ.
+ */
+export function getBonusScenarios(now: Date = new Date()): BonusScenario[] {
+  const year = now.getMonth() >= 2 ? now.getFullYear() : now.getFullYear() - 1;
+  const next = year + 1;
+  return [
+    {
+      id: 'h2-2026',
+      name: `Cuối năm ${year}`,
+      description: `Trả trong T10–T12/${year}, quyết toán cùng thu nhập năm ${year}`,
+      taxLaw: 'new',
+      taxYear: year,
+      payMonth: 12,
+    },
+    {
+      id: 'jan-2027',
+      name: `Đầu năm ${next}`,
+      description: `Trả T1–T2/${next} (trước Tết), quyết toán vào năm ${next}`,
+      taxLaw: 'new',
+      taxYear: next,
+      payMonth: 1,
+    },
+    {
+      id: 'dec-2025',
+      name: 'T12/2025 (luật cũ)',
+      description: 'Tham khảo: nếu đã trả trong 12/2025 (7 bậc, giảm trừ 11tr/4,4tr)',
+      taxLaw: 'old',
+      taxYear: 2025,
+      payMonth: 12,
+    },
+  ];
+}
 
 const money = (v: number | undefined) => (Number.isFinite(v) && (v as number) > 0 ? (v as number) : 0);
 
@@ -135,8 +143,8 @@ function calculateScenarioTax(input: BonusInput, scenario: BonusScenario): Bonus
 /**
  * Calculate and compare all bonus payment scenarios
  */
-export function calculateBonusComparison(input: BonusInput): BonusComparisonResult {
-  const scenarios = BONUS_SCENARIOS.map(scenario => calculateScenarioTax(input, scenario));
+export function calculateBonusComparison(input: BonusInput, now: Date = new Date()): BonusComparisonResult {
+  const scenarios = getBonusScenarios(now).map(scenario => calculateScenarioTax(input, scenario));
 
   const taxes = scenarios.map(s => s.finalTax);
   const worst = scenarios[taxes.indexOf(Math.max(...taxes))];

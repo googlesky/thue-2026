@@ -45,6 +45,9 @@ jobs:
       - name: Golden test
         run: npm run test:golden
 
+      - name: Golden test (đồng hồ 2027)
+        run: npm run test:golden:2027
+
       - name: Build with Next.js
         run: npx next build
 

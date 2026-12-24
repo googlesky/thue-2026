@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import {
   calculateYearlyTax, calculateTwoYearStrategy, compareStrategies,
-  createUniformMonths, createBonusMonth, PRESETS, PRESET_NORMAL, PRESET_DEFER_BONUS, findPreset, YearScenario,
+  createUniformMonths, createBonusMonth, normalizeFromYear, PRESETS, PRESET_NORMAL, PRESET_DEFER_BONUS, findPreset, YearScenario,
 } from '@/lib/yearlyTaxCalculator';
+import { DEFAULT_SNAPSHOT } from '@/lib/snapshotTypes';
+import { encodeSnapshot, decodeSnapshot } from '@/lib/snapshotCodec';
 import { OLD_TAX_BRACKETS, calculateAnnualSalaryTax as calculateAnnualTax } from '@/lib/taxCalculator';
 
 let n = 0;
 const eq = (a: number, b: number, msg: string) => { assert.ok(Math.abs(a - b) < 0.01, `${msg}: ${a} vs ${b}`); n++; };
-const sc = (year: 2025 | 2026, salary: number, bonuses: number[], extra: Partial<YearScenario> = {}): YearScenario => ({
+const sc = (year: number, salary: number, bonuses: number[], extra: Partial<YearScenario> = {}): YearScenario => ({
   id: 'x', name: 'x', year, months: createUniformMonths(salary),
   bonusMonths: bonuses.map((b, i) => createBonusMonth(13 + i, b)), dependents: 0, hasInsurance: true, region: 1, ...extra,
 });
@@ -61,11 +63,11 @@ eq(calculateYearlyTax(sc(2026, 30e6, [30e6], { hasInsurance: false })).totalInsu
 
 // Preset: cùng tổng thu nhập 2 năm; dời thưởng T13/2025 sang 2026 rẻ hơn 1,71tr (30tr, 0 NPT)
 assert.deepEqual(PRESETS.map(p => p.id), ['normal', 'defer-bonus']); n++;
-const strat = PRESETS.map(p => { const c = p.create(30e6, 0, true, 1, 30e6); return calculateTwoYearStrategy(c.scenario2025, c.scenario2026); });
+const strat = PRESETS.map(p => { const c = p.create(30e6, 0, true, 1, 30e6); return calculateTwoYearStrategy(c.first, c.second); });
 eq(strat[0].combinedGross, 780e6, 'normal gross'); eq(strat[1].combinedGross, 780e6, 'defer gross');
 eq(strat[0].combinedTax, 24_240_000 + 10_620_000, 'normal thuế 2 năm');
-eq(strat[1].year2025.totalTax, 19_530_000, 'defer 2025: TNTT 190,2tr');
-eq(strat[1].year2026.totalTax, 13_620_000, 'defer 2026: TNTT 196,2tr');
+eq(strat[1].first.totalTax, 19_530_000, 'defer 2025: TNTT 190,2tr');
+eq(strat[1].second.totalTax, 13_620_000, 'defer 2026: TNTT 196,2tr');
 const cmp = compareStrategies(strat);
 assert.equal(cmp.bestStrategy, 1); n++;
 eq(cmp.maxSavings, 1_710_000, 'tiết kiệm hồi cứu');
@@ -82,5 +84,47 @@ eq(compareStrategies([strat[0], lowIncome]).maxSavings, 0, 'chỉ khác thu nh�
 assert.equal(findPreset('optimize'), PRESET_DEFER_BONUS); n++;
 assert.equal(findPreset('abc'), PRESET_NORMAL); n++;
 assert.equal(findPreset(null), null); n++;
+
+// Cả năm 12 × 120tr: trần BHTN vùng I 106,2tr (2026) → 114tr (2027)
+const big2026 = calculateYearlyTax(sc(2026, 120e6, []));
+const big2027 = calculateYearlyTax(sc(2027, 120e6, []));
+eq(big2026.totalInsurance, 68_262_000, '120tr BH 2026');
+eq(big2026.totalTax, 241_721_400, '120tr thuế 2026');
+eq(big2026.totalNet, 1_130_016_600, '120tr net 2026');
+eq(big2027.totalInsurance, 71_364_000, '120tr BH 2027');
+eq(big2027.totalTax, 240_790_800, '120tr thuế 2027');
+eq(big2027.totalNet, 1_127_845_200, '120tr net 2027');
+eq(big2027.totalNet - big2026.totalNet, -2_171_400, '120tr chênh');
+assert.equal(big2027.newLawMonths, 12); n++;
+
+// Cặp 2026 → 2027 (tính tay). BH 30tr: 3.150.000 × 12 = 37,8tr; giảm trừ 186tr
+// Bình thường: mỗi năm TNTT = 390 − 37,8 − 186 = 166,2tr → 6 + 4,62 = 10,62tr; hai năm 21,24tr
+// Dời thưởng: 2026 TNTT 136,2tr → 6 + 1,62 = 7,62tr; 2027 TNTT 196,2tr → 6 + 7,62 = 13,62tr; tổng 21,24tr
+const pair = (salary: number) => PRESETS.map((p) => {
+  const c = p.create(salary, 0, true, 1, salary, 2026);
+  return calculateTwoYearStrategy(c.first, c.second);
+});
+const next = pair(30e6);
+eq(next[0].first.year, 2026, 'năm đầu'); eq(next[0].second.year, 2027, 'năm sau');
+eq(next[0].combinedTax, 21_240_000, '2026→2027 bình thường');
+eq(next[1].first.totalTax, 7_620_000, 'dời thưởng 2026');
+eq(next[1].second.totalTax, 13_620_000, 'dời thưởng 2027');
+eq(compareStrategies(next).maxSavings, 0, 'cùng bậc thuế: dời thưởng không lợi');
+// 15tr: bình thường TNTT = 195 − 18,9 − 186 < 0 → 0; dời thưởng 2027 TNTT = 210 − 18,9 − 186 = 5,1tr → 255.000
+const low = pair(15e6);
+eq(low[0].combinedTax, 0, '15tr bình thường');
+eq(low[1].combinedTax, 255_000, '15tr dời thưởng làm mất phần giảm trừ chưa dùng');
+assert.equal(PRESET_DEFER_BONUS.name(2025), 'Dời thưởng sang 2026'); assert.equal(PRESET_DEFER_BONUS.name(2026), 'Dời thưởng sang 2027'); n += 2;
+assert.deepEqual([undefined, 2025, 2026, 2027, '2026'].map(normalizeFromYear), [2025, 2025, 2026, 2025, 2025]); n++;
+
+// Link chia sẻ
+const enc = (yearlyComparison: typeof DEFAULT_SNAPSHOT.tabs.yearlyComparison) =>
+  encodeSnapshot({ ...DEFAULT_SNAPSHOT, tabs: { ...DEFAULT_SNAPSHOT.tabs, yearlyComparison } });
+assert.ok(!('fromYear' in DEFAULT_SNAPSHOT.tabs.yearlyComparison)); n++;
+const round = decodeSnapshot(enc({ selectedPresetId: 'normal', bonusAmount: 30_000_000, fromYear: 2026 }))!;
+assert.equal(round.tabs.yearlyComparison.fromYear, 2026); n++;
+const old = decodeSnapshot(enc({ selectedPresetId: 'defer-bonus', bonusAmount: 30_000_000 }))!;
+assert.equal(old.tabs.yearlyComparison.selectedPresetId, 'defer-bonus');
+assert.equal(normalizeFromYear(old.tabs.yearlyComparison.fromYear), 2025); n += 2;
 
 console.log(`yearly golden OK: ${n} asserts`);

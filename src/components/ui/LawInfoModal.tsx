@@ -1,6 +1,11 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { LAW_CHANGES } from '@/lib/lawChanges'
+
+const CHANGES_2027 = LAW_CHANGES.find((g) => g.effective === '2027-01-01')!.items.filter((i) =>
+  ['wage', 'insurance', 'business', 'vat'].includes(i.tax)
+)
 
 interface LawInfoModalProps {
   isOpen: boolean
@@ -53,7 +58,7 @@ export default function LawInfoModal({ isOpen, onClose }: LawInfoModalProps) {
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10">
           <h2 id="modal-title" className="text-xl font-bold text-gray-800">
-            Thông tin Luật thuế TNCN 2026
+            Luật thuế, bảo hiểm: đã đổi và sắp đổi
           </h2>
           <button
             onClick={onClose}
@@ -150,11 +155,23 @@ export default function LawInfoModal({ isOpen, onClose }: LawInfoModalProps) {
                   </div>
                   <div>
                     <p className="font-medium text-gray-800">Quyết toán năm 2026</p>
-                    <p>Tổ chức trả thu nhập: hạn 31/3/2027. Cá nhân tự quyết toán: hạn cuối tháng 4/2027 (dời sang ngày làm việc tiếp theo nếu trùng ngày nghỉ).</p>
+                    <p>Tổ chức trả thu nhập: hạn 31/3/2027. Cá nhân tự quyết toán: hạn 04/5/2027 (30/4 đến 03/5 là ngày nghỉ).</p>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="card mt-6">
+            <h3 className="text-lg font-bold text-gray-800 mb-4">Từ 01/01/2027</h3>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-sm text-gray-600">
+              {CHANGES_2027.map((item) => (
+                <li key={item.label}>
+                  <p className="font-medium text-gray-800">{item.label}</p>
+                  <p>{item.before} → {item.after}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

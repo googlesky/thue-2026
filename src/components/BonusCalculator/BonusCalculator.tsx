@@ -225,7 +225,8 @@ export default function BonusCalculator({
             <p className="text-sm text-amber-800">
               Thưởng được cộng vào lương tháng nhận để tạm khấu trừ, rồi quyết toán cùng thu nhập cả năm
               (Luật 109/2025/QH15). Phần tạm khấu trừ thừa được hoàn hoặc bù trừ khi quyết toán.
-              Nhận cuối năm 2026 hay đầu năm 2027 đều theo biểu 5 bậc: nếu thu nhập hai năm như nhau thì thuế
+              Nhận {result.scenarios[0].scenario.name.toLowerCase()} hay {result.scenarios[1].scenario.name.toLowerCase()} đều
+              theo biểu 5 bậc: nếu thu nhập hai năm như nhau thì thuế
               như nhau, chỉ khác năm quyết toán. Thưởng không tính bảo hiểm bắt buộc.
             </p>
           </div>

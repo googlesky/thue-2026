@@ -1,3 +1,4 @@
+import * as LZString from 'lz-string';
 import assert from 'node:assert/strict';
 import { encodeSnapshot, decodeSnapshot } from '@/lib/snapshotCodec';
 import { DEFAULT_SNAPSHOT } from '@/lib/snapshotTypes';
@@ -17,3 +18,24 @@ assert.equal(dec.tabs.multiSourceIncome.dependents, 2, 'multiSource');
 assert.equal(dec.tabs.incomeSummary.entries[0].amount, 30_000_000, 'incomeSummary');
 assert.equal(dec.tabs.incomeSummary.entries[0].description, 'Lương');
 console.log('SHARE TABS OK, len', encodeSnapshot(snap).length);
+
+// Kỳ 2027: taxYear, year round-trip; link cũ không có year vẫn mở được; khóa 'year' nguyên văn của link cũ vẫn đọc được
+{
+  const s27: any = structuredClone(DEFAULT_SNAPSHOT);
+  s27.tabs.multiSourceIncome.taxYear = 2027;
+  s27.tabs.foreignerTax.taxYear = 2027;
+  s27.tabs.businessFormComparison.year = 2027;
+  s27.tabs.annualSettlement.year = 2027;
+  const back = decodeSnapshot(encodeSnapshot(s27))!;
+  assert.deepEqual(
+    [back.tabs.multiSourceIncome.taxYear, back.tabs.foreignerTax.taxYear, back.tabs.businessFormComparison.year, back.tabs.annualSettlement.year],
+    [2027, 2027, 2027, 2027],
+  );
+  const old = decodeSnapshot(LZString.compressToEncodedURIComponent(JSON.stringify({
+    v: 1, tb: { businessFormComparison: { annualRevenue: 900_000_000 }, annualSettlement: { year: 2025 } },
+  })))!;
+  assert.equal(old.tabs.businessFormComparison.annualRevenue, 900_000_000);
+  assert.equal(old.tabs.businessFormComparison.year, undefined);
+  assert.equal(old.tabs.annualSettlement.year, 2025);
+  console.log('SNAPSHOT 2027 OK');
+}

@@ -59,7 +59,7 @@ const MAX_PENSION_DEDUCTION = getVoluntaryPensionCap();
 
 // Chi y tế, giáo dục - đào tạo của người nộp thuế và người phụ thuộc (NĐ 253/2026 Điều 49.2)
 
-// Cổ tức: thuế TNDN (thường 20%) + 5% TNCN trên phần lợi nhuận còn lại ≈ 24%
+// Cổ tức: thuế TNDN 20% (mức cao nhất, để không hứa tiết kiệm quá) + 5% TNCN trên phần còn lại ≈ 24%
 const DIVIDEND_ROUTE_RATE = 0.24;
 
 // Threshold for considering business structure
@@ -292,7 +292,7 @@ function generateBusinessStructureTip(input: TaxOptimizationInput): TaxTip | nul
   return {
     id: 'business-structure',
     title: 'Cân nhắc thành lập doanh nghiệp',
-    description: `Với thu nhập trên ${formatNumber(HIGH_INCOME_THRESHOLD)} VNĐ/tháng, việc thành lập doanh nghiệp cá nhân hoặc công ty có thể giúp tối ưu thuế. Thuế TNDN (thường 20%) tính trên lợi nhuận sau khi trừ các chi phí hợp lý. Hãy tham khảo chuyên gia thuế.`,
+    description: `Với thu nhập trên ${formatNumber(HIGH_INCOME_THRESHOLD)} VNĐ/tháng, việc thành lập doanh nghiệp cá nhân hoặc công ty có thể giúp tối ưu thuế. Thuế TNDN 15%, 17% hoặc 20% tùy doanh thu năm (doanh thu đến 10 tỷ được giảm 30% số thuế kỳ 2026, 2027), tính trên lợi nhuận sau khi trừ chi phí hợp lý. Hãy tham khảo chuyên gia thuế.`,
     priority: 'medium',
     category: 'structure',
     icon: 'building',
@@ -500,7 +500,7 @@ function generateDividendVsSalaryTip(input: TaxOptimizationInput): TaxTip | null
   return {
     id: 'dividend-vs-salary',
     title: 'Cổ tức hay tiền lương cho chủ doanh nghiệp',
-    description: `Thuế suất biên (bậc cao nhất) của bạn là ${Math.round(topRate * 100)}%, thuế suất thực tế ${salaryTax.effectiveRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%. Nếu bạn là chủ doanh nghiệp, lợi nhuận chia dưới dạng cổ tức chịu thuế TNDN (thường 20%) và 5% thuế TNCN, tổng khoảng 24%; thu nhập sau thuế TNDN của chủ doanh nghiệp tư nhân, chủ công ty TNHH một thành viên được miễn thuế TNCN (Luật Thuế TNCN Điều 4 khoản 21). Cần cân nhắc BHXH, chi phí được trừ và các yếu tố khác.`,
+    description: `Thuế suất biên (bậc cao nhất) của bạn là ${Math.round(topRate * 100)}%, thuế suất thực tế ${salaryTax.effectiveRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%. Nếu bạn là chủ doanh nghiệp, lợi nhuận chia dưới dạng cổ tức chịu thuế TNDN và 5% thuế TNCN. Số tiết kiệm ước tính theo mức TNDN 20% (tổng khoảng 24%); doanh nghiệp doanh thu đến 50 tỷ nộp 15% hoặc 17%, doanh thu đến 10 tỷ còn được giảm 30% số thuế kỳ 2026, 2027; thu nhập sau thuế TNDN của chủ doanh nghiệp tư nhân, chủ công ty TNHH một thành viên được miễn thuế TNCN (Luật Thuế TNCN Điều 4 khoản 21). Cần cân nhắc BHXH, chi phí được trừ và các yếu tố khác.`,
     potentialSavings: monthlySavings > 0 ? monthlySavings : undefined,
     potentialSavingsYearly: monthlySavings > 0 ? monthlySavings * 12 : undefined,
     priority: 'medium',

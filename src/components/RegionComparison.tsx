@@ -19,7 +19,11 @@ import {
   calculateNewTax,
   getRegionalMinimumWages,
   getMaxUnemploymentInsuranceSalary,
+  EFFECTIVE_DATES,
+  TaxInput,
 } from '@/lib/taxCalculator';
+import { useToday } from '@/hooks/useToday';
+import { CompareTable } from '@/components/OtherTaxes/fields';
 import { GrossNetResult } from '@/lib/grossNetCalculator';
 
 interface RegionComparisonProps {
@@ -40,6 +44,12 @@ interface RegionResult {
   description: string;
   minimumWage: number;
   result: GrossNetResult;
+}
+
+/** Thực nhận đổi bao nhiêu từ 01/01/2027 so với ngày `today` (lương tối thiểu vùng, trần BHTN mới) */
+export function netChangeFrom2027(input: Omit<TaxInput, 'calculationDate'>, today: Date): number {
+  const net = (calculationDate: Date) => calculateNewTax({ ...input, calculationDate }).netIncome;
+  return net(EFFECTIVE_DATES.REGIONAL_MINIMUM_WAGE_2027) - net(today);
 }
 
 function displayCurrency(value: number): string {
@@ -113,19 +123,24 @@ function RegionComparisonComponent({ sharedState, onStateChange }: RegionCompari
   const paysBhtn = sharedState.hasInsurance && sharedState.insuranceOptions.bhtn;
 
   // Calculate for all 4 regions (engine trung tâm: tắt từng loại bảo hiểm, lương đóng BH khai báo)
+  const taxInput = useCallback((region: RegionType) => ({
+    grossIncome,
+    // Lương đóng BH khai báo chỉ áp cho GROSS đang dùng chung (không áp cho GROSS thử nghiệm)
+    declaredSalary: useCustomGross ? undefined : sharedState.declaredSalary,
+    dependents: sharedState.dependents,
+    otherDeductions: sharedState.otherDeductions,
+    pensionContribution: sharedState.pensionContribution,
+    allowances: sharedState.allowances,
+    insuranceOptions: sharedState.hasInsurance
+      ? sharedState.insuranceOptions
+      : { bhxh: false, bhyt: false, bhtn: false },
+    region,
+  }), [grossIncome, useCustomGross, sharedState]);
+
   const regionResults = useMemo<RegionResult[]>(() => {
     const regions: RegionType[] = [1, 2, 3, 4];
     return regions.map(region => {
-      const t = calculateNewTax({
-        grossIncome,
-        // Lương đóng BH khai báo chỉ áp cho GROSS đang dùng chung (không áp cho GROSS thử nghiệm)
-        declaredSalary: useCustomGross ? undefined : sharedState.declaredSalary,
-        dependents: sharedState.dependents,
-        insuranceOptions: sharedState.hasInsurance
-          ? sharedState.insuranceOptions
-          : { bhxh: false, bhyt: false, bhtn: false },
-        region,
-      });
+      const t = calculateNewTax(taxInput(region));
 
       return {
         region,
@@ -146,7 +161,31 @@ function RegionComparisonComponent({ sharedState, onStateChange }: RegionCompari
         },
       };
     });
-  }, [grossIncome, useCustomGross, sharedState.declaredSalary, sharedState.dependents, sharedState.hasInsurance, sharedState.insuranceOptions, regionalWages]);
+  }, [grossIncome, taxInput, regionalWages]);
+
+  // Còn trước 2027: đặt mức hiện nay cạnh mức từ 01/01/2027
+  const today = useToday();
+  const next2027 = EFFECTIVE_DATES.REGIONAL_MINIMUM_WAGE_2027;
+  const rows2027 = today && today < next2027
+    ? regionResults.flatMap(({ region, name }) => {
+        const wageNow = getRegionalMinimumWages(today)[region].wage;
+        const capNow = getMaxUnemploymentInsuranceSalary(today)[region];
+        const change = netChangeFrom2027(taxInput(region), today);
+        return [
+          { label: `${name}: lương tối thiểu`, cells: [formatNumber(wageNow), formatNumber(getRegionalMinimumWages(next2027)[region].wage)] },
+          { label: `${name}: trần BHTN`, cells: [formatNumber(capNow), formatNumber(getMaxUnemploymentInsuranceSalary(next2027)[region])] },
+          ...(change === 0 ? [] : [{
+            label: `${name}: thực nhận đổi`,
+            cells: ['', (
+              <span key="change" className={`font-semibold ${change > 0 ? 'text-rise' : 'text-seal'}`}>
+                {change > 0 ? '+' : '−'}{formatNumber(Math.abs(Math.round(change)))}
+              </span>
+            )],
+            strong: true,
+          }]),
+        ];
+      })
+    : [];
 
   // Chart data - NET only with region colors
   const chartData = useMemo(() => {
@@ -350,6 +389,18 @@ function RegionComparisonComponent({ sharedState, onStateChange }: RegionCompari
               </p>
             </div>
           </div>
+        </div>
+      )}
+
+      {rows2027.length > 0 && (
+        <div className="card">
+          <h3 className="font-semibold text-gray-800 mb-4">Mức hiện nay và từ 01/01/2027</h3>
+          <CompareTable
+            caption="Lương tối thiểu vùng và trần BHTN, hiện nay và từ 01/01/2027"
+            corner="Vùng"
+            columns={['Hiện nay', 'Từ 01/01/2027']}
+            rows={rows2027}
+          />
         </div>
       )}
 

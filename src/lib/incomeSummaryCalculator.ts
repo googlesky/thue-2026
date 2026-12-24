@@ -5,10 +5,12 @@
  * - Lương, thưởng, thù lao dịch vụ không đăng ký kinh doanh: gộp cả năm, quyết toán lũy tiến
  *   theo luật của năm chọn (2025: 7 bậc, 11tr/4,4tr; từ 2026: 5 bậc, 15,5tr/6,2tr)
  * - Kinh doanh, cho thuê, nội dung số: ngưỡng doanh thu năm chung (1 tỷ từ 2026; 100 triệu năm 2025)
+ *   Kỳ 2026, 2027 giảm 30% thuế TNCN khi tổng doanh thu ≤ 10 tỷ (NĐ 398/2026/NĐ-CP)
  * - Trúng thưởng, thừa kế/quà tặng, thu nhập khác: phần vượt ngưỡng theo từng lần (10 → 20 triệu từ 01/7/2026)
  */
 
 import { EFFECTIVE_DATES, getPerTransactionThreshold } from './taxCalculator';
+import { getBusinessPitReductionRate, getPercentageMethodMaxRevenue, PIT_RATES_2025 } from './householdBusinessTaxCalculator';
 import {
   allocate,
   calculateAnnualInsurance,
@@ -78,7 +80,7 @@ export const INCOME_CATEGORIES: IncomeCategoryConfig[] = [
     color: '#F59E0B', // amber
     taxMethod: 'business',
     defaultTaxRate: 0.05,
-    description: 'Cho thuê nhà, đất, xe, thiết bị: 5% phần doanh thu năm vượt 1 tỷ (tính chung ngưỡng với kinh doanh)',
+    description: 'Cho thuê nhà, đất, xe, thiết bị: 5% phần doanh thu năm vượt 1 tỷ (tính chung ngưỡng với kinh doanh); kỳ 2026, 2027 giảm 30% số thuế. Cho thuê xe, thiết bị trên 3 tỷ (từ 2027: 10 tỷ) phải tính theo lợi nhuận ở tab Hộ kinh doanh',
   },
   {
     id: 'investment',
@@ -111,7 +113,7 @@ export const INCOME_CATEGORIES: IncomeCategoryConfig[] = [
     color: '#EF4444', // red
     taxMethod: 'business',
     defaultTaxRate: 0.05,
-    description: 'YouTube, TikTok, KOL, quảng cáo số: 5% phần doanh thu năm vượt 1 tỷ',
+    description: 'YouTube, TikTok, KOL, quảng cáo số: 5% phần doanh thu năm vượt 1 tỷ; kỳ 2026, 2027 giảm 30% số thuế',
   },
   {
     id: 'business',
@@ -119,7 +121,7 @@ export const INCOME_CATEGORIES: IncomeCategoryConfig[] = [
     color: '#84CC16', // lime
     taxMethod: 'business',
     defaultTaxRate: 0.015,
-    description: 'Hộ, cá nhân kinh doanh: tạm tính 1,5% phần doanh thu năm vượt 1 tỷ (phân phối hàng hóa 0,5%, dịch vụ 2%)',
+    description: 'Hộ, cá nhân kinh doanh: tạm tính 1,5% phần doanh thu năm vượt 1 tỷ (phân phối hàng hóa 0,5%, dịch vụ 2%); kỳ 2026, 2027 giảm 30% số thuế',
   },
   {
     id: 'real_estate',
@@ -242,6 +244,9 @@ export interface IncomeSummaryResult {
   averageMonthlyIncome: number;
   averageMonthlyTax: number;
 
+  // Doanh thu kinh doanh (không kể cho thuê, luôn tính 5%) vượt mức được chọn tỷ lệ %: mức đó (đồng)
+  percentageLimitExceeded?: number;
+
   // Entries (đã có thuế từng khoản)
   totalEntries: number;
   entries: TaxedEntry[];
@@ -269,12 +274,21 @@ export function getCategoryConfig(category: IncomeCategory): IncomeCategoryConfi
 }
 
 /**
+ * Thuế suất của loại thu nhập theo năm; năm 2025 nội dung số chưa có nhóm riêng, tính như dịch vụ
+ */
+function getCategoryRate(category: IncomeCategory, year: number): number {
+  return year <= 2025 && category === 'content_creator'
+    ? PIT_RATES_2025.digital_content
+    : getCategoryConfig(category).defaultTaxRate ?? 0;
+}
+
+/**
  * Main calculation function
  */
 export function calculateIncomeSummary(input: IncomeSummaryInput): IncomeSummaryResult {
   const { year, hasInsurance } = input;
   const dependents = Math.min(20, Math.max(0, Math.floor(Number(input.dependents) || 0)));
-  const rateOf = (e: IncomeEntry) => getCategoryConfig(e.category).defaultTaxRate ?? 0;
+  const rateOf = (e: IncomeEntry) => getCategoryRate(e.category, year);
 
   // Theo thứ tự tháng: ngưỡng doanh thu năm được trừ vào các tháng sớm trước
   const entries: TaxedEntry[] = input.entries
@@ -308,10 +322,15 @@ export function calculateIncomeSummary(input: IncomeSummaryInput): IncomeSummary
 
   // 2) Kinh doanh, cho thuê: ngưỡng doanh thu năm chung, trừ vào hoạt động thuế suất cao trước
   const business = byMethod('business');
+  const businessRevenue = business.reduce((sum, e) => sum + e.amount, 0);
+  // Cho thuê bất động sản không có phương pháp thu nhập (Luật 109/2025/QH15 Điều 7.4)
+  const ownBusinessRevenue = business.filter((e) => e.category !== 'rental').reduce((sum, e) => sum + e.amount, 0);
+  const reductionRate = getBusinessPitReductionRate(year, businessRevenue);
   calculateBusinessTaxable(business.map((e) => ({ revenue: e.amount, rate: rateOf(e) })), year)
     .forEach((taxable, i) => {
       business[i].taxableAmount = taxable;
-      business[i].taxAmount = Math.round(taxable * rateOf(business[i]));
+      const beforeReduction = Math.round(taxable * rateOf(business[i]));
+      business[i].taxAmount = beforeReduction - Math.round(beforeReduction * reductionRate);
     });
 
   // 3) Thuế suất cố định / phần vượt ngưỡng theo từng lần (ngưỡng theo tháng phát sinh)
@@ -396,6 +415,9 @@ export function calculateIncomeSummary(input: IncomeSummaryInput): IncomeSummary
     topCategories: sortedCategories.slice(0, 5),
     averageMonthlyIncome: Math.round(totalGrossIncome / monthsWithIncome),
     averageMonthlyTax: Math.round(totalTax / monthsWithIncome),
+    ...(year >= 2026 && ownBusinessRevenue > getPercentageMethodMaxRevenue(year) && {
+      percentageLimitExceeded: getPercentageMethodMaxRevenue(year),
+    }),
     totalEntries: entries.length,
     entries,
   };
@@ -404,18 +426,30 @@ export function calculateIncomeSummary(input: IncomeSummaryInput): IncomeSummary
 /**
  * Cách tính thuế của loại thu nhập, VD "10% phần vượt ngưỡng mỗi lần"
  */
-export function formatTaxMethod(config: IncomeCategoryConfig): string {
-  const rate = formatRate(config.defaultTaxRate ?? 0);
+export function formatTaxMethod(config: IncomeCategoryConfig, year: number): string {
+  const rate = formatRate(getCategoryRate(config.id, year));
   switch (config.taxMethod) {
     case 'progressive':
       return 'Lũy tiến (gộp với lương)';
     case 'per_time':
       return `${rate} phần vượt ngưỡng mỗi lần`;
     case 'business':
-      return `${rate} phần doanh thu vượt ngưỡng năm`;
+      return year <= 2025 ? `${rate} trên toàn bộ doanh thu` : `${rate} phần doanh thu vượt ngưỡng năm`;
     default:
       return rate;
   }
+}
+
+/**
+ * Mô tả loại thu nhập; mô tả gốc viết theo luật 2026, năm 2025 thay bằng quy định cũ
+ */
+export function describeCategory(config: IncomeCategoryConfig, year: number): string {
+  if (year >= 2026) return config.description;
+  if (config.taxableFrom) return 'Năm 2025 chưa thu thuế loại thu nhập này';
+  if (config.taxMethod === 'business') {
+    return `Năm 2025: ${formatRate(getCategoryRate(config.id, year))} trên toàn bộ doanh thu khi tổng doanh thu năm vượt 100 triệu`;
+  }
+  return config.description.replace('20 triệu', '10 triệu').replace('5 triệu/lần', '2 triệu/lần');
 }
 
 /**

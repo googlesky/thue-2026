@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import {
   SharedTaxState,
   RegionType,
   InsuranceOptions,
   DEFAULT_INSURANCE_OPTIONS,
   INSURANCE_RATES,
-  EMPLOYER_INSURANCE_RATES,
+  getEmployerInsuranceRates,
   getRegionalMinimumWages,
   getMaxSocialInsuranceSalary,
   getFullEmployerCostResult,
@@ -18,6 +18,14 @@ import { EmployerCostTabState } from '@/lib/snapshotTypes';
 
 // Tỷ lệ kiểu Việt Nam: 0,175 → "17,5%"
 const pct = (rate: number) => `${(rate * 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%`;
+
+// Mốc so sánh; không có date = hôm nay
+const PERIODS: { id: string; label: string; date?: Date }[] = [
+  { id: 'now', label: 'Hiện nay' },
+  { id: '2027-01', label: '01/2027', date: new Date(2027, 0, 1) },
+  { id: '2027-02', label: '02–12/2027', date: new Date(2027, 1, 1) },
+  { id: '2028', label: 'Từ 2028', date: new Date(2028, 0, 1) },
+];
 
 interface EmployerCostCalculatorProps {
   sharedState?: SharedTaxState;
@@ -42,6 +50,7 @@ export default function EmployerCostCalculator({
     sharedState?.insuranceOptions ?? DEFAULT_INSURANCE_OPTIONS
   );
   const [includeUnionFee, setIncludeUnionFee] = useState(tabState?.includeUnionFee ?? false);
+  const [periodId, setPeriodId] = useState('now');
   const [grossWarning, setGrossWarning] = useState<string | null>(null);
   const [declaredWarning, setDeclaredWarning] = useState<string | null>(null);
 
@@ -76,19 +85,26 @@ export default function EmployerCostCalculator({
 
   // ========== INLINE CALCULATIONS - Recalculate on every render ==========
 
-  // Get date-aware constants (uses browser's current date)
-  const regionalMinimumWages = useMemo(() => getRegionalMinimumWages(new Date()), []);
-  const maxSocialInsuranceSalary = useMemo(() => getMaxSocialInsuranceSalary(new Date()), []);
+  // Thời điểm áp dụng đang chọn quyết định trần, tỷ lệ và biểu thuế
+  const periodDate = PERIODS.find((p) => p.id === periodId)?.date;
+  const calculationDate = periodDate ?? new Date();
+  const regionalMinimumWages = getRegionalMinimumWages(calculationDate);
+  const maxSocialInsuranceSalary = getMaxSocialInsuranceSalary(calculationDate);
+  const employerRates = getEmployerInsuranceRates(calculationDate);
 
   // Bảo hiểm, kinh phí công đoàn, thuế: dùng engine trung tâm (trần theo ngày, biểu thuế hiện hành)
-  const cost = getFullEmployerCostResult({
+  const costInput = {
     grossIncome: grossSalary,
     declaredSalary: useDeclaredSalary && declaredSalary > 0 ? declaredSalary : undefined,
     dependents,
     region,
     insuranceOptions,
     includeUnionFee,
-  });
+  };
+  const cost = getFullEmployerCostResult({ ...costInput, calculationDate });
+  const costDiff = periodDate
+    ? cost.totalEmployerCost - getFullEmployerCostResult(costInput).totalEmployerCost
+    : 0;
   const {
     bhxh: employerBhxh,
     bhyt: employerBhyt,
@@ -185,6 +201,23 @@ export default function EmployerCostCalculator({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Left: Inputs */}
         <div className="space-y-4">
+          {/* Thời điểm áp dụng */}
+          <div>
+            <label htmlFor="employer-cost-period" className="block text-sm font-medium text-gray-700 mb-1">
+              Thời điểm áp dụng
+            </label>
+            <select
+              id="employer-cost-period"
+              value={periodId}
+              onChange={(e) => setPeriodId(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            >
+              {PERIODS.map((p) => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+          </div>
+
           {/* Gross Salary */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -270,7 +303,7 @@ export default function EmployerCostCalculator({
                 onChange={(e) => handleInsuranceChange('bhxh', e.target.checked)}
                 className="w-4 h-4 text-primary-600 border-gray-300 rounded"
               />
-              <span className="text-sm">BHXH (NLĐ: {pct(INSURANCE_RATES.socialInsurance)}, DN: {pct(EMPLOYER_INSURANCE_RATES.socialInsurance)})</span>
+              <span className="text-sm">BHXH (NLĐ: {pct(INSURANCE_RATES.socialInsurance)}, DN: {pct(employerRates.socialInsurance)})</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -279,7 +312,7 @@ export default function EmployerCostCalculator({
                 onChange={(e) => handleInsuranceChange('bhyt', e.target.checked)}
                 className="w-4 h-4 text-primary-600 border-gray-300 rounded"
               />
-              <span className="text-sm">BHYT (NLĐ: {pct(INSURANCE_RATES.healthInsurance)}, DN: {pct(EMPLOYER_INSURANCE_RATES.healthInsurance)})</span>
+              <span className="text-sm">BHYT (NLĐ: {pct(INSURANCE_RATES.healthInsurance)}, DN: {pct(employerRates.healthInsurance)})</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -288,7 +321,7 @@ export default function EmployerCostCalculator({
                 onChange={(e) => handleInsuranceChange('bhtn', e.target.checked)}
                 className="w-4 h-4 text-primary-600 border-gray-300 rounded"
               />
-              <span className="text-sm">BHTN (NLĐ: {pct(INSURANCE_RATES.unemploymentInsurance)}, DN: {pct(EMPLOYER_INSURANCE_RATES.unemploymentInsurance)})</span>
+              <span className="text-sm">BHTN (NLĐ: {pct(INSURANCE_RATES.unemploymentInsurance)}, DN: {pct(employerRates.unemploymentInsurance)})</span>
             </label>
           </div>
 
@@ -300,7 +333,7 @@ export default function EmployerCostCalculator({
               onChange={(e) => handleUnionFeeChange(e.target.checked)}
               className="w-4 h-4 text-primary-600 border-gray-300 rounded"
             />
-            <span className="text-sm text-gray-700">Kinh phí công đoàn (DN: {pct(EMPLOYER_INSURANCE_RATES.unionFee)}, bắt buộc)</span>
+            <span className="text-sm text-gray-700">Kinh phí công đoàn (DN: {pct(employerRates.unionFee)}, bắt buộc)</span>
           </label>
 
         </div>
@@ -316,6 +349,13 @@ export default function EmployerCostCalculator({
                 <div className="text-sm opacity-90 mt-1">
                   = {pct(totalCostPercentOfGross / 100)} lương GROSS
                 </div>
+                {periodDate && (
+                  <div className="text-sm opacity-90 mt-1">
+                    So với hiện nay: {Math.round(costDiff) === 0
+                      ? 'không đổi'
+                      : `${costDiff > 0 ? '+' : '−'}${formatNumber(Math.abs(costDiff))} VND/tháng`}
+                  </div>
+                )}
               </div>
 
               {/* Breakdown Table */}
@@ -331,25 +371,25 @@ export default function EmployerCostCalculator({
                   </div>
                   {employerBhxh > 0 && (
                     <div className="flex justify-between text-gray-600">
-                      <span>BHXH ({pct(EMPLOYER_INSURANCE_RATES.socialInsurance)})</span>
+                      <span>BHXH ({pct(employerRates.socialInsurance)})</span>
                       <span className="text-red-600">+{formatNumber(employerBhxh)}</span>
                     </div>
                   )}
                   {employerBhyt > 0 && (
                     <div className="flex justify-between text-gray-600">
-                      <span>BHYT ({pct(EMPLOYER_INSURANCE_RATES.healthInsurance)})</span>
+                      <span>BHYT ({pct(employerRates.healthInsurance)})</span>
                       <span className="text-red-600">+{formatNumber(employerBhyt)}</span>
                     </div>
                   )}
                   {employerBhtn > 0 && (
                     <div className="flex justify-between text-gray-600">
-                      <span>BHTN ({pct(EMPLOYER_INSURANCE_RATES.unemploymentInsurance)})</span>
+                      <span>BHTN ({pct(employerRates.unemploymentInsurance)})</span>
                       <span className="text-red-600">+{formatNumber(employerBhtn)}</span>
                     </div>
                   )}
                   {employerUnionFee > 0 && (
                     <div className="flex justify-between text-gray-600">
-                      <span>Kinh phí công đoàn ({pct(EMPLOYER_INSURANCE_RATES.unionFee)})</span>
+                      <span>Kinh phí công đoàn ({pct(employerRates.unionFee)})</span>
                       <span className="text-red-600">+{formatNumber(employerUnionFee)}</span>
                     </div>
                   )}
@@ -371,7 +411,7 @@ export default function EmployerCostCalculator({
                   {formatNumber(yearlyEmployerCost)} VND
                 </div>
                 <div className="text-sm text-amber-700 mt-1">
-                  = {formatNumber(totalEmployerCost)} x 12 tháng
+                  Cộng 12 tháng năm {calculationDate.getFullYear()}, trần và tỷ lệ đóng theo từng tháng
                 </div>
               </div>
 

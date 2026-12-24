@@ -47,7 +47,9 @@ export type ExemptionCategory =
   // NĐ 253/2026 Điều 8 khoản 3: không tính vào thu nhập chịu thuế
   | 'severance_pay'               // điểm h
   | 'hazard_allowance'            // điểm d
-  | 'social_insurance_benefits';  // điểm g
+  | 'social_insurance_benefits'   // điểm g
+  // Luật 33/2026/QH16 Điều 3 khoản 1, từ 01/01/2027
+  | 'meal_service';               // suất ăn cho cơ sở giáo dục, khám chữa bệnh
 
 export type ExemptionStatus = 'exempt' | 'partial' | 'not_exempt' | 'needs_review';
 
@@ -59,7 +61,7 @@ export interface ExemptionRule {
   anyOf?: string[]; // Phải thuộc ÍT NHẤT MỘT trường hợp
   excessLabel?: string; // Có mức luật định: phần vượt mức tính vào thu nhập chịu thuế
   requiredDocuments: string[];
-  effectiveFrom?: Date; // Chỉ ghi với quy định mới/mở rộng theo Luật 109/2025
+  effectiveFrom?: Date; // Chỉ ghi với quy định mới/mở rộng (Luật 109/2025, Luật 33/2026)
   isNew2026: boolean; // Khoản mới hoặc mở rộng theo Luật 109/2025/QH15
   legalReference: string;
 }
@@ -608,6 +610,23 @@ export const EXEMPTION_RULES: ExemptionRule[] = [
     isNew2026: false,
     legalReference: `Điểm c khoản 2 Điều 3 ${LAW}; điểm g khoản 3 Điều 8 ${DECREE}`,
   },
+
+  // ===== LUẬT 33/2026/QH16, từ 01/01/2027 =====
+  {
+    id: 'meal_service',
+    name: 'Cung cấp suất ăn cho cơ sở giáo dục, khám chữa bệnh',
+    description:
+      'Thu nhập từ kinh doanh của cá nhân cư trú cung cấp suất ăn cho cơ sở giáo dục, cơ sở khám bệnh, chữa bệnh được miễn thuế TNCN.',
+    conditions: [
+      'Thu nhập phát sinh từ ngày 01/01/2027',
+      'Là cá nhân cư trú',
+      'Là thu nhập từ kinh doanh cung cấp suất ăn cho cơ sở giáo dục, cơ sở khám bệnh, chữa bệnh theo quy định của pháp luật',
+    ],
+    requiredDocuments: ['Hợp đồng cung cấp suất ăn với cơ sở giáo dục, khám chữa bệnh', 'Hóa đơn, chứng từ thanh toán'],
+    effectiveFrom: new Date(2027, 0, 1),
+    isNew2026: false,
+    legalReference: 'Khoản 5a Điều 5 Luật Thuế TNCN 109/2025/QH15 (bổ sung bởi khoản 1 Điều 3 Luật 33/2026/QH16)',
+  },
 ];
 
 export function getExemptionRule(category: ExemptionCategory): ExemptionRule | undefined {
@@ -618,8 +637,17 @@ export function getNew2026Exemptions(): ExemptionRule[] {
   return EXEMPTION_RULES.filter((r) => r.isNew2026);
 }
 
+/** Khoản có hiệu lực từ 2027 trở đi: nhãn riêng, không tính là "có từ trước" */
+export function isFrom2027(rule: ExemptionRule): boolean {
+  return !!rule.effectiveFrom && rule.effectiveFrom.getFullYear() >= 2027;
+}
+
+export function getExemptionsFrom2027(): ExemptionRule[] {
+  return EXEMPTION_RULES.filter(isFrom2027);
+}
+
 export function getOriginalExemptions(): ExemptionRule[] {
-  return EXEMPTION_RULES.filter((r) => !r.isNew2026);
+  return EXEMPTION_RULES.filter((r) => !r.isNew2026 && !isFrom2027(r));
 }
 
 /**

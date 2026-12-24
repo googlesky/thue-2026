@@ -176,7 +176,7 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
       {/* Navigation bar */}
       <div className="flex justify-center">
         <div
-          className="inline-flex flex-wrap justify-center gap-1.5 sm:gap-2 bg-white p-1.5 rounded-xl border border-line"
+          className="relative w-full max-w-sm sm:w-auto sm:max-w-none grid grid-cols-2 sm:flex sm:justify-center gap-1.5 sm:gap-2 bg-white p-1.5 rounded-xl border border-line"
           role="menubar"
         >
           {TAB_GROUPS.map((group) => {
@@ -185,9 +185,9 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
             const activeTabInGroup = group.tabs.find((t) => t.id === activeTab);
 
             return (
+              // Không đặt relative ở đây: menu thả căn theo cả thanh để không tràn mép ở 640–800px
               <div
                 key={group.id}
-                className="relative"
                 ref={(el) => {
                   dropdownRefs.current[group.id] = el;
                 }}
@@ -202,9 +202,9 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
                   aria-haspopup="true"
                   aria-label={`${group.label}, ${isGroupActive ? 'đang chọn' : 'chưa chọn'}`}
                   className={`
-                    group relative px-4 sm:px-5 py-2.5 min-h-[44px]
+                    group relative w-full justify-center px-1 sm:px-5 py-2.5 min-h-[44px]
                     rounded-lg font-medium transition-colors duration-200
-                    flex items-center gap-2
+                    flex items-center gap-1 sm:gap-2
                     ${isGroupActive
                       ? 'bg-primary-600 text-white'
                       : 'bg-transparent text-primary-500 hover:bg-primary-50 hover:text-primary-700'
@@ -212,11 +212,11 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
                     ${isOpen && !isGroupActive ? 'bg-primary-50 text-primary-700' : ''}
                   `}
                 >
-                  <span className="text-sm sm:text-[15px] font-semibold">
+                  <span className="text-sm sm:text-[15px] font-semibold whitespace-nowrap">
                     <span className="sm:hidden">
                       {group.label}
                       {isGroupActive && (
-                        <span className="ml-1 text-xs opacity-75">
+                        <span className="ml-1 text-xs opacity-75 max-[359px]:hidden">
                           ({group.tabs.findIndex(t => t.id === activeTab) + 1}/{group.tabs.length})
                         </span>
                       )}
@@ -224,7 +224,7 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
                     <span className="hidden sm:inline">{group.label}</span>
                   </span>
                   <svg
-                    className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-transform duration-300 ease-out ${isOpen ? 'rotate-180' : ''}`}
+                    className={`w-4 h-4 flex-shrink-0 sm:w-4.5 sm:h-4.5 transition-transform duration-300 ease-out ${isOpen ? 'rotate-180' : ''}`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"

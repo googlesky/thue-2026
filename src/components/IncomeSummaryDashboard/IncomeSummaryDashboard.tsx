@@ -13,6 +13,7 @@ import {
   generateEntryId,
   formatShortCurrency,
   formatPercent,
+  describeCategory,
   formatTaxMethod,
 } from '@/lib/incomeSummaryCalculator';
 import { formatCurrency, getRentalIncomeThreshold, getTaxConfigForDate } from '@/lib/taxCalculator';
@@ -204,7 +205,7 @@ export default function IncomeSummaryDashboard({
       {/* Monthly Average */}
       <div className="bg-gray-50 rounded-xl p-4">
         <h3 className="font-medium text-gray-900 mb-3">Trung bình hàng tháng</h3>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-4">
           <div>
             <div className="text-sm text-gray-500">Thu nhập</div>
             <div className="text-lg font-semibold text-gray-900">
@@ -443,7 +444,7 @@ export default function IncomeSummaryDashboard({
             </div>
             <div className="flex-1">
               <div className="font-medium text-gray-900">{cat.config.name}</div>
-              <div className="text-xs text-gray-500">{cat.config.description}</div>
+              <div className="text-xs text-gray-500">{describeCategory(cat.config, input.year)}</div>
             </div>
             <div className="text-right">
               <div className="font-medium text-gray-900">
@@ -465,7 +466,7 @@ export default function IncomeSummaryDashboard({
             <div className="text-center p-2 bg-gray-50 rounded-lg">
               <div className="text-gray-500 text-xs">Phương pháp</div>
               <div className="font-medium text-gray-900 text-xs">
-                {formatTaxMethod(cat.config)}
+                {formatTaxMethod(cat.config, input.year)}
               </div>
             </div>
           </div>
@@ -499,7 +500,7 @@ export default function IncomeSummaryDashboard({
             onChange={(e) => handleYearChange(parseInt(e.target.value))}
             className="px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 text-sm"
           >
-            {[2025, 2026, 2027].map(year => (
+            {[2025, 2026, 2027, 2028].map(year => (
               <option key={year} value={year}>{year}</option>
             ))}
           </select>
@@ -557,6 +558,14 @@ export default function IncomeSummaryDashboard({
           )}
         </div>
       </div>
+
+      {result.percentageLimitExceeded && (
+        <p className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+          Doanh thu kinh doanh (không kể cho thuê) trên {formatShortCurrency(result.percentageLimitExceeded)}/năm: bắt buộc tính thuế theo lợi nhuận.
+          Số thuế kinh doanh ở đây tính theo tỷ lệ %, chỉ để tham khảo. Hãy tính lại ở tab{' '}
+          <a href="#household-business" className="underline underline-offset-2">Hộ kinh doanh</a>.
+        </p>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-100 p-1 rounded-xl overflow-x-auto">
@@ -691,11 +700,11 @@ export default function IncomeSummaryDashboard({
                 <div className="text-gray-600">
                   Phương pháp tính thuế: {' '}
                   <span className="text-gray-900 font-medium">
-                    {formatTaxMethod(getCategoryConfig(formCategory))}
+                    {formatTaxMethod(getCategoryConfig(formCategory), input.year)}
                   </span>
                 </div>
                 <div className="text-xs text-gray-500 mt-1">
-                  {getCategoryConfig(formCategory).description}
+                  {describeCategory(getCategoryConfig(formCategory), input.year)}
                 </div>
               </div>
             </div>
@@ -728,7 +737,7 @@ export default function IncomeSummaryDashboard({
         <ul className="list-disc list-inside space-y-1">
           <li>Lương, thưởng, thù lao dịch vụ (không đăng ký kinh doanh) gộp cả năm tính lũy tiến; BH bắt buộc tính trên lương, không tính trên thưởng</li>
           <li>Giảm trừ bản thân năm {input.year}: {formatMillions(yearDeductions.personal)}/tháng; người phụ thuộc: {formatMillions(yearDeductions.dependent)}/người/tháng</li>
-          <li>Kinh doanh, cho thuê: tổng doanh thu năm đến {formatMillions(businessThreshold)} không nộp thuế TNCN</li>
+          <li>Kinh doanh, cho thuê: tổng doanh thu năm đến {formatMillions(businessThreshold)} không nộp thuế TNCN; kỳ 2026, 2027 giảm 30% số thuế TNCN khi tổng doanh thu đến 10 tỷ (NĐ 398/2026/NĐ-CP)</li>
           <li>Trúng thưởng, thừa kế, quà tặng, thu nhập khác: tính trên phần vượt 20 triệu mỗi lần (trước 01/7/2026: 10 triệu)</li>
         </ul>
       </div>

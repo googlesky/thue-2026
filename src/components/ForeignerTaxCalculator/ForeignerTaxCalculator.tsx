@@ -577,16 +577,17 @@ export default function ForeignerTaxCalculator({
                     value={tabState.taxYear || 2026}
                     onChange={(e) => onTabStateChange({
                       ...tabState,
-                      taxYear: parseInt(e.target.value) as 2025 | 2026
+                      taxYear: parseInt(e.target.value) as 2025 | 2026 | 2027
                     })}
                     className="input-field"
                   >
                     <option value={2025}>2025 (Luật cũ - 7 bậc)</option>
                     <option value={2026}>2026 (Luật mới - 5 bậc từ 1/1/2026)</option>
+                    <option value={2027}>2027 (Luật mới - 5 bậc)</option>
                   </select>
-                  {tabState.taxYear === 2026 && (
+                  {(tabState.taxYear || 2026) >= 2026 && (
                     <p className="text-xs text-green-600 mt-1">
-                      Luật mới áp dụng cho toàn bộ năm 2026 đối với thu nhập tiền lương, tiền công.
+                      Luật mới áp dụng cho toàn bộ năm {tabState.taxYear || 2026} đối với thu nhập tiền lương, tiền công.
                     </p>
                   )}
                 </div>
@@ -698,12 +699,12 @@ export default function ForeignerTaxCalculator({
             </div>
           )}
 
-          {/* Comparison (for 2026) */}
+          {/* So sánh luật cũ, luật mới (từ 2026) */}
           {result.savings !== undefined && result.savings > 0 && (
             <div className="card bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200">
               <div className="flex items-start gap-3">
                 <div>
-                  <h4 className="font-semibold text-green-800">Tiết kiệm với luật mới 2026</h4>
+                  <h4 className="font-semibold text-green-800">Tiết kiệm với luật mới (từ 2026)</h4>
                   <p className="text-2xl font-bold text-green-600 mt-1">{formatMoney(result.savings)} đ/tháng</p>
                   <div className="mt-2 text-sm text-green-700 space-y-1">
                     <p>Thuế theo luật cũ: {formatMoney(result.taxUnderOldLaw || 0)} đ</p>

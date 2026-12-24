@@ -1,15 +1,17 @@
 "use client";
 
-import { PRESETS, PresetConfig } from "@/lib/yearlyTaxCalculator";
+import { PRESETS, PresetConfig, FromYear } from "@/lib/yearlyTaxCalculator";
 
 interface ScenarioPresetsProps {
   selectedPreset: string | null;
   onSelect: (preset: PresetConfig | null) => void;
+  from: FromYear;
 }
 
 export default function ScenarioPresets({
   selectedPreset,
   onSelect,
+  from,
 }: ScenarioPresetsProps) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -55,7 +57,7 @@ export default function ScenarioPresets({
                 />
               </svg>
             )}
-            <span>{preset.name}</span>
+            <span>{preset.name(from)}</span>
           </div>
         </button>
       ))}
@@ -92,7 +94,7 @@ export default function ScenarioPresets({
 }
 
 // Component hiển thị mô tả preset
-export function PresetDescription({ preset }: { preset: PresetConfig | null }) {
+export function PresetDescription({ preset, from }: { preset: PresetConfig | null; from: FromYear }) {
   if (!preset) {
     return (
       <div className="text-sm text-gray-500 bg-gray-50 rounded-lg p-3">
@@ -135,7 +137,7 @@ export function PresetDescription({ preset }: { preset: PresetConfig | null }) {
             d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
           />
         </svg>
-        <span>{preset.description}</span>
+        <span>{preset.description(from)}</span>
       </div>
     </div>
   );

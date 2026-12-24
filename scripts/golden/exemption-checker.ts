@@ -5,6 +5,8 @@ import {
   EXEMPTION_RULES,
   getExemptionRule,
   searchExemptions,
+  getNew2026Exemptions,
+  getOriginalExemptions,
   ExemptionCategory,
 } from '@/lib/taxExemptionChecker';
 
@@ -162,9 +164,26 @@ assert.equal(
   checkExemption({ category: 'open_fund_certificates', incomeAmount: 50_000_000, answers: { condition_0: true, condition_1: true, condition_2: true } }).exemptAmount,
   50_000_000
 );
+// Điều kiện đầu tiên phải ghi đúng ngày hiệu lực của rule (01/01/2026, 01/7/2026 hoặc 01/01/2027)
 for (const r of EXEMPTION_RULES.filter((x) => x.effectiveFrom)) {
-  assert.ok(/(từ ngày|từ) 01\/(01|7)\/2026/.test(r.conditions[0]), `thiếu điều kiện thời điểm: ${r.id}`);
+  const from = r.effectiveFrom!;
+  assert.match(r.conditions[0], new RegExp(`từ (ngày )?01/0?${from.getMonth() + 1}/${from.getFullYear()}`), `thiếu điều kiện thời điểm: ${r.id}`);
 }
+
+// ---- Suất ăn cho trường học, bệnh viện (Luật 33/2026/QH16 Điều 3.1), từ 01/01/2027 ----
+const meal = rule('meal_service');
+assert.equal(meal.name, 'Cung cấp suất ăn cho cơ sở giáo dục, khám chữa bệnh');
+assert.equal(meal.isNew2026, false);
+assert.equal(meal.effectiveFrom!.getTime(), new Date(2027, 0, 1).getTime());
+assert.match(meal.legalReference, /khoản 1 Điều 3 Luật 33\/2026\/QH16/);
+assert.ok(searchExemptions('suất ăn').some((r) => r.id === 'meal_service'));
+const mealInput = { category: 'meal_service' as const, incomeAmount: 40_000_000, answers: { condition_0: true, condition_1: true, condition_2: true } };
+assert.equal(checkExemption(mealInput, new Date(2026, 11, 31, 23, 59)).status, 'not_exempt');
+assert.equal(checkExemption(mealInput, new Date(2027, 0, 1)).exemptAmount, 40_000_000);
+assert.notEqual(checkExemption({ ...mealInput, answers: { ...mealInput.answers, condition_1: false } }, new Date(2027, 0, 1)).status, 'exempt', 'không cư trú: không được miễn');
+// Không lẫn vào nhóm "có từ trước 2026"
+assert.ok(!getOriginalExemptions().some((r) => r.id === 'meal_service'));
+assert.ok(!getNew2026Exemptions().some((r) => r.id === 'meal_service'));
 // Ly hôn (NĐ 253 Điều 18.2) là một trường hợp của chuyển nhượng BĐS
 assert.equal(
   checkExemption({ category: 'family_transfer', incomeAmount: 2_000_000_000, answers: { condition_0: true, case_5: true } }).status,

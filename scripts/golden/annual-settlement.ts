@@ -97,4 +97,12 @@ const merged = mergeSnapshotWithDefaults({ tabs: { annualSettlement: { year: 202
 eq(merged.tabs.annualSettlement.year, 2025, 'snapshot cũ giữ năm');
 eq(merged.tabs.annualSettlement.medicalExpenses ?? 0, 0, 'field mới mặc định 0');
 
+// Kỳ 2027: 12 × 5.947.000. TNTT = 1.440 − 186 − 71,364 = 1.182,636tr → 6 + 24 + 72 + 462,636 × 30%
+r = run({ year: 2027, gross: 120e6 });
+eq(r.totalInsuranceDeduction, 71_364_000, 'BH 2027');
+eq(r.annualTaxDue, 240_790_800, 'thuế 2027 biểu 5 bậc');
+eq(getAnnualPensionCap(2027), 36_000_000, 'trần hưu trí 2027');
+// Kỳ 2026: T1–T6 46,8tr × 9,5% + 106,2tr × 1% = 5.508.000; T7–T12 50,6tr × 9,5% + 1.062.000 = 5.869.000
+eq(run({ gross: 120e6 }).totalInsuranceDeduction, 68_262_000, 'BH 2026 theo tháng');
+
 console.log(`OK annualSettlement: ${n} assert`);

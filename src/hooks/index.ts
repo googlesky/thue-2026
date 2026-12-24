@@ -6,3 +6,4 @@ export {
   SHORTCUT_CATEGORIES,
   type KeyboardShortcut,
 } from './useKeyboardShortcuts';
+export { useToday } from './useToday';

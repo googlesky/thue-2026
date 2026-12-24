@@ -107,6 +107,7 @@ const KEY_MAP: Record<string, string> = {
   // YearlyComparisonTabState
   selectedPresetId: 'sp',
   bonusAmount: 'ba',
+  fromYear: 'fy',
 
   // OvertimeTabState
   monthlySalary: 'ms',
@@ -118,6 +119,9 @@ const KEY_MAP: Record<string, string> = {
   type: 'ty',
   shift: 'sh',
   hours: 'hr',
+
+  // Kỳ tính thuế (so sánh hình thức kinh doanh, quyết toán, tổng hợp thu nhập); link cũ để nguyên 'year'
+  year: 'yr',
 
   // Meta
   createdAt: 'c',
@@ -235,7 +239,8 @@ function removeDefaults(snapshot: CalculatorSnapshot): Record<string, unknown> {
 
   // Check against DEFAULT_YEARLY_COMPARISON_STATE
   if (snapshot.tabs.yearlyComparison.selectedPresetId !== DEFAULT_YEARLY_COMPARISON_STATE.selectedPresetId ||
-      snapshot.tabs.yearlyComparison.bonusAmount !== DEFAULT_YEARLY_COMPARISON_STATE.bonusAmount) {
+      snapshot.tabs.yearlyComparison.bonusAmount !== DEFAULT_YEARLY_COMPARISON_STATE.bonusAmount ||
+      snapshot.tabs.yearlyComparison.fromYear === 2026) {
     tabs.yearlyComparison = snapshot.tabs.yearlyComparison;
   }
 

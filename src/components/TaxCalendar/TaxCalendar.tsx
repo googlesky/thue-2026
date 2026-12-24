@@ -15,6 +15,7 @@ import {
   saveReminders,
   getDaysUntilDeadline,
 } from '@/utils/taxCalendarData';
+import { HOLIDAYS_OFFICIAL_UNTIL } from '@/lib/taxDeadlines';
 
 type ViewMode = 'calendar' | 'list' | 'reminders';
 
@@ -164,7 +165,7 @@ export default function TaxCalendar() {
                     : `Còn ${nextCriticalDeadline.daysUntil} ngày`}
                 </span>
                 <span className="text-red-600 mx-1">-</span>
-                <span className="text-red-600 truncate max-w-[200px] inline-block align-bottom">
+                <span className="text-red-600">
                   {nextCriticalDeadline.deadline.title}
                 </span>
               </div>
@@ -251,7 +252,7 @@ export default function TaxCalendar() {
             <div className="text-sm text-amber-800">
               <span className="font-medium">Lưu ý: </span>
               Hạn trùng thứ Bảy, Chủ nhật, ngày nghỉ lễ đã được dời sang ngày làm việc tiếp theo (NĐ 252/2026/NĐ-CP Điều 3.7);
-              lịch nghỉ năm 2027 chưa công bố đầy đủ. Vui lòng xác nhận lại với cơ quan thuế về các mốc thời gian chính xác.
+              lịch nghỉ từ năm {HOLIDAYS_OFFICIAL_UNTIL + 1} chưa công bố. Vui lòng xác nhận lại với cơ quan thuế về các mốc thời gian chính xác.
               <a
                 href="https://thuedientu.gdt.gov.vn"
                 target="_blank"

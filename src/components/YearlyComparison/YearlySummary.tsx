@@ -36,7 +36,7 @@ export default function YearlySummary({ result }: YearlySummaryProps) {
       </div>
 
       {/* Luật áp dụng */}
-      {year === 2026 && (
+      {year >= 2026 && (
         <div className="flex gap-2 text-xs mb-3">
           {oldLawMonths > 0 && (
             <span className="bg-gray-200 text-gray-700 px-2 py-0.5 rounded">

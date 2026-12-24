@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: '404 - Không tìm thấy trang',
-  description: 'Trang bạn đang tìm kiếm không tồn tại. Khám phá các công cụ tính thuế TNCN 2026, chuyển đổi GROSS-NET, tính thuế thưởng Tết, ESOP.',
+  description: 'Trang bạn đang tìm kiếm không tồn tại. Các công cụ tính thuế TNCN, GROSS-NET, thưởng Tết, so sánh mức thuế nay và 2027.',
   robots: {
     index: false,
     follow: true,
@@ -15,7 +15,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: '404 - Không tìm thấy trang',
-  description: 'Trang bạn đang tìm kiếm không tồn tại. Khám phá các công cụ tính thuế TNCN 2026.',
+  description: 'Trang bạn đang tìm kiếm không tồn tại. Các công cụ tính thuế, lương, bảo hiểm.',
   url: 'https://thue.1devops.io/404',
   breadcrumb: {
     '@type': 'BreadcrumbList',
@@ -41,7 +41,7 @@ export default function NotFound() {
     { href: '/tinh-thue#gross-net', label: 'GROSS ⇄ NET', desc: 'Chuyển đổi lương' },
     { href: '/tinh-thue#overtime', label: 'Lương tăng ca', desc: 'Tính OT' },
     { href: '/tinh-thue#bonus-calculator', label: 'Thưởng Tết', desc: 'Tối ưu thuế thưởng' },
-    { href: '/tinh-thue#esop-calculator', label: 'ESOP', desc: 'Thuế cổ phiếu' },
+    { href: '/tinh-thue#tax-changes', label: 'Nay ⇄ 2027', desc: 'Thuế nào sắp đổi' },
     { href: '/tinh-thue#annual-settlement', label: 'Quyết toán', desc: 'Thuế năm' },
   ];
 
@@ -96,7 +96,7 @@ export default function NotFound() {
 
           {/* Footer */}
           <p className="mt-12 text-sm text-primary-400">
-            Thuế TNCN 2026 · So sánh luật thuế cũ và mới từ 1/1/2026
+            So sánh thuế, bảo hiểm nay và từ 2027
           </p>
         </div>
       </main>

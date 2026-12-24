@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useCallback, useRef } from 'react';
 import {
+  DOCUMENT_TYPE_INFO,
   generateTaxDocument,
   getDocumentTypes,
   formatValue,
@@ -25,7 +26,6 @@ import { exportToPDF, exportToCSV } from '@/lib/exportUtils';
 
 interface TaxDocumentGeneratorProps {
   sharedState?: SharedTaxState;
-  taxResult?: TaxResult;
 }
 
 // Info icon component for tooltips
@@ -37,12 +37,12 @@ function InfoIcon() {
   );
 }
 
-export function TaxDocumentGenerator({ sharedState, taxResult }: TaxDocumentGeneratorProps) {
+export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps) {
   const printRef = useRef<HTMLDivElement>(null);
 
   // Document type selection
   const [documentType, setDocumentType] = useState<DocumentType>('personal_report');
-  const [year, setYear] = useState<number>(new Date().getFullYear());
+  const [year, setYear] = useState<number>(() => Math.min(2027, new Date().getFullYear()));
   const [quarter, setQuarter] = useState<number>(() => Math.floor(new Date().getMonth() / 3) + 1);
 
   // Personal info
@@ -72,10 +72,8 @@ export function TaxDocumentGenerator({ sharedState, taxResult }: TaxDocumentGene
   // Available document types
   const documentTypes = useMemo(() => getDocumentTypes(), []);
 
-  // Kết quả thuế 1 tháng theo luật của năm tính thuế: từ 2026 dùng kết quả tab tính thuế (luật mới);
-  // năm trước dùng biểu 7 bậc, giảm trừ 11 triệu/4,4 triệu với trần bảo hiểm tại 31/12 năm đó
-  const monthResult = useMemo<TaxResult>(() => {
-    if (year >= 2026 && taxResult) return taxResult;
+  // Kết quả thuế từng tháng của kỳ: trần bảo hiểm đổi giữa năm (01/7/2026) nên không nhân một tháng với 12
+  const periodResults = useMemo<TaxResult[]>(() => {
     const input = {
       grossIncome: sharedState?.grossIncome ?? 0,
       declaredSalary: sharedState?.declaredSalary,
@@ -87,12 +85,14 @@ export function TaxDocumentGenerator({ sharedState, taxResult }: TaxDocumentGene
       region: sharedState?.region,
       allowances: sharedState?.allowances,
     };
-    return year >= 2026
-      ? calculateNewTax(input)
-      : calculateOldTax({ ...input, calculationDate: new Date(year, 11, 31) });
-  }, [year, sharedState, taxResult]);
+    const calculate = year >= 2026 ? calculateNewTax : calculateOldTax;
+    const firstMonth = documentType === 'quarterly_declaration' ? (quarter - 1) * 3 : 0;
+    return Array.from({ length: DOCUMENT_TYPE_INFO[documentType].months }, (_, i) =>
+      calculate({ ...input, calculationDate: new Date(year, firstMonth + i, 1) })
+    );
+  }, [year, quarter, documentType, sharedState]);
 
-  // Build document input: số liệu 1 tháng, thư viện quy đổi theo kỳ (quý × 3, năm × 12)
+  // Build document input: thư viện cộng số liệu các tháng của kỳ
   const buildDocumentInput = useCallback((): DocumentInput => ({
     type: documentType,
     period: {
@@ -100,13 +100,14 @@ export function TaxDocumentGenerator({ sharedState, taxResult }: TaxDocumentGene
       quarter: documentType === 'quarterly_declaration' ? quarter : undefined,
     },
     personalInfo,
-    monthlyResult: monthResult,
+    monthlyResult: periodResults[0],
+    periodResults,
     numberOfDependents: sharedState?.dependents ?? 0,
     taxPaid: parseCurrency(taxPaidInput),
     medicalExpenses: parseCurrency(medicalInput),
     educationExpenses: parseCurrency(educationInput),
     notes: notes || undefined,
-  }), [sharedState, monthResult, documentType, year, quarter, personalInfo, taxPaidInput, medicalInput, educationInput, notes]);
+  }), [sharedState, periodResults, documentType, year, quarter, personalInfo, taxPaidInput, medicalInput, educationInput, notes]);
 
   const fileBase = `bao-cao-thue-${year}${documentType === 'quarterly_declaration' ? `-quy-${quarter}` : ''}`;
 
@@ -269,6 +270,7 @@ export function TaxDocumentGenerator({ sharedState, taxResult }: TaxDocumentGene
                 onChange={(e) => setYear(parseInt(e.target.value))}
                 className="input-field"
               >
+                <option value={2027}>2027</option>
                 <option value={2026}>2026</option>
                 <option value={2025}>2025</option>
                 <option value={2024}>2024</option>

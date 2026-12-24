@@ -30,6 +30,11 @@ function TimelineItem({ milestone, isLast }: { milestone: TaxLawMilestone; isLas
     proposal: 'Đề xuất',
   };
 
+  // Mốc sinh từ sổ thay đổi có cả ngày chưa tới
+  const [day, month, year] = milestone.date.split('/').map(Number);
+  const upcoming = milestone.type === 'effective' && new Date(year, month - 1, day) > new Date();
+  const color = upcoming ? 'bg-amber-600' : typeColors[milestone.type];
+
   return (
     <div className="relative pl-8 pb-6">
       {/* Timeline line */}
@@ -38,7 +43,7 @@ function TimelineItem({ milestone, isLast }: { milestone: TaxLawMilestone; isLas
       )}
 
       {/* Timeline dot */}
-      <div className={`absolute left-0 top-1 w-6 h-6 rounded-full ${typeColors[milestone.type]} flex items-center justify-center shadow-md`}>
+      <div className={`absolute left-0 top-1 w-6 h-6 rounded-full ${color} flex items-center justify-center shadow-md`}>
         <div className="w-2 h-2 bg-white rounded-full"></div>
       </div>
 
@@ -46,8 +51,8 @@ function TimelineItem({ milestone, isLast }: { milestone: TaxLawMilestone; isLas
       <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <span className="text-sm font-medium text-gray-500">{milestone.date}</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full text-white ${typeColors[milestone.type]}`}>
-            {typeLabels[milestone.type]}
+          <span className={`text-xs px-2 py-0.5 rounded-full text-white ${color}`}>
+            {upcoming ? 'Sắp có hiệu lực' : typeLabels[milestone.type]}
           </span>
         </div>
 
@@ -227,8 +232,8 @@ export default function TaxLawHistory() {
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Lịch sử Luật Thuế TNCN</h2>
-            <p className="text-sm text-gray-500">Các mốc thay đổi quan trọng từ 2007 đến nay</p>
+            <h2 className="text-xl font-bold text-gray-900">Lịch sử luật thuế và bảo hiểm</h2>
+            <p className="text-sm text-gray-500">Các mốc thay đổi quan trọng từ 2007, gồm cả mốc sắp có hiệu lực</p>
           </div>
         </div>
 

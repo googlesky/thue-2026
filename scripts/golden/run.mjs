@@ -13,9 +13,12 @@ const files = readdirSync(dir)
   .filter((f) => /\.tsx?$/.test(f) && (only.length === 0 || only.some((o) => f.includes(o))))
   .sort();
 
+// GOLDEN_NOW: chạy với đồng hồ giả lập (xem fake-clock.mjs)
+const clock = process.env.GOLDEN_NOW ? ['--import', new URL('./fake-clock.mjs', import.meta.url).href] : [];
+
 const failed = [];
 for (const f of files) {
-  const r = spawnSync(process.execPath, ['--import', 'tsx', join(dir, f)], {
+  const r = spawnSync(process.execPath, [...clock, '--import', 'tsx', join(dir, f)], {
     cwd: root,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],

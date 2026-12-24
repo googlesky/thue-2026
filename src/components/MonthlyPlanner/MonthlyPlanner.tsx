@@ -254,7 +254,7 @@ function MonthlyPlannerComponent({
 
       {/* Year Summary - TOP (visible ngay) */}
       <div className="card">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="bg-blue-50 rounded-lg p-3">
             <div className="text-xs text-blue-600 mb-0.5">Tổng GROSS năm</div>
             <div className="text-base sm:text-lg font-bold font-mono tabular-nums text-blue-700">
@@ -505,7 +505,7 @@ function MonthlyPlannerComponent({
                       </div>
                     </div>
                     {/* Detail breakdown */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
                       <div className="bg-gray-50 rounded p-2">
                         <div className="text-gray-400">GROSS</div>
                         <div className="font-mono tabular-nums font-medium">{formatCurrency(m.gross)}</div>

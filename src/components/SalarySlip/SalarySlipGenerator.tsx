@@ -282,7 +282,7 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
       <div className="card">
         <h3 className="font-semibold text-gray-900 mb-4">Tóm tắt</h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-4">
           <div className="p-4 bg-green-50 rounded-xl">
             <div className="text-sm text-green-600 mb-1">Tổng thu nhập</div>
             <div className="text-xl font-bold text-green-700 font-mono tabular-nums">
@@ -297,7 +297,7 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
           </div>
           <div className="p-4 bg-primary-50 rounded-xl">
             <div className="text-sm text-primary-600 mb-1">Thực lĩnh</div>
-            <div className="text-2xl font-bold text-primary-700 font-mono tabular-nums">
+            <div className="text-xl lg:text-2xl font-bold text-primary-700 font-mono tabular-nums">
               {formatMoney(summary.netPay)} đ
             </div>
           </div>
@@ -306,26 +306,26 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
         {/* Deductions Breakdown */}
         <div className="mt-4 p-4 bg-gray-50 rounded-xl">
           <h4 className="text-sm font-medium text-gray-700 mb-3">Chi tiết khấu trừ:</h4>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-sm">
             <div>
               <span className="text-gray-500">BHXH (8%):</span>
-              <span className="ml-2 font-medium">{formatMoney(slip.deductions.bhxh)} đ</span>
+              <span className="block font-medium">{formatMoney(slip.deductions.bhxh)} đ</span>
             </div>
             <div>
               <span className="text-gray-500">BHYT (1,5%):</span>
-              <span className="ml-2 font-medium">{formatMoney(slip.deductions.bhyt)} đ</span>
+              <span className="block font-medium">{formatMoney(slip.deductions.bhyt)} đ</span>
             </div>
             <div>
               <span className="text-gray-500">BHTN (1%):</span>
-              <span className="ml-2 font-medium">{formatMoney(slip.deductions.bhtn)} đ</span>
+              <span className="block font-medium">{formatMoney(slip.deductions.bhtn)} đ</span>
             </div>
             <div>
               <span className="text-gray-500">Thuế TNCN:</span>
-              <span className="ml-2 font-medium">{formatMoney(slip.deductions.personalIncomeTax)} đ</span>
+              <span className="block font-medium">{formatMoney(slip.deductions.personalIncomeTax)} đ</span>
             </div>
             <div>
               <span className="text-gray-500">Khác:</span>
-              <span className="ml-2 font-medium">{formatMoney(slip.deductions.otherDeductions)} đ</span>
+              <span className="block font-medium">{formatMoney(slip.deductions.otherDeductions)} đ</span>
             </div>
           </div>
         </div>

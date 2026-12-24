@@ -99,10 +99,10 @@ function ReminderBannerComponent({
 
             {/* Message */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
-              <span className="font-semibold text-sm sm:text-base truncate">
+              <span className="font-semibold text-sm sm:text-base line-clamp-2">
                 {isToday ? 'Hôm nay:' : isTomorrow ? 'Ngày mai:' : `Còn ${mostUrgent.daysUntil} ngày:`}
               </span>
-              <span className="text-sm text-white/90 truncate">
+              <span className="text-sm text-white/90 line-clamp-3">
                 {mostUrgent.deadline.title}
               </span>
               {bannerItems.length > 1 && (

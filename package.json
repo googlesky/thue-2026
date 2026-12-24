@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:golden": "node scripts/golden/run.mjs"
+    "test:golden": "node scripts/golden/run.mjs",
+    "test:golden:2027": "GOLDEN_NOW=2027-02-15T09:00 node scripts/golden/run.mjs"
   },
   "dependencies": {
     "html2canvas": "^1.4.1",

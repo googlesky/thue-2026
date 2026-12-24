@@ -7,6 +7,8 @@ import {
   PresetConfig,
   PRESETS,
   findPreset,
+  normalizeFromYear,
+  FromYear,
   createUniformMonths,
   calculateTwoYearStrategy,
   compareStrategies,
@@ -40,6 +42,10 @@ export default function YearlyComparison({
     findPreset(tabState ? tabState.selectedPresetId : 'normal')?.id ?? null
   );
 
+  // Cặp năm so sánh: 2025 → 2026 hoặc 2026 → 2027
+  const [fromYear, setFromYear] = useState<FromYear>(normalizeFromYear(tabState?.fromYear));
+  const toYear = fromYear + 1;
+
   // Common params
   const [monthlySalary, setMonthlySalary] = useState(sharedState?.grossIncome || DEFAULT_SALARY);
   const [bonusAmount, setBonusAmount] = useState(
@@ -51,8 +57,8 @@ export default function YearlyComparison({
   const [inputWarning, setInputWarning] = useState<string | null>(null);
 
   // Custom scenarios (khi không dùng preset)
-  const [customScenario2025, setCustomScenario2025] = useState<YearScenario | null>(null);
-  const [customScenario2026, setCustomScenario2026] = useState<YearScenario | null>(null);
+  const [customFirst, setCustomFirst] = useState<YearScenario | null>(null);
+  const [customSecond, setCustomSecond] = useState<YearScenario | null>(null);
 
   // All strategies for comparison
   const [allStrategies, setAllStrategies] = useState<TwoYearResult[]>([]);
@@ -76,34 +82,27 @@ export default function YearlyComparison({
     if (tabState) {
       setSelectedPresetId(findPreset(tabState.selectedPresetId)?.id ?? null);
       setBonusAmount(tabState.bonusAmount);
+      setFromYear(normalizeFromYear(tabState.fromYear));
     }
   }, [tabState]);
 
-  // Initialize custom scenarios when switching to custom mode
+  // Initialize custom scenarios when switching to custom mode (đổi cặp năm thì khởi tạo lại)
   useEffect(() => {
-    if (selectedPresetId === null && !customScenario2025) {
-      setCustomScenario2025({
-        id: 'custom-2025',
-        name: '2025 (Tùy chỉnh)',
-        year: 2025,
+    if (selectedPresetId === null && customFirst?.year !== fromYear) {
+      const scenario = (year: number): YearScenario => ({
+        id: `custom-${year}`,
+        name: `${year} (Tùy chỉnh)`,
+        year,
         months: createUniformMonths(monthlySalary),
         bonusMonths: [],
         dependents,
         hasInsurance,
         region,
       });
-      setCustomScenario2026({
-        id: 'custom-2026',
-        name: '2026 (Tùy chỉnh)',
-        year: 2026,
-        months: createUniformMonths(monthlySalary),
-        bonusMonths: [],
-        dependents,
-        hasInsurance,
-        region,
-      });
+      setCustomFirst(scenario(fromYear));
+      setCustomSecond(scenario(fromYear + 1));
     }
-  }, [selectedPresetId, customScenario2025, monthlySalary, dependents, hasInsurance, region]);
+  }, [selectedPresetId, customFirst, fromYear, monthlySalary, dependents, hasInsurance, region]);
 
   // Calculate all preset strategies
   const calculateAllStrategies = useCallback(() => {
@@ -112,42 +111,55 @@ export default function YearlyComparison({
 
     // Calculate all presets
     for (const preset of PRESETS) {
-      const { scenario2025, scenario2026 } = preset.create(
+      const { first, second } = preset.create(
         monthlySalary,
         dependents,
         hasInsurance,
         region,
-        bonusAmount
+        bonusAmount,
+        fromYear
       );
-      const result = calculateTwoYearStrategy(scenario2025, scenario2026);
+      const result = calculateTwoYearStrategy(first, second);
       strategies.push(result);
-      names.push(preset.name);
+      names.push(preset.name(fromYear));
     }
 
     // If custom mode, add custom strategy
-    if (selectedPresetId === null && customScenario2025 && customScenario2026) {
+    if (selectedPresetId === null && customFirst && customSecond) {
       // Update custom scenarios with current common params
-      const updated2025 = { ...customScenario2025, dependents, hasInsurance, region };
-      const updated2026 = { ...customScenario2026, dependents, hasInsurance, region };
-      const result = calculateTwoYearStrategy(updated2025, updated2026);
+      const result = calculateTwoYearStrategy(
+        { ...customFirst, dependents, hasInsurance, region },
+        { ...customSecond, dependents, hasInsurance, region }
+      );
       strategies.push(result);
       names.push('Tùy chỉnh');
     }
 
     setAllStrategies(strategies);
     setComparison(compareStrategies(strategies));
-  }, [monthlySalary, bonusAmount, dependents, hasInsurance, region, selectedPresetId, customScenario2025, customScenario2026]);
+  }, [monthlySalary, bonusAmount, dependents, hasInsurance, region, fromYear, selectedPresetId, customFirst, customSecond]);
 
   // Recalculate when params change
   useEffect(() => {
     calculateAllStrategies();
   }, [calculateAllStrategies]);
 
+  // Lưu state của tab; cặp 2025 → 2026 không ghi fromYear để link giữ nguyên như cũ
+  const saveTabState = (patch: Partial<YearlyComparisonTabState>) => {
+    const { fromYear: from, ...next } = { selectedPresetId, bonusAmount, fromYear, ...patch };
+    onTabStateChange?.(from === 2026 ? { ...next, fromYear: from } : next);
+  };
+
+  const handleFromYear = (from: FromYear) => {
+    setFromYear(from);
+    saveTabState({ fromYear: from });
+  };
+
   // Handle preset selection
   const handlePresetSelect = (preset: PresetConfig | null) => {
     const newPresetId = preset?.id ?? null;
     setSelectedPresetId(newPresetId);
-    onTabStateChange?.({ selectedPresetId: newPresetId, bonusAmount });
+    saveTabState({ selectedPresetId: newPresetId });
   };
 
   const buildWarning = (issues: CurrencyInputIssues, max?: number): string | null => {
@@ -191,7 +203,7 @@ export default function YearlyComparison({
     <div className="space-y-6">
       {/* Header */}
       <div className="card">
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3 mb-4">
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg">
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -199,9 +211,35 @@ export default function YearlyComparison({
           </div>
           <div>
             <h2 className="text-xl font-bold text-gray-900">So sánh thuế theo năm</h2>
-            <p className="text-sm text-gray-500">Thuế sau quyết toán năm 2025 (luật cũ) và 2026 (luật mới)</p>
+            <p className="text-sm text-gray-500">
+              {fromYear === 2025
+                ? 'Thuế sau quyết toán năm 2025 (luật cũ) và 2026 (luật mới)'
+                : 'Thuế sau quyết toán năm 2026 và 2027 (cùng biểu thuế)'}
+            </p>
           </div>
         </div>
+        <div className="grid grid-cols-2 gap-2 sm:flex" role="group" aria-label="Cặp năm so sánh">
+          {([2025, 2026] as const).map((from) => (
+            <button
+              key={from}
+              type="button"
+              aria-pressed={fromYear === from}
+              onClick={() => handleFromYear(from)}
+              className={`px-1 sm:px-4 py-2 min-h-[44px] rounded-lg border text-sm font-semibold font-data whitespace-nowrap transition-colors ${
+                fromYear === from
+                  ? 'border-primary-600 bg-primary-600 text-white'
+                  : 'border-line bg-white text-primary-600 hover:border-primary-300'
+              }`}
+            >
+              {from} → {from + 1}
+            </button>
+          ))}
+        </div>
+        {fromYear === 2026 && (
+          <p className="text-sm text-primary-500 mt-3">
+            Hai năm cùng biểu thuế và giảm trừ, nên chênh lệch chỉ do bảo hiểm và do thưởng dồn vào một năm.
+          </p>
+        )}
       </div>
       {inputWarning && (
         <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
@@ -266,7 +304,7 @@ export default function YearlyComparison({
               onChange={(e) => {
                 const value = parseCurrencyWithWarning(e.target.value, MAX_MONTHLY_INCOME);
                 setBonusAmount(value);
-                onTabStateChange?.({ selectedPresetId, bonusAmount: value });
+                saveTabState({ bonusAmount: value });
               }}
               placeholder="= Lương tháng"
               className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
@@ -342,77 +380,52 @@ export default function YearlyComparison({
         <ScenarioPresets
           selectedPreset={selectedPresetId}
           onSelect={handlePresetSelect}
+          from={fromYear}
         />
 
         <div className="mt-3">
-          <PresetDescription preset={selectedPreset} />
+          <PresetDescription preset={selectedPreset} from={fromYear} />
         </div>
       </div>
 
       {/* Scenario Details (for current selection) */}
       {currentResult && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* 2025 */}
-          <ScenarioColumn
-            scenario={
-              selectedPresetId === null && customScenario2025
-                ? customScenario2025
-                : {
-                    id: `${selectedPresetId}-2025`,
-                    name: currentResult.year2025.scenarioName,
-                    year: 2025,
-                    months: createUniformMonths(monthlySalary),
-                    bonusMonths: currentResult.year2025.monthlyBreakdown
-                      .filter(m => m.isBonus)
-                      .map(m => ({
-                        month: m.month,
-                        grossIncome: m.grossIncome,
-                        isBonus: true,
-                        label: m.label,
-                      })),
-                    dependents,
-                    hasInsurance,
-                    region,
-                  }
-            }
-            onChange={(scenario) => {
-              if (selectedPresetId === null) {
-                setCustomScenario2025(scenario);
+          {([
+            [customFirst, currentResult.first, setCustomFirst],
+            [customSecond, currentResult.second, setCustomSecond],
+          ] as const).map(([custom, result, setCustom]) => (
+            <ScenarioColumn
+              key={result.year}
+              scenario={
+                selectedPresetId === null && custom
+                  ? custom
+                  : {
+                      id: `${selectedPresetId}-${result.year}`,
+                      name: result.scenarioName,
+                      year: result.year,
+                      months: createUniformMonths(monthlySalary),
+                      bonusMonths: result.monthlyBreakdown
+                        .filter(m => m.isBonus)
+                        .map(m => ({
+                          month: m.month,
+                          grossIncome: m.grossIncome,
+                          isBonus: true,
+                          label: m.label,
+                        })),
+                      dependents,
+                      hasInsurance,
+                      region,
+                    }
               }
-            }}
-            showDetails={selectedPresetId === null}
-          />
-
-          {/* 2026 */}
-          <ScenarioColumn
-            scenario={
-              selectedPresetId === null && customScenario2026
-                ? customScenario2026
-                : {
-                    id: `${selectedPresetId}-2026`,
-                    name: currentResult.year2026.scenarioName,
-                    year: 2026,
-                    months: createUniformMonths(monthlySalary),
-                    bonusMonths: currentResult.year2026.monthlyBreakdown
-                      .filter(m => m.isBonus)
-                      .map(m => ({
-                        month: m.month,
-                        grossIncome: m.grossIncome,
-                        isBonus: true,
-                        label: m.label,
-                      })),
-                    dependents,
-                    hasInsurance,
-                    region,
-                  }
-            }
-            onChange={(scenario) => {
-              if (selectedPresetId === null) {
-                setCustomScenario2026(scenario);
-              }
-            }}
-            showDetails={selectedPresetId === null}
-          />
+              onChange={(scenario) => {
+                if (selectedPresetId === null) {
+                  setCustom(scenario);
+                }
+              }}
+              showDetails={selectedPresetId === null}
+            />
+          ))}
         </div>
       )}
 
@@ -421,7 +434,7 @@ export default function YearlyComparison({
         <div className="card">
           <StrategyComparison
             comparison={comparison}
-            strategyNames={[...PRESETS.map(p => p.name), ...(selectedPresetId === null ? ['Tùy chỉnh'] : [])]}
+            strategyNames={[...PRESETS.map(p => p.name(fromYear)), ...(selectedPresetId === null ? ['Tùy chỉnh'] : [])]}
           />
         </div>
       )}
@@ -435,10 +448,10 @@ export default function YearlyComparison({
           <div className="text-sm text-amber-800">
             <div className="font-medium mb-1">Lưu ý</div>
             <ul className="list-disc list-inside space-y-1 text-amber-700">
-              <li><strong>Kỳ tính thuế 2026:</strong> áp dụng luật mới cho cả năm (5 bậc, giảm trừ 15,5tr/6,2tr) theo Luật 109/2025/QH15, NĐ 253/2026/NĐ-CP</li>
+              <li><strong>Kỳ tính thuế {fromYear === 2025 ? '2026' : '2026 và 2027'}:</strong> áp dụng luật mới cho cả năm (5 bậc, giảm trừ 15,5tr/6,2tr) theo Luật 109/2025/QH15, NĐ 253/2026/NĐ-CP</li>
               <li>Thuế tiền lương tính theo năm và quyết toán: thưởng cộng vào thu nhập của năm nhận, nhận vào tháng nào trong cùng năm cũng không đổi thuế năm (chỉ đổi số tạm khấu trừ)</li>
               <li>Bảo hiểm bắt buộc chỉ tính trên tiền lương, không tính trên thưởng</li>
-              <li>Các kịch bản so sánh trên cùng tổng thu nhập 2 năm; năm 2026 là số ước tính đến hết năm</li>
+              <li>Các kịch bản so sánh trên cùng tổng thu nhập 2 năm; năm {toYear === 2026 ? '2026 là số ước tính đến hết năm' : '2027 là số dự tính theo quy định đã ban hành'}</li>
             </ul>
           </div>
         </div>

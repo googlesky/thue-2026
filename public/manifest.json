@@ -1,7 +1,7 @@
 {
   "name": "Tính Thuế TNCN 2026",
   "short_name": "Thuế TNCN",
-  "description": "Công cụ tính thuế thu nhập cá nhân Việt Nam. So sánh thuế TNCN giữa luật hiện hành và luật mới 2026.",
+  "description": "Tính thuế, lương, bảo hiểm ở Việt Nam. So sánh mức đang áp dụng với mức từ 2027.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

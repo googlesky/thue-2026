@@ -276,7 +276,7 @@ export function WithholdingTax({ tabState, onTabStateChange }: WithholdingTaxPro
               <div className="flex items-center justify-between py-2 border-b border-gray-200">
                 <span className="text-gray-600">Thuế suất:</span>
                 <span className="font-medium text-gray-900">
-                  {formatPercent(whtResult.appliedRate)}
+                  {formatPercent(whtResult.appliedRate)}{whtResult.pitReduced && ' (đã giảm 30%)'}
                 </span>
               </div>
 
@@ -319,7 +319,7 @@ export function WithholdingTax({ tabState, onTabStateChange }: WithholdingTaxPro
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span>Thuế suất:</span>
-                      <span className="font-medium">{formatPercent(comparisonResult.resident.appliedRate)}</span>
+                      <span className="font-medium">{formatPercent(comparisonResult.resident.appliedRate)}{comparisonResult.resident.pitReduced && ' (đã giảm 30%)'}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Thuế khấu trừ:</span>

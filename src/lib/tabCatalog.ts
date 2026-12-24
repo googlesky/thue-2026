@@ -44,7 +44,14 @@ export type TabType =
   | 'income-summary'
   | 'region-compare'
   | 'monthly-planner'
-  | 'mua-nha';
+  | 'mua-nha'
+  | 'corporate-tax'
+  | 'excise-tax'
+  | 'registration-fee'
+  | 'land-tax'
+  | 'import-tax'
+  | 'environment-tax'
+  | 'tax-changes';
 
 export interface TabItem {
   id: TabType;
@@ -102,6 +109,13 @@ const TAB_DESCRIPTIONS: Record<TabType, string> = {
   'region-compare': 'So sánh NET 4 vùng',
   'monthly-planner': 'Kế hoạch lương 12 tháng',
   'mua-nha': 'Trả góp, phí, khả năng vay',
+  'corporate-tax': 'Thuế thu nhập doanh nghiệp',
+  'excise-tax': 'Rượu, bia, thuốc lá, ô tô',
+  'registration-fee': 'Nhà đất, ô tô, xe máy',
+  'land-tax': 'Thuế đất ở, chung cư',
+  'import-tax': 'Hàng nhập, mua qua sàn',
+  'environment-tax': 'Xăng dầu, than, túi ni lông',
+  'tax-changes': 'Mọi sắc thuế: nay và sắp tới',
 };
 
 export const TAB_GROUPS: TabGroup[] = [
@@ -120,7 +134,6 @@ export const TAB_GROUPS: TabGroup[] = [
       { id: 'securities', label: 'Chứng khoán', description: TAB_DESCRIPTIONS.securities },
       { id: 'rental', label: 'Cho thuê nhà', description: TAB_DESCRIPTIONS.rental },
       { id: 'household-business', label: 'Hộ kinh doanh', description: TAB_DESCRIPTIONS['household-business'] },
-      { id: 'vat', label: 'Thuế GTGT (VAT)', description: TAB_DESCRIPTIONS.vat },
       { id: 'withholding-tax', label: 'Khấu trừ tại nguồn', description: TAB_DESCRIPTIONS['withholding-tax'] },
       { id: 'multi-source-income', label: 'Đa nguồn thu nhập', description: TAB_DESCRIPTIONS['multi-source-income'] },
       { id: 'content-creator', label: 'Content Creator', description: TAB_DESCRIPTIONS['content-creator'] },
@@ -136,10 +149,25 @@ export const TAB_GROUPS: TabGroup[] = [
     ],
   },
   {
+    id: 'other-taxes',
+    label: 'Thuế khác',
+    gridCols: 2,
+    tabs: [
+      { id: 'vat', label: 'Thuế GTGT (VAT)', description: TAB_DESCRIPTIONS.vat },
+      { id: 'corporate-tax', label: 'Thuế TNDN', description: TAB_DESCRIPTIONS['corporate-tax'] },
+      { id: 'excise-tax', label: 'Tiêu thụ đặc biệt', description: TAB_DESCRIPTIONS['excise-tax'] },
+      { id: 'registration-fee', label: 'Lệ phí trước bạ', description: TAB_DESCRIPTIONS['registration-fee'] },
+      { id: 'land-tax', label: 'Đất phi nông nghiệp', description: TAB_DESCRIPTIONS['land-tax'] },
+      { id: 'import-tax', label: 'Thuế nhập khẩu', description: TAB_DESCRIPTIONS['import-tax'] },
+      { id: 'environment-tax', label: 'Bảo vệ môi trường', description: TAB_DESCRIPTIONS['environment-tax'] },
+    ],
+  },
+  {
     id: 'compare',
     label: 'So sánh',
     gridCols: 2,
     tabs: [
+      { id: 'tax-changes', label: 'Nay ⇄ 2027', description: TAB_DESCRIPTIONS['tax-changes'] },
       { id: 'salary-compare', label: 'So sánh offer', description: TAB_DESCRIPTIONS['salary-compare'] },
       { id: 'yearly', label: 'So sánh năm', description: TAB_DESCRIPTIONS.yearly },
       { id: 'freelancer', label: 'Freelancer vs Fulltime', description: TAB_DESCRIPTIONS.freelancer },

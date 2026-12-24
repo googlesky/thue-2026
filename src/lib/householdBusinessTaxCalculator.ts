@@ -6,14 +6,30 @@
  * - Luật Thuế GTGT 48/2024/QH15 Điều 12.2 (tỷ lệ % trên doanh thu); khoản 25 Điều 5 sửa bởi Luật 09/2026/QH16
  * - NĐ 68/2026/NĐ-CP (sửa đổi bởi NĐ 141/2026/NĐ-CP: ngưỡng 01 tỷ đồng), TT 18/2026/TT-BTC
  * - Phụ lục danh mục ngành, nghề NĐ 253/2026/NĐ-CP
+ * - Luật 33/2026/QH16: từ kỳ tính thuế 2027 được chọn phương pháp tỷ lệ khi DT ≤ 10 tỷ;
+ *   miễn TNCN thu nhập từ suất ăn cho cơ sở giáo dục, khám chữa bệnh
+ * - NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP: giảm 30% thuế TNCN kinh doanh kỳ 2026, 2027
+ *   khi tổng doanh thu năm ≤ 10 tỷ
+ * - NQ 204/2025/QH15, NĐ 174/2025/NĐ-CP: giảm 20% mức tỷ lệ GTGT đến hết 31/12/2026
  *
  * Từ kỳ tính thuế 2026 (bỏ thuế khoán từ 01/01/2026):
  * - Tổng doanh thu năm ≤ 1 tỷ: không nộp TNCN, GTGT; thông báo doanh thu (Mẫu 01/TKN-CNKD) chậm nhất 31/01 năm sau.
  * - Trên 1 tỷ: GTGT = toàn bộ doanh thu × tỷ lệ ngành; TNCN theo
- *   + phương pháp thu nhập (bắt buộc khi DT > 3 tỷ): (DT − chi phí) × 15%/17%/20%
- *   + phương pháp tỷ lệ (chỉ được chọn khi 1 tỷ < DT ≤ 3 tỷ): (DT − 1 tỷ) × tỷ lệ ngành
+ *   + phương pháp thu nhập (bắt buộc khi DT > 3 tỷ; từ 2027 khi DT > 10 tỷ): (DT − chi phí) × 15%/17%/20%
+ *     theo mốc 3 tỷ, 50 tỷ (không đổi năm 2027)
+ *   + phương pháp tỷ lệ (chỉ được chọn khi 1 tỷ < DT ≤ 3 tỷ; từ 2027 ≤ 10 tỷ): (DT − 1 tỷ) × tỷ lệ ngành
  * Năm 2025: ngưỡng 100 triệu, thuế khoán trên toàn bộ doanh thu (chỉ dùng để so sánh).
  */
+
+import { DIRECT_RATE_REDUCTION, isVATReductionPeriod } from './vatCalculator';
+
+export const BUSINESS_TAX_YEARS = [2025, 2026, 2027, 2028] as const;
+export type BusinessTaxYear = (typeof BUSINESS_TAX_YEARS)[number];
+
+/** Năm chọn sẵn trên giao diện: năm hiện tại, chặn trong 2026–2028 */
+export function getDefaultBusinessYear(now: Date = new Date()): BusinessTaxYear {
+  return Math.min(2028, Math.max(2026, now.getFullYear())) as BusinessTaxYear;
+}
 
 // Nhóm ngành (Luật 109/2025 Điều 7.3; Phụ lục NĐ 253/2026)
 export type BusinessCategory =
@@ -39,11 +55,13 @@ export interface HouseholdBusiness {
   operatingMonths: number; // Số tháng hoạt động trong năm (1-12)
   hasBusinessLicense: boolean;
   notes?: string;
+  vatReduced?: boolean; // Được giảm 20% tỷ lệ GTGT (mặc định: mọi nhóm trừ 'other')
+  mealExempt?: boolean; // Suất ăn cho cơ sở giáo dục, khám chữa bệnh (miễn TNCN từ 2027)
 }
 
 export interface HouseholdBusinessTaxInput {
   businesses: HouseholdBusiness[];
-  year: 2025 | 2026;
+  year: BusinessTaxYear;
   taxMethod: TaxMethod; // Phương pháp người nộp thuế chọn (chỉ áp dụng từ 2026)
 }
 
@@ -61,7 +79,9 @@ export interface BusinessTaxResult {
   taxRate: number; // %
   vatRate: number; // %
   totalTaxRate: number; // %
-  pitAmount: number;
+  pitBeforeReduction: number;
+  pitReduction: number; // Giảm 30% (NĐ 398/2026)
+  pitAmount: number;    // Số phải nộp sau giảm
   vatAmount: number;
   totalTax: number;
   netIncome: number;
@@ -74,14 +94,16 @@ export interface HouseholdBusinessTaxResult {
     totalAnnualRevenue: number;
     totalAnnualExpenses: number;
     totalTaxableIncome: number;
-    totalPIT: number;
+    totalPITBeforeReduction: number;
+    totalPITReduction: number;
+    totalPIT: number; // Sau giảm
     totalVAT: number;
     totalTax: number;
     totalNetIncome: number;
     threshold: number;
     thresholdUsed: number; // Tổng ngưỡng đã trừ (tối đa bằng ngưỡng)
     year: number;
-    taxMethod: TaxMethod; // Phương pháp thực tế áp dụng (DT > 3 tỷ luôn là 'income')
+    taxMethod: TaxMethod; // Phương pháp thực tế áp dụng (vượt mức được chọn tỷ lệ thì luôn là 'income')
   };
 }
 
@@ -91,8 +113,20 @@ export const REVENUE_THRESHOLDS = {
   2026: 1_000_000_000, // Luật 09/2026/QH16 + NĐ 141/2026/NĐ-CP, từ kỳ tính thuế 2026
 };
 
-// Chỉ được chọn phương pháp tỷ lệ khi doanh thu năm không quá mức này (Luật Điều 7.3)
-export const PERCENTAGE_METHOD_MAX_REVENUE = 3_000_000_000;
+// Chỉ được chọn phương pháp tỷ lệ khi doanh thu năm không quá mức này
+// (Luật Điều 7.3: 3 tỷ; Luật 33/2026/QH16: 10 tỷ từ kỳ tính thuế 2027)
+export function getPercentageMethodMaxRevenue(year: number): number {
+  return year >= 2027 ? 10_000_000_000 : 3_000_000_000;
+}
+
+// Giảm 30% thuế TNCN kinh doanh, cho thuê của cá nhân cư trú (NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP)
+export const BUSINESS_PIT_REDUCTION = { rate: 0.3, years: [2026, 2027], maxRevenue: 10_000_000_000 };
+
+/** Tỷ lệ giảm thuế TNCN theo năm và TỔNG doanh thu mọi hoạt động kinh doanh trong năm */
+export function getBusinessPitReductionRate(year: number, totalRevenue: number): number {
+  const { rate, years, maxRevenue } = BUSINESS_PIT_REDUCTION;
+  return years.includes(year) && totalRevenue <= maxRevenue ? rate : 0;
+}
 
 // Tỷ lệ TNCN trên doanh thu (Luật 109/2025 Điều 7.3)
 export const PIT_RATES: Record<BusinessCategory, number> = {
@@ -118,9 +152,10 @@ export const VAT_RATES: Record<BusinessCategory, number> = {
 };
 
 // Phương pháp thu nhập: thuế suất theo doanh thu năm (Luật Điều 7.2)
+// Mốc 3 tỷ ở đây độc lập với getPercentageMethodMaxRevenue, không đổi năm 2027
 export const INCOME_TAX_BRACKETS_2026 = [
-  { min: REVENUE_THRESHOLDS[2026], max: PERCENTAGE_METHOD_MAX_REVENUE, rate: 0.15 },
-  { min: PERCENTAGE_METHOD_MAX_REVENUE, max: 50_000_000_000, rate: 0.17 },
+  { min: REVENUE_THRESHOLDS[2026], max: 3_000_000_000, rate: 0.15 },
+  { min: 3_000_000_000, max: 50_000_000_000, rate: 0.17 },
   { min: 50_000_000_000, max: Infinity, rate: 0.20 },
 ];
 
@@ -131,15 +166,18 @@ export const formatTy = (amount: number) => `${(amount / 1e9).toLocaleString('vi
 export const formatRate = (rate: number) =>
   `${(rate * 100).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%`;
 
-export const TAX_METHOD_LABELS: Record<TaxMethod, string> = {
-  khoan: `Tỷ lệ % trên doanh thu (DT ${REVENUE_THRESHOLDS[2026] / 1e9}–${PERCENTAGE_METHOD_MAX_REVENUE / 1e9} tỷ)`,
-  income: 'Phương pháp thu nhập (% lợi nhuận)',
-};
+export function getTaxMethodLabel(method: TaxMethod, year: number): string {
+  return method === 'income'
+    ? 'Phương pháp thu nhập (% lợi nhuận)'
+    : `Tỷ lệ % trên doanh thu (DT ${REVENUE_THRESHOLDS[2026] / 1e9}–${getPercentageMethodMaxRevenue(year) / 1e9} tỷ)`;
+}
 
-export const TAX_METHOD_DESCRIPTIONS: Record<TaxMethod, string> = {
-  khoan: `TNCN = (Doanh thu − ${formatTy(REVENUE_THRESHOLDS[2026])}) × tỷ lệ ngành (0,5%–5%). Chỉ được chọn khi doanh thu năm trên ${formatTy(REVENUE_THRESHOLDS[2026])} đến ${formatTy(PERCENTAGE_METHOD_MAX_REVENUE)}; không cần chứng từ chi phí.`,
-  income: `TNCN = (Doanh thu − Chi phí) × ${INCOME_TAX_BRACKETS_2026.map((b) => formatRate(b.rate)).join('/')} theo doanh thu năm. Bắt buộc khi doanh thu năm trên ${formatTy(PERCENTAGE_METHOD_MAX_REVENUE)}; cần hóa đơn, chứng từ chi phí hợp lệ.`,
-};
+export function getTaxMethodDescription(method: TaxMethod, year: number): string {
+  const max = formatTy(getPercentageMethodMaxRevenue(year));
+  return method === 'income'
+    ? `TNCN = (Doanh thu − Chi phí) × ${INCOME_TAX_BRACKETS_2026.map((b) => formatRate(b.rate)).join('/')} theo doanh thu năm. Bắt buộc khi doanh thu năm trên ${max}; cần hóa đơn, chứng từ chi phí hợp lệ.`
+    : `TNCN = (Doanh thu − ${formatTy(REVENUE_THRESHOLDS[2026])}) × tỷ lệ ngành (0,5%–5%). Chỉ được chọn khi doanh thu năm trên ${formatTy(REVENUE_THRESHOLDS[2026])} đến ${max}; không cần chứng từ chi phí.`;
+}
 
 export const BUSINESS_CATEGORY_LABELS: Record<BusinessCategory, string> = {
   distribution: 'Phân phối, cung cấp hàng hóa',
@@ -158,6 +196,16 @@ export const BUSINESS_CATEGORY_DESCRIPTIONS: Record<BusinessCategory, string> = 
   digital_content: 'Cung cấp sản phẩm, dịch vụ nội dung thông tin số: giải trí, trò chơi điện tử, phim số, ảnh số, nhạc số, quảng cáo số (kênh YouTube, TikTok...).',
   other: 'Sản xuất sản phẩm, cung cấp dịch vụ chịu thuế suất GTGT 5% và hoạt động chưa được liệt kê ở các nhóm trên.',
 };
+
+/**
+ * Tỷ lệ GTGT trên doanh thu sau khi giảm 20% (nếu được). Mặc định mọi nhóm trừ 'other' được giảm.
+ * Năm 2025 giữ nguyên: hộ khoán không xuất hóa đơn nên không tự được giảm.
+ */
+export function getDirectVatRate(category: BusinessCategory, year: number, vatReduced = category !== 'other'): number {
+  if (!vatReduced || year < 2026 || !isVATReductionPeriod(new Date(year, 0, 1))) return VAT_RATES[category];
+  // Làm tròn 4 chữ số để 5% giảm còn đúng 0.04, không phải 0.04000000000000001
+  return Math.round(VAT_RATES[category] * (1 - DIRECT_RATE_REDUCTION) * 10_000) / 10_000;
+}
 
 export function getRevenueThreshold(year: number): number {
   return year >= 2026 ? REVENUE_THRESHOLDS[2026] : REVENUE_THRESHOLDS[2025];
@@ -192,14 +240,18 @@ export interface BusinessLine {
   category: BusinessCategory;
   revenue: number;   // Doanh thu năm
   expenses?: number; // Chi phí năm (phương pháp thu nhập)
+  vatReduced?: boolean; // Mặc định: category !== 'other'
+  mealExempt?: boolean; // Miễn TNCN từ 2027
 }
 
 export interface BusinessLineTax {
   thresholdDeduction: number;
   taxableBase: number;
   pitRate: number;
-  pit: number;
-  vatRate: number;
+  pitBeforeReduction: number;
+  pitReduction: number;
+  pit: number; // Số phải nộp sau giảm
+  vatRate: number; // Sau giảm 20% (nếu có)
   vat: number;
 }
 
@@ -208,6 +260,8 @@ export interface BusinessLinesTaxResult {
   isAboveThreshold: boolean;
   threshold: number;
   lines: BusinessLineTax[];
+  pitBeforeReduction: number;
+  pitReduction: number;
   pit: number;
   vat: number;
 }
@@ -228,8 +282,10 @@ export function calculateBusinessLinesTax(
   const total = lines.reduce((sum, l) => sum + l.revenue, 0);
   const isAboveThreshold = total > threshold;
   const is2026 = year >= 2026;
-  // DT > 3 tỷ: bắt buộc phương pháp thu nhập (NĐ 68/2026 Điều 4.5.b)
-  const effective: TaxMethod = !is2026 ? 'khoan' : total > PERCENTAGE_METHOD_MAX_REVENUE ? 'income' : method;
+  // Vượt mức được chọn tỷ lệ: bắt buộc phương pháp thu nhập (NĐ 68/2026 Điều 4.5.b; Luật 33/2026)
+  const effective: TaxMethod = !is2026 ? 'khoan' : total > getPercentageMethodMaxRevenue(year) ? 'income' : method;
+  // Suất ăn cho trường học, cơ sở y tế: miễn TNCN từ 2027, doanh thu vẫn tính vào tổng
+  const exempt = lines.map((l) => year >= 2027 && !!l.mealExempt);
 
   let deductions = lines.map(() => 0);
   let bases = lines.map(() => 0);
@@ -240,26 +296,35 @@ export function calculateBusinessLinesTax(
     bases = lines.map((l) => l.revenue);
     rates = lines.map((l) => PIT_RATES_2025[l.category]);
   } else if (isAboveThreshold && effective === 'khoan') {
-    rates = lines.map((l) => PIT_RATES[l.category]);
+    // Hoạt động miễn thuế có tỷ lệ 0 nên được trừ ngưỡng sau cùng
+    rates = lines.map((l, i) => (exempt[i] ? 0 : PIT_RATES[l.category]));
     deductions = allocateThreshold(lines.map((l, i) => ({ revenue: l.revenue, rate: rates[i] })), threshold);
-    bases = lines.map((l, i) => l.revenue - deductions[i]);
+    bases = lines.map((l, i) => (exempt[i] ? 0 : l.revenue - deductions[i]));
   } else if (isAboveThreshold) {
     const rate = getIncomeTaxRate2026(total);
-    const profits = lines.map((l) => Math.max(0, l.revenue - (l.expenses ?? 0)));
+    // Lãi, lỗ của hoạt động miễn thuế không vào thu nhập tính thuế
+    const nets = lines.map((l, i) => (exempt[i] ? 0 : l.revenue - (l.expenses ?? 0)));
+    const profits = nets.map((n) => Math.max(0, n));
     const positive = profits.reduce((a, b) => a + b, 0);
-    const taxable = Math.max(0, lines.reduce((sum, l) => sum + l.revenue - (l.expenses ?? 0), 0));
+    const taxable = Math.max(0, nets.reduce((a, b) => a + b, 0));
     const k = positive > 0 ? taxable / positive : 0;
     bases = profits.map((p) => p * k);
-    rates = lines.map(() => rate);
+    rates = lines.map((_, i) => (exempt[i] ? 0 : rate));
   }
 
+  const reductionRate = getBusinessPitReductionRate(year, total);
+
   const result = lines.map((l, i) => {
-    const vatRate = isAboveThreshold ? VAT_RATES[l.category] : 0;
+    const vatRate = isAboveThreshold ? getDirectVatRate(l.category, year, l.vatReduced) : 0;
+    const pitBeforeReduction = Math.round(bases[i] * rates[i]);
+    const pitReduction = Math.round(pitBeforeReduction * reductionRate);
     return {
       thresholdDeduction: deductions[i],
       taxableBase: bases[i],
       pitRate: rates[i],
-      pit: Math.round(bases[i] * rates[i]),
+      pitBeforeReduction,
+      pitReduction,
+      pit: pitBeforeReduction - pitReduction,
       vatRate,
       vat: Math.round(l.revenue * vatRate),
     };
@@ -270,6 +335,8 @@ export function calculateBusinessLinesTax(
     isAboveThreshold,
     threshold,
     lines: result,
+    pitBeforeReduction: result.reduce((sum, r) => sum + r.pitBeforeReduction, 0),
+    pitReduction: result.reduce((sum, r) => sum + r.pitReduction, 0),
     pit: result.reduce((sum, r) => sum + r.pit, 0),
     vat: result.reduce((sum, r) => sum + r.vat, 0),
   };
@@ -304,7 +371,7 @@ export function calculateHouseholdBusinessTax(
     expenses: b.monthlyExpenses * b.operatingMonths,
   }));
   const tax = calculateBusinessLinesTax(
-    businesses.map((b, i) => ({ category: b.category, ...annual[i] })),
+    businesses.map((b, i) => ({ category: b.category, vatReduced: b.vatReduced, mealExempt: b.mealExempt, ...annual[i] })),
     year,
     taxMethod
   );
@@ -326,6 +393,8 @@ export function calculateHouseholdBusinessTax(
       taxRate: t.pitRate * 100,
       vatRate: t.vatRate * 100,
       totalTaxRate: (t.pitRate + t.vatRate) * 100,
+      pitBeforeReduction: t.pitBeforeReduction,
+      pitReduction: t.pitReduction,
       pitAmount: t.pit,
       vatAmount: t.vat,
       totalTax,
@@ -342,6 +411,8 @@ export function calculateHouseholdBusinessTax(
       totalAnnualRevenue: sum((r) => r.annualRevenue),
       totalAnnualExpenses: sum((r) => r.annualExpenses),
       totalTaxableIncome: sum((r) => r.taxableIncome),
+      totalPITBeforeReduction: tax.pitBeforeReduction,
+      totalPITReduction: tax.pitReduction,
       totalPIT: tax.pit,
       totalVAT: tax.vat,
       totalTax: tax.pit + tax.vat,
@@ -384,35 +455,36 @@ export const COMMON_BUSINESS_EXAMPLES = [
   { category: 'other' as BusinessCategory, examples: ['Dịch vụ chịu thuế suất GTGT 5%', 'Hoạt động chưa liệt kê ở nhóm khác'] },
 ];
 
-export function getMonthlyThreshold(year: 2025 | 2026): number {
+export function getMonthlyThreshold(year: number): number {
   return Math.round(getRevenueThreshold(year) / 12);
 }
 
 /**
- * So sánh 2 phương pháp năm 2026. Không trả chênh lệch cho phương án không hợp lệ:
- * DT > 3 tỷ thì khoanResult = null (bắt buộc phương pháp thu nhập).
+ * So sánh 2 phương pháp (từ 2026). Không trả chênh lệch cho phương án không hợp lệ:
+ * DT vượt mức được chọn tỷ lệ thì khoanResult = null (bắt buộc phương pháp thu nhập).
  */
-export function compareTaxMethods2026(businesses: HouseholdBusiness[]): {
+export function compareTaxMethods(businesses: HouseholdBusiness[], year: BusinessTaxYear): {
   khoanResult: HouseholdBusinessTaxResult | null;
   incomeResult: HouseholdBusinessTaxResult;
   recommendedMethod: TaxMethod;
   savings: number;
   explanation: string;
 } {
-  const incomeResult = calculateHouseholdBusinessTax({ businesses, year: 2026, taxMethod: 'income' });
+  const incomeResult = calculateHouseholdBusinessTax({ businesses, year, taxMethod: 'income' });
   const { totalAnnualRevenue: total, threshold } = incomeResult.summary;
 
-  if (total > PERCENTAGE_METHOD_MAX_REVENUE) {
+  const max = getPercentageMethodMaxRevenue(year);
+  if (total > max) {
     return {
       khoanResult: null,
       incomeResult,
       recommendedMethod: 'income',
       savings: 0,
-      explanation: `Doanh thu trên ${formatTy(PERCENTAGE_METHOD_MAX_REVENUE)}: bắt buộc phương pháp thu nhập, không được chọn tỷ lệ % trên doanh thu.`,
+      explanation: `Doanh thu trên ${formatTy(max)}: bắt buộc phương pháp thu nhập, không được chọn tỷ lệ % trên doanh thu.`,
     };
   }
 
-  const khoanResult = calculateHouseholdBusinessTax({ businesses, year: 2026, taxMethod: 'khoan' });
+  const khoanResult = calculateHouseholdBusinessTax({ businesses, year, taxMethod: 'khoan' });
   if (total <= threshold) {
     return {
       khoanResult,

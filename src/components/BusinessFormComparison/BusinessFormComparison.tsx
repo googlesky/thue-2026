@@ -12,9 +12,16 @@ import {
   formatCurrency,
   formatPercent,
 } from '@/lib/businessFormComparisonCalculator';
-import { TAX_METHOD_LABELS, formatRate } from '@/lib/householdBusinessTaxCalculator';
+import {
+  formatRate,
+  formatTy,
+  getPercentageMethodMaxRevenue,
+  getTaxMethodLabel,
+  getDefaultBusinessYear,
+  getBusinessPitReductionRate,
+} from '@/lib/householdBusinessTaxCalculator';
 import { getSelfHealthInsuranceAnnual } from '@/lib/freelancerCalculator';
-import { formatNumber, parseCurrency, RegionType, CASUAL_WITHHOLDING_RATE } from '@/lib/taxCalculator';
+import { formatNumber, parseCurrency, getReferenceDate, RegionType, CASUAL_WITHHOLDING_RATE } from '@/lib/taxCalculator';
 import { parseCurrencyInput, CurrencyInputIssues } from '@/utils/inputSanitizers';
 import Tooltip from '@/components/ui/Tooltip';
 import { BusinessFormComparisonTabState } from '@/lib/snapshotTypes';
@@ -25,6 +32,7 @@ interface BusinessFormComparisonProps {
 }
 
 const DEFAULT_EXPENSE_RATIO = 0.3;
+const YEARS = [2026, 2027, 2028];
 
 // Info icon component
 function InfoIcon() {
@@ -49,10 +57,15 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
     tabState?.hasSelfInsurance ?? true
   );
   const [expenseRatio, setExpenseRatio] = useState<number>(tabState?.expenseRatio ?? DEFAULT_EXPENSE_RATIO);
+  // undefined: theo mặc định, không ghi vào link chia sẻ
+  const [year, setYear] = useState<number | undefined>(
+    YEARS.includes(tabState?.year ?? 0) ? tabState?.year : undefined
+  );
+  const shownYear = year ?? getDefaultBusinessYear();
   const [revenueWarning, setRevenueWarning] = useState<string | null>(null);
 
   const [result, setResult] = useState<BusinessFormComparisonResult | null>(null);
-  const selfInsuranceAnnual = getSelfHealthInsuranceAnnual();
+  const selfInsuranceAnnual = getSelfHealthInsuranceAnnual(getReferenceDate(shownYear));
 
   // Update parent state
   const updateTabState = useCallback(() => {
@@ -64,9 +77,10 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
         dependents,
         hasSelfInsurance,
         expenseRatio,
+        year,
       });
     }
-  }, [annualRevenueInput, businessCategory, region, dependents, hasSelfInsurance, expenseRatio, onTabStateChange]);
+  }, [annualRevenueInput, businessCategory, region, dependents, hasSelfInsurance, expenseRatio, year, onTabStateChange]);
 
   // Calculate when inputs change
   useEffect(() => {
@@ -80,6 +94,7 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
         region,
         dependents,
         hasSelfInsurance,
+        year: shownYear,
       };
 
       setResult(compareBusinessForms(input));
@@ -88,7 +103,7 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
     }
 
     updateTabState();
-  }, [annualRevenueInput, businessCategory, region, dependents, hasSelfInsurance, expenseRatio, updateTabState]);
+  }, [annualRevenueInput, businessCategory, region, dependents, hasSelfInsurance, expenseRatio, shownYear, updateTabState]);
 
   // Handle revenue input
   const handleRevenueChange = (value: string) => {
@@ -221,6 +236,17 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
             className="w-16 text-sm border border-gray-300 rounded px-2 py-1"
           />
           <span>% doanh thu</span>
+        </label>
+
+        <label className="flex items-center gap-2 text-sm text-gray-700">
+          <span>Kỳ tính thuế:</span>
+          <select
+            value={shownYear}
+            onChange={(e) => setYear(Number(e.target.value))}
+            className="text-sm border border-gray-300 rounded px-2 py-1"
+          >
+            {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
         </label>
 
         <div className="flex items-center gap-2">
@@ -395,7 +421,7 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
                 </div>
                 {!result.householdBusiness.isExempt && (
                   <div className="text-xs text-gray-500">
-                    TNCN theo: {TAX_METHOD_LABELS[result.householdBusiness.method]}
+                    TNCN theo: {getTaxMethodLabel(result.householdBusiness.method, result.householdBusiness.year)}
                   </div>
                 )}
               </div>
@@ -462,7 +488,8 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
         </h4>
         <ul className="text-sm text-amber-800 space-y-1">
           <li>• Kết quả chỉ mang tính tham khảo, cần tư vấn chuyên gia trước khi quyết định.</li>
-          <li>• Hộ kinh doanh có doanh thu ≤ 1 tỷ/năm không nộp TNCN, GTGT (Luật 09/2026/QH16, NĐ 141/2026/NĐ-CP) nhưng vẫn phải thông báo doanh thu chậm nhất 31/01 năm sau; trên 1 tỷ: TNCN theo tỷ lệ % (doanh thu đến 3 tỷ) hoặc 15–20% lợi nhuận, GTGT trên toàn bộ doanh thu.</li>
+          <li>• Hộ kinh doanh có doanh thu ≤ 1 tỷ/năm không nộp TNCN, GTGT (Luật 09/2026/QH16, NĐ 141/2026/NĐ-CP) nhưng vẫn phải thông báo doanh thu chậm nhất 31/01 năm sau; trên 1 tỷ: TNCN theo tỷ lệ % (doanh thu đến {formatTy(getPercentageMethodMaxRevenue(shownYear))}) hoặc 15–20% lợi nhuận, GTGT trên toàn bộ doanh thu.</li>
+          <li>• Kỳ {shownYear}: {getBusinessPitReductionRate(shownYear, 0) > 0 ? 'hộ kinh doanh được giảm 30% thuế TNCN khi doanh thu năm đến 10 tỷ (NĐ 398/2026/NĐ-CP)' : 'không còn giảm 30% thuế TNCN kinh doanh'}; {shownYear === 2026 ? 'tỷ lệ GTGT được giảm 20% với ngành được giảm' : 'tỷ lệ GTGT không còn được giảm 20%'}.</li>
           <li>• Freelancer (không đăng ký kinh doanh) bị tạm khấu trừ 10% khoản chi từ 5 triệu đồng/lần; cuối năm quyết toán theo biểu lũy tiến 5 bậc, được giảm trừ gia cảnh, không được trừ chi phí (NĐ 253/2026/NĐ-CP Điều 8.2.c). Giả định mỗi lần chi trả từ 5 triệu đồng.</li>
           <li>• Doanh nghiệp có tổng doanh thu năm ≤ 1 tỷ được miễn thuế TNDN từ kỳ tính thuế 2026 (Luật 09/2026/QH16 Điều 3, NĐ 141/2026/NĐ-CP).</li>
           <li>• BHXH là quyền lợi quan trọng, cần cân nhắc kỹ trước khi từ bỏ.</li>

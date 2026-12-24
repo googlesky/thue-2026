@@ -32,7 +32,7 @@ import {
   EDUCATION_DEDUCTION_CAP,
 } from "@/lib/annualSettlementCalculator";
 import { AnnualSettlementTabState } from "@/lib/snapshotTypes";
-import { annualDeadline, HOLIDAYS_OFFICIAL_UNTIL } from "@/lib/taxDeadlines";
+import { annualDeadline, tentativeNote } from "@/lib/taxDeadlines";
 import { getInsuranceDetailed } from "@/lib/taxCalculator";
 import Tooltip from "@/components/ui/Tooltip";
 
@@ -315,8 +315,6 @@ export default function AnnualSettlement({
   const pensionCap = getAnnualPensionCap(year);
   const individualDue = annualDeadline(year, "individual");
   const orgDue = annualDeadline(year, "org");
-  const tentative = (d: Date) =>
-    d.getFullYear() > HOLIDAYS_OFFICIAL_UNTIL ? " (dự kiến, chờ lịch nghỉ lễ chính thức)" : "";
 
   const buildWarning = (
     issues: CurrencyInputIssues,
@@ -416,30 +414,24 @@ export default function AnnualSettlement({
           </div>
           {/* Year selector */}
           <div className="flex items-center gap-2">
-            <Tooltip content="Năm 2025: biểu 7 bậc, giảm trừ 11 triệu/4,4 triệu. Năm 2026: biểu 5 bậc, giảm trừ 15,5 triệu/6,2 triệu cho cả 12 tháng">
+            <Tooltip content="Năm 2025: biểu 7 bậc, giảm trừ 11 triệu/4,4 triệu. Từ năm 2026: biểu 5 bậc, giảm trừ 15,5 triệu/6,2 triệu cho cả 12 tháng">
               <InfoIcon />
             </Tooltip>
             <div className="flex gap-2">
-              <button
-                onClick={() => handleYearChange(2025)}
-                className={`px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] rounded-lg font-medium text-sm sm:text-base transition-all ${
-                  year === 2025
-                    ? "bg-primary-600 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                2025
-              </button>
-              <button
-                onClick={() => handleYearChange(2026)}
-                className={`px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] rounded-lg font-medium text-sm sm:text-base transition-all ${
-                  year === 2026
-                    ? "bg-primary-600 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                2026
-              </button>
+              {([2025, 2026, 2027] as const).map((y) => (
+                <button
+                  key={y}
+                  onClick={() => handleYearChange(y)}
+                  aria-pressed={year === y}
+                  className={`px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] rounded-lg font-medium text-sm sm:text-base transition-all ${
+                    year === y
+                      ? "bg-primary-600 text-white"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  {y}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -448,18 +440,26 @@ export default function AnnualSettlement({
         {isNewLaw && (
           <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800 space-y-1">
             <p>
-              <strong>Năm 2026:</strong> biểu thuế 5 bậc, giảm trừ bản thân 15,5 triệu/tháng,
-              người phụ thuộc 6,2 triệu/tháng cho cả 12 tháng (NĐ 253/2026/NĐ-CP Điều 69).
+              <strong>Năm {year}:</strong> biểu thuế 5 bậc, giảm trừ bản thân 15,5 triệu/tháng,
+              người phụ thuộc 6,2 triệu/tháng cho cả 12 tháng{year === 2026 && " (NĐ 253/2026/NĐ-CP Điều 69)"}.
             </p>
+            {year === 2027 && (
+              <p>
+                Trần đóng BHXH, BHYT 50,6 triệu/tháng cả năm (lương cơ sở 2,53 triệu); trần BHTN từ 01/01/2027
+                theo vùng I–IV: 114 / 101,6 / 89 / 80,8 triệu/tháng (NĐ 399/2026/NĐ-CP).
+              </p>
+            )}
             <p>
               Bổ sung: hưu trí bổ sung, hưu trí tự nguyện, bảo hiểm nhân thọ tổng tối đa 3 triệu/tháng;
               giảm trừ chi y tế (tối đa 23 triệu/năm) và học phí (tối đa 24 triệu/năm);
               người phụ thuộc có thu nhập bình quân không quá {formatNumber(DEPENDENT_INCOME_LIMIT / 1_000_000)} triệu/tháng.
             </p>
-            <p>
-              Thuế đã khấu trừ 6 tháng đầu năm theo quy định cũ được điều chỉnh khi quyết toán
-              (NĐ 253/2026 Điều 70.2): nên nhập số thuế thực tế trên chứng từ khấu trừ.
-            </p>
+            {year === 2026 && (
+              <p>
+                Thuế đã khấu trừ 6 tháng đầu năm theo quy định cũ được điều chỉnh khi quyết toán
+                (NĐ 253/2026 Điều 70.2): nên nhập số thuế thực tế trên chứng từ khấu trừ.
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -1163,11 +1163,11 @@ export default function AnnualSettlement({
                   <li>
                     • Cá nhân tự quyết toán năm {year}: hạn{" "}
                     <span className="font-data">{formatDate(individualDue)}</span>
-                    {tentative(individualDue)} (ngày cuối cùng của tháng 4, trùng ngày nghỉ thì dời sang ngày làm việc tiếp theo)
+                    {tentativeNote(individualDue)} (ngày cuối cùng của tháng 4, trùng ngày nghỉ thì dời sang ngày làm việc tiếp theo)
                   </li>
                   <li>
                     • Ủy quyền cho tổ chức trả thu nhập quyết toán thay: tổ chức nộp chậm nhất{" "}
-                    <span className="font-data">{formatDate(orgDue)}</span>. Được ủy quyền nếu chỉ có một nguồn tiền lương
+                    <span className="font-data">{formatDate(orgDue)}</span>{tentativeNote(orgDue)}. Được ủy quyền nếu chỉ có một nguồn tiền lương
                     ký hợp đồng lao động từ 3 tháng trở lên và đang làm việc tại đó khi quyết toán
                     {isNewLaw && " (NĐ 253/2026/NĐ-CP Điều 51.2)"}
                   </li>

@@ -7,7 +7,7 @@ import {
   createEmptyBusiness,
   getRevenueThreshold,
   getMonthlyThreshold,
-  compareTaxMethods2026,
+  compareTaxMethods,
   formatCurrency,
   formatRate,
   formatTy,
@@ -16,22 +16,27 @@ import {
   COMMON_BUSINESS_EXAMPLES,
   PIT_RATES,
   PIT_RATES_2025,
-  VAT_RATES,
+  getDirectVatRate,
+  getBusinessPitReductionRate,
   INCOME_TAX_BRACKETS_2026,
-  PERCENTAGE_METHOD_MAX_REVENUE,
-  TAX_METHOD_LABELS,
-  TAX_METHOD_DESCRIPTIONS,
+  getPercentageMethodMaxRevenue,
+  getTaxMethodLabel,
+  getTaxMethodDescription,
   BusinessCategory,
   TaxMethod,
+  BUSINESS_TAX_YEARS,
+  BusinessTaxYear,
+  getDefaultBusinessYear,
 } from '@/lib/householdBusinessTaxCalculator';
+import { BusinessYearCompare } from '@/components/BusinessYearCompare';
+import { CheckField } from '@/components/OtherTaxes/fields';
 
 export function HouseholdBusinessTaxCalculator() {
   const [businesses, setBusinesses] = useState<HouseholdBusiness[]>([
     createEmptyBusiness(),
   ]);
-  const [year, setYear] = useState<2025 | 2026>(2026);
+  const [year, setYear] = useState<BusinessTaxYear>(() => getDefaultBusinessYear());
   const [taxMethod, setTaxMethod] = useState<TaxMethod>('khoan');
-  const [showComparison, setShowComparison] = useState(false);
   const [showMethodComparison, setShowMethodComparison] = useState(false);
 
   const result = useMemo(
@@ -39,10 +44,10 @@ export function HouseholdBusinessTaxCalculator() {
     [businesses, year, taxMethod]
   );
 
-  // Method comparison for 2026
+  // So sánh phương pháp (từ kỳ 2026)
   const methodComparison = useMemo(() => {
-    if (year === 2026 && businesses.some(b => b.monthlyRevenue > 0)) {
-      return compareTaxMethods2026(businesses);
+    if (year >= 2026 && businesses.some(b => b.monthlyRevenue > 0)) {
+      return compareTaxMethods(businesses, year);
     }
     return null;
   }, [businesses, year]);
@@ -70,13 +75,21 @@ export function HouseholdBusinessTaxCalculator() {
   const threshold = getRevenueThreshold(year);
   const monthlyThreshold = getMonthlyThreshold(year);
   const isAboveThreshold = result.summary.totalAnnualRevenue > threshold;
-  // Phương pháp thực tế áp dụng (DT > 3 tỷ: bắt buộc phương pháp thu nhập)
+  // Phương pháp thực tế áp dụng (DT vượt mức được chọn tỷ lệ: bắt buộc phương pháp thu nhập)
   const effectiveMethod = result.summary.taxMethod;
-  const percentageLocked = year === 2026 && result.summary.totalAnnualRevenue > PERCENTAGE_METHOD_MAX_REVENUE;
-  const isPercentage2026 = year === 2026 && effectiveMethod === 'khoan';
-  const pitRates = year === 2026 ? PIT_RATES : PIT_RATES_2025;
+  const percentageLocked = year >= 2026 && result.summary.totalAnnualRevenue > getPercentageMethodMaxRevenue(year);
+  const isPercentage = year >= 2026 && effectiveMethod === 'khoan';
+  const pitRates = year >= 2026 ? PIT_RATES : PIT_RATES_2025;
   const threshold2026 = formatTy(getRevenueThreshold(2026));
-  const maxPercentage = formatTy(PERCENTAGE_METHOD_MAX_REVENUE);
+  const maxPercentage = formatTy(getPercentageMethodMaxRevenue(year));
+  const reductionRate = getBusinessPitReductionRate(year, result.summary.totalAnnualRevenue);
+
+  // Cùng số liệu ở mọi năm, giữ phương pháp đang chọn (engine tự ép khi vượt mức)
+  const yearly = BUSINESS_TAX_YEARS.map((y) => ({ year: y, summary: calculateHouseholdBusinessTax({ businesses, year: y, taxMethod }).summary }));
+  const forcedYears = yearly.filter((r) => r.year >= 2026 && taxMethod === 'khoan' && r.summary.taxMethod === 'income').map((r) => r.year);
+  const missingExpenseYears = yearly
+    .filter((r) => r.summary.taxMethod === 'income' && r.summary.totalPIT > 0 && r.summary.totalAnnualExpenses === 0)
+    .map((r) => r.year);
 
   return (
     <div className="space-y-6">
@@ -94,32 +107,26 @@ export function HouseholdBusinessTaxCalculator() {
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <label className="text-sm font-medium text-gray-700">Năm:</label>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setYear(2025)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  year === 2025
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                2025
-              </button>
-              <button
-                onClick={() => setYear(2026)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  year === 2026
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                2026
-              </button>
+            <div className="flex flex-wrap gap-2">
+              {BUSINESS_TAX_YEARS.map((y) => (
+                <button
+                  key={y}
+                  onClick={() => setYear(y)}
+                  aria-pressed={year === y}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    year === y
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {y}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Tax method selector - only for 2026 */}
-          {year === 2026 && (
+          {/* Chọn phương pháp: từ kỳ 2026 */}
+          {year >= 2026 && (
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium text-gray-700">Phương pháp:</label>
               <div className="flex gap-2">
@@ -151,10 +158,10 @@ export function HouseholdBusinessTaxCalculator() {
         </div>
 
         {/* Tax method description */}
-        {year === 2026 && (
+        {year >= 2026 && (
           <div className="mt-3 p-3 rounded-lg bg-orange-50 border border-orange-200 text-sm">
-            <div className="font-medium text-orange-900">{TAX_METHOD_LABELS[effectiveMethod]}</div>
-            <div className="text-orange-700 mt-1">{TAX_METHOD_DESCRIPTIONS[effectiveMethod]}</div>
+            <div className="font-medium text-orange-900">{getTaxMethodLabel(effectiveMethod, year)}</div>
+            <div className="text-orange-700 mt-1">{getTaxMethodDescription(effectiveMethod, year)}</div>
             {percentageLocked && (
               <div className="text-orange-800 mt-1 font-medium">
                 Tổng doanh thu trên {maxPercentage}: bắt buộc phương pháp thu nhập (NĐ 68/2026 Điều 4.5).
@@ -172,7 +179,7 @@ export function HouseholdBusinessTaxCalculator() {
             Tương đương ~{formatCurrency(monthlyThreshold)}/tháng
           </div>
           <div className="mt-2 text-sm text-orange-800 space-y-1">
-            {year === 2026 ? (
+            {year >= 2026 ? (
               <>
                 <p><strong>Từ ngưỡng trở xuống:</strong> không nộp TNCN, GTGT; vẫn phải thông báo doanh thu (Mẫu 01/TKN-CNKD) chậm nhất ngày 31/01 năm sau.</p>
                 <p><strong>Trên ngưỡng:</strong> khai GTGT, TNCN theo quý từ quý có doanh thu lũy kế vượt ngưỡng; bắt buộc dùng hóa đơn điện tử.</p>
@@ -197,10 +204,10 @@ export function HouseholdBusinessTaxCalculator() {
             ? 'Biểu thuế khoán năm 2025 (trên toàn bộ doanh thu)'
             : effectiveMethod === 'income'
               ? 'Biểu thuế suất phương pháp thu nhập'
-              : `Biểu thuế: ${TAX_METHOD_LABELS.khoan}`}
+              : `Biểu thuế: ${getTaxMethodLabel('khoan', year)}`}
         </h3>
 
-        {year === 2026 && effectiveMethod === 'income' ? (
+        {year >= 2026 && effectiveMethod === 'income' ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -267,7 +274,7 @@ export function HouseholdBusinessTaxCalculator() {
                       </td>
                       <td className="text-center py-3 px-3">
                         <span className="px-2 py-1 rounded bg-green-50 text-green-700 font-medium whitespace-nowrap">
-                          {formatRate(VAT_RATES[category])}
+                          {formatRate(getDirectVatRate(category, year))}
                         </span>
                       </td>
                     </tr>
@@ -275,9 +282,9 @@ export function HouseholdBusinessTaxCalculator() {
                 })}
               </tbody>
             </table>
-            {year === 2026 && (
+            {year >= 2026 && (
               <p className="mt-2 text-xs text-gray-500">
-                Năm 2026: TNCN tính trên (Doanh thu − {threshold2026}), GTGT tính trên toàn bộ doanh thu. Nhiều ngành: mức trừ {threshold2026} được trừ vào ngành có tỷ lệ cao nhất trước, phần chưa trừ hết trừ tiếp vào ngành khác (NĐ 68/2026 Điều 4.3).
+                Năm {year}: TNCN tính trên (Doanh thu − {threshold2026}), GTGT tính trên toàn bộ doanh thu. Nhiều ngành: mức trừ {threshold2026} được trừ vào ngành có tỷ lệ cao nhất trước, phần chưa trừ hết trừ tiếp vào ngành khác (NĐ 68/2026 Điều 4.3).
               </p>
             )}
           </div>
@@ -290,7 +297,7 @@ export function HouseholdBusinessTaxCalculator() {
           <h3 className="font-semibold text-gray-900">Hoạt động kinh doanh</h3>
           <button
             onClick={addBusiness}
-            className="btn-secondary text-sm"
+            className="px-3 py-2 min-h-[44px] whitespace-nowrap text-sm font-medium rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors"
           >
             + Thêm hoạt động
           </button>
@@ -343,6 +350,9 @@ export function HouseholdBusinessTaxCalculator() {
                     onChange={(e) =>
                       updateBusiness(business.id, {
                         category: e.target.value as BusinessCategory,
+                        // Đổi ngành: về mặc định của ngành mới
+                        vatReduced: undefined,
+                        mealExempt: undefined,
                       })
                     }
                     className="input-field w-full"
@@ -419,25 +429,25 @@ export function HouseholdBusinessTaxCalculator() {
 
                 {/* Checkboxes */}
                 <div className="flex flex-col gap-2 pt-2">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id={`license-${business.id}`}
-                      checked={business.hasBusinessLicense}
-                      onChange={(e) =>
-                        updateBusiness(business.id, {
-                          hasBusinessLicense: e.target.checked,
-                        })
-                      }
-                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  <CheckField
+                    label="Đã đăng ký kinh doanh"
+                    checked={business.hasBusinessLicense}
+                    onChange={(hasBusinessLicense) => updateBusiness(business.id, { hasBusinessLicense })}
+                  />
+                  {year === 2026 && (
+                    <CheckField
+                      label="Ngành được giảm 20% tỷ lệ GTGT"
+                      checked={business.vatReduced ?? business.category !== 'other'}
+                      onChange={(vatReduced) => updateBusiness(business.id, { vatReduced })}
                     />
-                    <label
-                      htmlFor={`license-${business.id}`}
-                      className="text-sm text-gray-700"
-                    >
-                      Đã đăng ký kinh doanh
-                    </label>
-                  </div>
+                  )}
+                  {year >= 2027 && business.category === 'production' && (
+                    <CheckField
+                      label="Suất ăn cho trường học, cơ sở khám chữa bệnh (miễn TNCN từ 2027)"
+                      checked={business.mealExempt ?? false}
+                      onChange={(mealExempt) => updateBusiness(business.id, { mealExempt })}
+                    />
+                  )}
                 </div>
               </div>
 
@@ -450,7 +460,7 @@ export function HouseholdBusinessTaxCalculator() {
         </div>
 
         {/* Threshold allocation info */}
-        {isPercentage2026 && businesses.length > 1 && isAboveThreshold && (
+        {isPercentage && businesses.length > 1 && isAboveThreshold && (
           <div className="mt-4 p-3 rounded-lg bg-yellow-50 border border-yellow-200 text-sm">
             <strong className="text-yellow-800">Phân bổ mức trừ {threshold2026}:</strong>
             <p className="text-yellow-700 mt-1">
@@ -468,7 +478,7 @@ export function HouseholdBusinessTaxCalculator() {
       <div className="card">
         <h3 className="font-semibold text-gray-900 mb-4">
           Kết quả tính thuế năm {year}
-          {year === 2026 && <span className="text-sm font-normal text-gray-500 ml-2">({TAX_METHOD_LABELS[effectiveMethod]})</span>}
+          {year >= 2026 && <span className="text-sm font-normal text-gray-500 ml-2">({getTaxMethodLabel(effectiveMethod, year)})</span>}
         </h3>
 
         {/* Business results */}
@@ -491,7 +501,7 @@ export function HouseholdBusinessTaxCalculator() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-3">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm mb-3">
                 <div>
                   <span className="text-gray-500">Doanh thu năm:</span>
                   <div className="font-medium">{formatCurrency(b.annualRevenue)}</div>
@@ -513,6 +523,9 @@ export function HouseholdBusinessTaxCalculator() {
                 <div>
                   <span className="text-gray-500">Thuế TNCN:</span>
                   <div className="font-medium">{formatCurrency(b.pitAmount)} ({formatRate(b.taxRate / 100)})</div>
+                  {b.pitReduction > 0 && (
+                    <div className="text-xs text-gray-500">đã giảm 30%: −{formatCurrency(b.pitReduction)}</div>
+                  )}
                 </div>
                 <div>
                   <span className="text-gray-500">Thuế GTGT:</span>
@@ -524,7 +537,7 @@ export function HouseholdBusinessTaxCalculator() {
                 </div>
               </div>
 
-              {b.isAboveThreshold && isPercentage2026 && b.thresholdDeduction > 0 && (
+              {b.isAboveThreshold && isPercentage && b.thresholdDeduction > 0 && (
                 <div className="text-xs text-orange-600 mb-2">
                   Ngưỡng được trừ: {formatCurrency(b.thresholdDeduction)}
                 </div>
@@ -542,7 +555,7 @@ export function HouseholdBusinessTaxCalculator() {
         {/* Summary */}
         <div className="bg-gray-50 rounded-xl p-5 border border-gray-200">
           <h4 className="font-semibold text-gray-900 mb-4">Tổng kết năm {year}</h4>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <div className="text-sm text-gray-500">Tổng doanh thu</div>
               <div className="text-xl font-bold text-gray-900">
@@ -560,6 +573,11 @@ export function HouseholdBusinessTaxCalculator() {
               <div className="text-xl font-bold text-blue-600">
                 {formatCurrency(result.summary.totalPIT)}
               </div>
+              {reductionRate > 0 && result.summary.totalPITReduction > 0 && (
+                <div className="text-xs text-gray-500">
+                  Đã giảm {formatRate(reductionRate)} (NĐ 398/2026/NĐ-CP): −{formatCurrency(result.summary.totalPITReduction)}
+                </div>
+              )}
             </div>
             <div>
               <div className="text-sm text-gray-500">Thuế GTGT</div>
@@ -575,7 +593,7 @@ export function HouseholdBusinessTaxCalculator() {
             </div>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <div className="text-sm text-gray-500">Trạng thái</div>
               <div className={`text-lg font-semibold ${isAboveThreshold ? 'text-red-600' : 'text-green-600'}`}>
@@ -588,7 +606,7 @@ export function HouseholdBusinessTaxCalculator() {
                 {formatCurrency(result.summary.totalNetIncome)}
               </div>
             </div>
-            {isPercentage2026 && isAboveThreshold && (
+            {isPercentage && isAboveThreshold && (
               <div>
                 <div className="text-sm text-gray-500">Ngưỡng đã trừ</div>
                 <div className="text-lg font-semibold text-orange-600">
@@ -600,11 +618,11 @@ export function HouseholdBusinessTaxCalculator() {
         </div>
       </div>
 
-      {/* Method comparison for 2026 */}
-      {year === 2026 && methodComparison && isAboveThreshold && (
+      {/* So sánh phương pháp */}
+      {year >= 2026 && methodComparison && isAboveThreshold && (
         <div className="card">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-gray-900">So sánh phương pháp tính thuế 2026</h3>
+            <h3 className="font-semibold text-gray-900">So sánh phương pháp tính thuế {year}</h3>
             <button
               onClick={() => setShowMethodComparison(!showMethodComparison)}
               className="text-sm text-blue-600 hover:text-blue-700"
@@ -696,65 +714,24 @@ export function HouseholdBusinessTaxCalculator() {
         </div>
       )}
 
-      {/* Year comparison */}
-      {businesses.some(b => b.monthlyRevenue > 0) && (
-        <div className="card">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-gray-900">So sánh với năm 2025</h3>
-            <button
-              onClick={() => setShowComparison(!showComparison)}
-              className="text-sm text-blue-600 hover:text-blue-700"
-            >
-              {showComparison ? 'Ẩn' : 'Hiện'}
-            </button>
-          </div>
-
-          {showComparison && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-gray-50 border border-gray-200">
-                <h4 className="font-medium text-gray-700 mb-3">Năm 2025 (thuế khoán)</h4>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Ngưỡng:</span>
-                    <span className="font-medium">{formatCurrency(getRevenueThreshold(2025))}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Tổng thuế:</span>
-                    <span className="font-bold text-red-600">
-                      {formatCurrency(
-                        calculateHouseholdBusinessTax({ businesses, year: 2025, taxMethod: 'khoan' }).summary.totalTax
-                      )}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-green-50 border border-green-200">
-                <h4 className="font-medium text-green-700 mb-3">Năm 2026</h4>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Ngưỡng:</span>
-                    <span className="font-medium">{formatCurrency(getRevenueThreshold(2026))}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-500">Tổng thuế:</span>
-                    <span className="font-bold text-green-600">
-                      {formatCurrency(
-                        calculateHouseholdBusinessTax({ businesses, year: 2026, taxMethod }).summary.totalTax
-                      )}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      <BusinessYearCompare
+        data={yearly.map(({ year: y, summary }) => ({
+          year: y,
+          pitBeforeReduction: summary.totalPITBeforeReduction,
+          pitReduction: summary.totalPITReduction,
+          vat: summary.totalVAT,
+          total: summary.totalTax,
+        }))}
+        missingExpenseYears={missingExpenseYears}
+        note={`Năm 2025 là thuế khoán trên toàn bộ doanh thu.${
+          forcedYears.length ? ` Năm ${forcedYears.join(', ')}: doanh thu vượt mức được chọn tỷ lệ % nên tính theo phương pháp thu nhập.` : ''
+        }`}
+      />
 
       {/* Info section */}
       <div className="card bg-blue-50 border border-blue-200">
         <h3 className="font-semibold text-blue-900 mb-3">
-          Lưu ý về thuế hộ kinh doanh từ năm 2026
+          Lưu ý về thuế hộ kinh doanh
         </h3>
         <ul className="space-y-2 text-sm text-blue-800">
           <li className="flex items-start gap-2">
@@ -778,7 +755,13 @@ export function HouseholdBusinessTaxCalculator() {
           <li className="flex items-start gap-2">
             <span className="text-blue-500 mt-0.5">•</span>
             <span>
-              <strong>Thuế GTGT:</strong> Tính trên toàn bộ doanh thu khi vượt ngưỡng (không trừ {threshold2026}). Mức giảm 20% tỷ lệ % tính GTGT đến hết 31/12/2026 (NQ 204/2025/QH15, NĐ 174/2025/NĐ-CP; trừ viễn thông, tài chính, ngân hàng, chứng khoán, bảo hiểm, bất động sản, kim loại, khai khoáng, hàng chịu thuế TTĐB) chưa được tự động áp dụng trong công cụ này.
+              <strong>Thuế GTGT:</strong> Tính trên toàn bộ doanh thu khi vượt ngưỡng (không trừ {threshold2026}). Đến hết 31/12/2026 giảm 20% tỷ lệ % tính GTGT (NQ 204/2025/QH15, NĐ 174/2025/NĐ-CP; trừ viễn thông, tài chính, ngân hàng, chứng khoán, bảo hiểm, bất động sản, kim loại, khai khoáng, hàng chịu thuế TTĐB). Công cụ tự giảm cho mọi nhóm ngành, trừ nhóm hoạt động kinh doanh khác.
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span className="text-blue-500 mt-0.5">•</span>
+            <span>
+              <strong>Thay đổi từ 2027:</strong> ngưỡng được chọn tỷ lệ % tăng từ 3 lên 10 tỷ (Luật 33/2026/QH16); giảm 30% thuế TNCN còn áp dụng đến hết kỳ 2027 (NĐ 398/2026/NĐ-CP); thuế GTGT hết giảm 20% từ 01/01/2027; miễn TNCN thu nhập từ suất ăn cho trường học, cơ sở khám chữa bệnh.
             </span>
           </li>
           <li className="flex items-start gap-2">
@@ -790,7 +773,7 @@ export function HouseholdBusinessTaxCalculator() {
           <li className="flex items-start gap-2">
             <span className="text-blue-500 mt-0.5">•</span>
             <span>
-              <strong>Grab, Be, shipper:</strong> Thuộc nhóm &quot;Sản xuất, vận tải&quot; – TNCN {formatRate(PIT_RATES.production)} trên phần doanh thu vượt {threshold2026}; GTGT {formatRate(VAT_RATES.production)} trên toàn bộ doanh thu.
+              <strong>Grab, Be, shipper:</strong> Thuộc nhóm &quot;Sản xuất, vận tải&quot; – TNCN {formatRate(PIT_RATES.production)} trên phần doanh thu vượt {threshold2026}; GTGT {formatRate(getDirectVatRate('production', year))} trên toàn bộ doanh thu.
             </span>
           </li>
         </ul>

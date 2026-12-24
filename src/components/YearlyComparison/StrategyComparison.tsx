@@ -25,7 +25,7 @@ export default function StrategyComparison({ comparison, strategyNames }: Strate
         <svg className="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
-        <h3 className="text-lg font-bold text-gray-800">Tổng kết 2 năm (2025 + 2026)</h3>
+        <h3 className="text-lg font-bold text-gray-800">Tổng kết 2 năm ({strategies[0].first.year} + {strategies[0].second.year})</h3>
       </div>
 
       {/* Comparison Grid */}
@@ -70,7 +70,7 @@ interface StrategyCardProps {
 }
 
 function StrategyCard({ strategy, name, isOptimal, comparedTo, sameIncome }: StrategyCardProps) {
-  const { year2025, year2026, combinedGross, combinedTax, combinedNet, combinedEffectiveRate } = strategy;
+  const { first, second, combinedGross, combinedTax, combinedNet, combinedEffectiveRate } = strategy;
 
   return (
     <div className={`rounded-xl p-4 ${isOptimal ? 'bg-green-50 border-2 border-green-400' : 'bg-gray-50 border border-gray-200'}`}>
@@ -90,12 +90,12 @@ function StrategyCard({ strategy, name, isOptimal, comparedTo, sameIncome }: Str
       {/* Years Summary */}
       <div className="grid grid-cols-2 gap-2 text-xs mb-3">
         <div className="bg-white rounded-lg p-2">
-          <div className="text-gray-500">2025</div>
-          <div className="font-medium text-red-600">-{formatCurrency(year2025.totalTax)}</div>
+          <div className="text-gray-500">{first.year}</div>
+          <div className="font-medium text-red-600">-{formatCurrency(first.totalTax)}</div>
         </div>
         <div className="bg-white rounded-lg p-2">
-          <div className="text-gray-500">2026</div>
-          <div className="font-medium text-red-600">-{formatCurrency(year2026.totalTax)}</div>
+          <div className="text-gray-500">{second.year}</div>
+          <div className="font-medium text-red-600">-{formatCurrency(second.totalTax)}</div>
         </div>
       </div>
 

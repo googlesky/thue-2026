@@ -10,6 +10,7 @@ import {
   getVATRateOptionKey,
   getVATReductionBasis,
   isVATReductionPeriod,
+  VAT_REDUCTION_DATES,
   VAT_METHODS,
   VAT_CATEGORIES,
   DIRECT_VAT_RATES,
@@ -24,6 +25,7 @@ import { VATTabState, DEFAULT_VAT_STATE } from '@/lib/snapshotTypes';
 import { formatNumber } from '@/lib/taxCalculator';
 import { parseCurrencyInput, CurrencyInputIssues } from '@/utils/inputSanitizers';
 import Tooltip from '@/components/ui/Tooltip';
+import { Row } from '@/components/OtherTaxes/fields';
 
 interface VATCalculatorProps {
   tabState?: VATTabState;
@@ -122,10 +124,10 @@ export function VATCalculator({ tabState, onTabStateChange }: VATCalculatorProps
   }, [method, businessCategory, salesRevenue, purchaseValue, outputRate, inputRate, useCurrentDate, customDate, outputNotReduced, inputNotReduced, taxpayerType, onTabStateChange]);
 
   // Calculate result when inputs change
-  const result = useMemo((): VATOutput | null => {
-    if (salesRevenue <= 0) return null;
+  const [result, result2027] = useMemo((): [VATOutput | null, VATOutput | null] => {
+    if (salesRevenue <= 0) return [null, null];
 
-    return calculateVAT({
+    const input = {
       salesRevenue,
       purchaseValue,
       outputRate,
@@ -136,8 +138,13 @@ export function VATCalculator({ tabState, onTabStateChange }: VATCalculatorProps
       businessCategory,
       taxpayerType,
       calculationDate,
-    });
-  }, [salesRevenue, purchaseValue, outputRate, inputRate, outputNotReduced, inputNotReduced, effectiveMethod, businessCategory, taxpayerType, calculationDate]);
+    };
+    // Đang trong kỳ giảm: tính thêm cùng số liệu khi hết giảm
+    return [
+      calculateVAT(input),
+      isReducedPeriod ? calculateVAT({ ...input, calculationDate: VAT_REDUCTION_DATES.endExclusive }) : null,
+    ];
+  }, [salesRevenue, purchaseValue, outputRate, inputRate, outputNotReduced, inputNotReduced, effectiveMethod, businessCategory, taxpayerType, calculationDate, isReducedPeriod]);
 
   // Compare methods (chỉ doanh nghiệp được chọn phương pháp)
   const comparison = useMemo(() => {
@@ -577,7 +584,7 @@ export function VATCalculator({ tabState, onTabStateChange }: VATCalculatorProps
                     </svg>
                     <h4 className="font-semibold text-red-900">GTGT phải nộp</h4>
                   </div>
-                  <div className="text-3xl font-bold text-red-700">
+                  <div className="text-2xl sm:text-3xl font-bold text-red-700 break-words">
                     {formatCurrency(result.vatPayable)}
                   </div>
                   <div className="text-sm text-gray-600 mt-1">
@@ -608,6 +615,19 @@ export function VATCalculator({ tabState, onTabStateChange }: VATCalculatorProps
                       ? 'Không phải nộp thuế GTGT: doanh thu năm ước tính từ 1 tỷ đồng trở xuống'
                       : 'GTGT đầu ra bằng GTGT đầu vào, không phát sinh thuế phải nộp'}
                   </div>
+                </div>
+              )}
+
+              {result2027 && (
+                <div className="rounded-lg p-4 border border-line">
+                  <h4 className="font-semibold text-gray-800 mb-2">Thuế phải nộp từ 01/01/2027</h4>
+                  <Row label="Kỳ đang tính" value={formatCurrency(result.vatPayable)} />
+                  <Row label="Từ 2027" value={formatCurrency(result2027.vatPayable)} />
+                  <Row
+                    label="Chênh lệch"
+                    value={`${result2027.vatPayable > result.vatPayable ? '+' : ''}${formatCurrency(result2027.vatPayable - result.vatPayable)}`}
+                    strong
+                  />
                 </div>
               )}
 

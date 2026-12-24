@@ -7,6 +7,7 @@
  */
 
 import { daysBetween, toWorkingDay } from '@/lib/taxDeadlines';
+import { LAW_CHANGES, formatViDate, type LawChangeGroup } from '@/lib/lawChanges';
 
 export type DeadlineCategory = 'settlement' | 'declaration' | 'payment' | 'registration' | 'special';
 export type DeadlinePriority = 'critical' | 'important' | 'normal';
@@ -74,6 +75,24 @@ export const APPLICABLE_TO_LABELS: Record<ApplicableTo, string> = {
 
 const QUARTER_DECLARATION =
   'thuế GTGT khai quý (doanh thu đến 50 tỷ đồng/năm), TNCN đã khấu trừ từ tiền lương (tổ chức khai theo quý từ 01/7/2026, TT 89/2026/TT-BTC Điều 22) và thuế hộ kinh doanh doanh thu trên 1 tỷ đồng/năm. Hạn: ngày cuối cùng của tháng đầu quý sau (NĐ 252/2026/NĐ-CP Điều 10.3).';
+
+// Sự kiện từ sổ thay đổi luật: tối đa 5 mục trong mô tả
+function lawEvent({ effective, items }: LawChangeGroup): TaxDeadline {
+  const [year, month, day] = effective.split('-').map(Number);
+  const changes = items.slice(0, 5).map((i) => `${i.label}: ${i.before} → ${i.after}`);
+  if (items.length > 5) changes.push(`và ${items.length - 5} thay đổi khác`);
+  return {
+    id: `law-${effective}`,
+    title: `Thay đổi luật từ ${formatViDate(effective)}`,
+    description: changes.join('; '),
+    date: { month, day },
+    category: 'special',
+    priority: effective === '2027-01-01' ? 'critical' : 'important',
+    applicableTo: 'all',
+    recurring: false,
+    specialYear: year,
+  };
+}
 
 // Main tax deadlines data (id giữ ổn định vì nhắc nhở lưu theo id)
 export const TAX_DEADLINES: TaxDeadline[] = [
@@ -221,6 +240,18 @@ export const TAX_DEADLINES: TaxDeadline[] = [
     recurring: true,
   },
 
+  // Thuế đất (VBHN 190/VBHN-VPQH): hạn nộp 31/10 hằng năm
+  {
+    id: 'land-tax-annual',
+    title: 'Hạn nộp thuế sử dụng đất phi nông nghiệp',
+    description: 'Người sử dụng đất ở, đất sản xuất, kinh doanh phi nông nghiệp nộp thuế cả năm chậm nhất ngày 31/10 (VBHN 190/VBHN-VPQH). Hộ gia đình, cá nhân có tổng số thuế cả năm từ 50.000 đồng trở xuống được miễn.',
+    date: { month: 10, day: 31 },
+    category: 'payment',
+    priority: 'important',
+    applicableTo: 'all',
+    recurring: true,
+  },
+
   // Special Events
   {
     id: 'new-law-2026',
@@ -234,6 +265,7 @@ export const TAX_DEADLINES: TaxDeadline[] = [
     specialYear: 2026,
     officialLink: 'https://thuedientu.gdt.gov.vn',
   },
+  ...LAW_CHANGES.filter((g) => g.effective >= '2026-11-01').map(lawEvent),
 ];
 
 // Hạn khai, nộp, quyết toán được dời nếu trùng ngày nghỉ; mốc đăng ký và sự kiện giữ nguyên ngày
@@ -273,7 +305,8 @@ export function getDeadlinesForDate(year: number, month: number, day: number): T
  */
 export function getNextOccurrence(deadline: TaxDeadline, fromDate: Date = new Date()): Date | null {
   const y = fromDate.getFullYear();
-  return [y - 1, y, y + 1]
+  // Sự kiện một lần lấy đúng năm của nó, kể cả khi còn xa hơn một năm
+  return (deadline.recurring ? [y - 1, y, y + 1] : [deadline.specialYear!])
     .flatMap(year => occurrencesInYear(deadline, year))
     .filter(d => daysBetween(fromDate, d) >= 0)
     .sort((a, b) => a.getTime() - b.getTime())[0] ?? null;

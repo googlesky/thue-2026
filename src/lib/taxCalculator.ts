@@ -1,3 +1,5 @@
+import { getBusinessPitReductionRate } from './householdBusinessTaxCalculator';
+
 // ===== DATE-AWARE CONSTANTS =====
 
 // Ngày hiệu lực các quy định
@@ -24,6 +26,12 @@ export const EFFECTIVE_DATES = {
   // từ ngày NĐ 253/2026/NĐ-CP có hiệu lực (Điều 50.2). Khoản đã khấu trừ theo mức cũ
   // trong 6 tháng đầu 2026 được điều chỉnh khi quyết toán (Điều 70.2).
   CASUAL_WITHHOLDING_2026: new Date(2026, 6, 1),
+  // Lương tối thiểu vùng 2027 (NĐ 399/2026/NĐ-CP) -> trần đóng BHTN đổi theo
+  REGIONAL_MINIMUM_WAGE_2027: new Date(2027, 0, 1),
+  // Quỹ TNLĐ-BNN phía công ty giảm 0,5% -> 0,3% từ 01/02/2027 (NĐ 424/2026/NĐ-CP)
+  OCCUPATIONAL_FUND_REDUCED_2027: new Date(2027, 1, 1),
+  // ... và trở lại 0,5% từ 01/01/2028 (NĐ 424/2026/NĐ-CP)
+  OCCUPATIONAL_FUND_RESTORED_2028: new Date(2028, 0, 1),
 };
 
 // Ngưỡng chịu thuế theo từng lần phát sinh (Điều 23 Luật Thuế TNCN)
@@ -96,16 +104,27 @@ export const REGIONAL_MINIMUM_WAGES_2025 = {
 // Mức lương tối thiểu vùng 2026 (từ 01/01/2026 - Nghị định 293/2025).
 // Địa bàn chia theo xã, phường của 34 tỉnh, thành sau sắp xếp (Phụ lục NĐ 293/2025).
 export const REGIONAL_MINIMUM_WAGES_2026 = {
-  1: { name: 'Vùng I', wage: 5_310_000, description: 'Phần lớn Hà Nội, TP.HCM, Hải Phòng; một phần Quảng Ninh, Đồng Nai, Tây Ninh, Khánh Hòa' },
+  1: { name: 'Vùng I', wage: 5_310_000, description: 'Phần lớn Hà Nội, TP.HCM, Hải Phòng; một phần Quảng Ninh, Đồng Nai, Tây Ninh' },
   2: { name: 'Vùng II', wage: 4_730_000, description: 'Xã, phường Vùng II theo NĐ 293/2025 (VD: trung tâm Đà Nẵng)' },
   3: { name: 'Vùng III', wage: 4_140_000, description: 'Xã, phường Vùng III theo NĐ 293/2025' },
   4: { name: 'Vùng IV', wage: 3_700_000, description: 'Các xã còn lại theo NĐ 293/2025' },
+};
+
+// Mức lương tối thiểu vùng 2027 (từ 01/01/2027 - Nghị định 399/2026)
+export const REGIONAL_MINIMUM_WAGES_2027 = {
+  1: { name: 'Vùng I', wage: 5_700_000, description: 'Phần lớn Hà Nội, TP.HCM, Hải Phòng; một phần Quảng Ninh, Đồng Nai, Tây Ninh' },
+  2: { name: 'Vùng II', wage: 5_080_000, description: 'Xã, phường Vùng II theo NĐ 399/2026' },
+  3: { name: 'Vùng III', wage: 4_450_000, description: 'Xã, phường Vùng III theo NĐ 399/2026' },
+  4: { name: 'Vùng IV', wage: 4_040_000, description: 'Các xã còn lại theo NĐ 399/2026' },
 };
 
 export type RegionType = 1 | 2 | 3 | 4;
 
 // Lấy lương tối thiểu vùng theo ngày
 export function getRegionalMinimumWages(date: Date = new Date()) {
+  if (date >= EFFECTIVE_DATES.REGIONAL_MINIMUM_WAGE_2027) {
+    return REGIONAL_MINIMUM_WAGES_2027;
+  }
   if (date >= EFFECTIVE_DATES.REGIONAL_MINIMUM_WAGE_2026) {
     return REGIONAL_MINIMUM_WAGES_2026;
   }
@@ -204,7 +223,6 @@ export const INSURANCE_RATES = {
   socialInsurance: 0.08, // BHXH 8%
   healthInsurance: 0.015, // BHYT 1.5%
   unemploymentInsurance: 0.01, // BHTN 1%
-  unionFee: 0.01, // Công đoàn 1% (người lao động, nếu có)
 };
 
 // Tổng tỷ lệ bảo hiểm (không bao gồm công đoàn) = 10.5%
@@ -218,12 +236,24 @@ export const EMPLOYER_INSURANCE_RATES = {
   unionFee: 0.02, // Công đoàn 2%
 };
 
+// Tỷ lệ công ty đóng theo ngày: BHXH (gồm quỹ TNLĐ-BNN) 17,3% trong 02–12/2027 (NĐ 424/2026/NĐ-CP)
+export function getEmployerInsuranceRates(date: Date = new Date()) {
+  const reduced =
+    date >= EFFECTIVE_DATES.OCCUPATIONAL_FUND_REDUCED_2027 &&
+    date < EFFECTIVE_DATES.OCCUPATIONAL_FUND_RESTORED_2028;
+  return reduced ? { ...EMPLOYER_INSURANCE_RATES, socialInsurance: 0.173 } : EMPLOYER_INSURANCE_RATES;
+}
+
 // Mức lương tối đa đóng BHXH, BHYT (20 lần lương cơ sở/mức tham chiếu)
 export const MAX_SOCIAL_INSURANCE_SALARY = 46_800_000; // 20 * 2.340.000 (đến 30/6/2026)
 export const MAX_SOCIAL_INSURANCE_SALARY_2026 = 50_600_000; // 20 * 2.530.000 (từ 01/7/2026)
 
+// Lương cơ sở 2.340.000 từ 01/7/2024 (NĐ 73/2024/NĐ-CP)
+const BASE_SALARY_2024_DATE = new Date(2024, 6, 1);
+
 // Lấy mức trần đóng BHXH, BHYT theo ngày
 export function getMaxSocialInsuranceSalary(date: Date = new Date()): number {
+  if (date < BASE_SALARY_2024_DATE) return 36_000_000; // 20 * 1.800.000 (đến 30/6/2024)
   return date >= EFFECTIVE_DATES.BASE_SALARY_2026
     ? MAX_SOCIAL_INSURANCE_SALARY_2026
     : MAX_SOCIAL_INSURANCE_SALARY;
@@ -245,9 +275,19 @@ export const MAX_UNEMPLOYMENT_INSURANCE_SALARY_2026 = {
   4: 74_000_000,  // Vùng IV: 20 * 3.700.000
 };
 
+// Mức lương tối đa đóng BHTN 2027 (từ 01/01/2027)
+export const MAX_UNEMPLOYMENT_INSURANCE_SALARY_2027 = {
+  1: 114_000_000, // Vùng I: 20 * 5.700.000
+  2: 101_600_000, // Vùng II: 20 * 5.080.000
+  3: 89_000_000,  // Vùng III: 20 * 4.450.000
+  4: 80_800_000,  // Vùng IV: 20 * 4.040.000
+};
 
 // Lấy mức BHTN cap theo ngày
 export function getMaxUnemploymentInsuranceSalary(date: Date = new Date()) {
+  if (date >= EFFECTIVE_DATES.REGIONAL_MINIMUM_WAGE_2027) {
+    return MAX_UNEMPLOYMENT_INSURANCE_SALARY_2027;
+  }
   if (date >= EFFECTIVE_DATES.REGIONAL_MINIMUM_WAGE_2026) {
     return MAX_UNEMPLOYMENT_INSURANCE_SALARY_2026;
   }
@@ -692,6 +732,11 @@ export function calculateTaxRange(
 
 // ===== DATE-AWARE TAX CALCULATION =====
 
+/** Ngày đại diện để lấy trần bảo hiểm, ngưỡng của một kỳ: năm hiện tại là hôm nay, năm khác là 31/12 */
+export function getReferenceDate(year: number, now: Date = new Date()): Date {
+  return year === now.getFullYear() ? now : new Date(year, 11, 31);
+}
+
 export interface TaxInputWithDate extends TaxInput {
   calculationDate?: Date; // Ngày tính thuế (mặc định = ngày hiện tại)
 }
@@ -798,7 +843,12 @@ export function calculateOtherIncomeTax(
   const rentalPITBase = isRentalTaxable
     ? (isNewLaw ? otherIncome.rental - rentalThreshold : otherIncome.rental)
     : 0;
-  const rentalPIT = rentalPITBase * OTHER_INCOME_TAX_RATES.rental;
+  const rentalPITBeforeReduction = rentalPITBase * OTHER_INCOME_TAX_RATES.rental;
+  // Giảm 30% kỳ 2026, 2027 (NĐ 398/2026/NĐ-CP); GTGT không giảm
+  const rentalReduction = Math.round(
+    rentalPITBeforeReduction * getBusinessPitReductionRate(calculationDate.getFullYear(), otherIncome.rental)
+  );
+  const rentalPIT = rentalPITBeforeReduction - rentalReduction;
   const rentalVAT = isRentalTaxable ? otherIncome.rental * OTHER_INCOME_TAX_RATES.rentalVAT : 0;
 
   // 3. Thu nhập từ đầu tư (cổ tức, lãi tiền gửi)
@@ -836,7 +886,7 @@ export function calculateOtherIncomeTax(
         : 0,
       note: isRentalTaxable
         ? (isNewLaw
-          ? `5% TNCN (phần vượt ${formatNumber(rentalThreshold)}/năm) + 5% VAT`
+          ? `5% TNCN (phần vượt ${formatNumber(rentalThreshold)}/năm${rentalReduction > 0 ? ', giảm 30%' : ''}) + 5% VAT`
           : `5% TNCN + 5% VAT (doanh thu > ${formatNumber(rentalThreshold)}/năm)`)
         : `Miễn thuế dưới ${formatNumber(rentalThreshold)}/năm`,
     },
@@ -868,7 +918,7 @@ export function calculateOtherIncomeTax(
 // ===== CHI PHÍ NHÀ TUYỂN DỤNG (EMPLOYER COST) =====
 
 export interface EmployerInsuranceDetail {
-  bhxh: number;        // BHXH 17.5%
+  bhxh: number;        // BHXH 17,5% (17,3% trong 02–12/2027)
   bhyt: number;        // BHYT 3%
   bhtn: number;        // BHTN 1%
   unionFee: number;    // Công đoàn 2% (tùy chọn)
@@ -896,19 +946,20 @@ export function calculateEmployerInsurance(
   date: Date = new Date()
 ): EmployerInsuranceDetail {
   // BHXH và BHYT giới hạn ở 20 lần lương cơ sở (date-aware)
+  const rates = getEmployerInsuranceRates(date);
   const bhxhBhytBase = Math.min(grossIncome, getMaxSocialInsuranceSalary(date));
-  const bhxh = options.bhxh ? bhxhBhytBase * EMPLOYER_INSURANCE_RATES.socialInsurance : 0;
-  const bhyt = options.bhyt ? bhxhBhytBase * EMPLOYER_INSURANCE_RATES.healthInsurance : 0;
+  const bhxh = options.bhxh ? bhxhBhytBase * rates.socialInsurance : 0;
+  const bhyt = options.bhyt ? bhxhBhytBase * rates.healthInsurance : 0;
 
   // BHTN giới hạn ở 20 lần lương tối thiểu vùng (date-aware)
   const maxBhtnByRegion = getMaxUnemploymentInsuranceSalary(date);
   const maxBhtn = maxBhtnByRegion[region];
   const bhtnBase = Math.min(grossIncome, maxBhtn);
-  const bhtn = options.bhtn ? bhtnBase * EMPLOYER_INSURANCE_RATES.unemploymentInsurance : 0;
+  const bhtn = options.bhtn ? bhtnBase * rates.unemploymentInsurance : 0;
 
   // Kinh phí công đoàn 2% quỹ lương làm căn cứ đóng BHXH (Luật Công đoàn 2024 Điều 29),
-  // nên cùng trần 20 lần lương cơ sở như BHXH
-  const unionFee = includeUnionFee ? bhxhBhytBase * EMPLOYER_INSURANCE_RATES.unionFee : 0;
+  // nên cùng trần 20 lần lương cơ sở như BHXH và bằng 0 khi không đóng BHXH
+  const unionFee = includeUnionFee && options.bhxh ? bhxhBhytBase * rates.unionFee : 0;
 
   return {
     bhxh,
@@ -928,6 +979,7 @@ export function getFullEmployerCostResult(input: {
   includeUnionFee?: boolean;
   useNewLaw?: boolean;
   allowances?: AllowancesState;
+  calculationDate?: Date; // Thời điểm áp dụng (mặc định = hôm nay)
 }): EmployerCostResult {
   const {
     grossIncome,
@@ -938,16 +990,17 @@ export function getFullEmployerCostResult(input: {
     includeUnionFee = false,
     useNewLaw = true,
     allowances,
+    calculationDate = new Date(),
   } = input;
 
   // Sử dụng lương khai báo cho bảo hiểm nếu có
   const insuranceBase = declaredSalary ?? grossIncome;
 
   // Tính bảo hiểm phía công ty
-  const employerInsurance = calculateEmployerInsurance(insuranceBase, region, insuranceOptions, includeUnionFee);
+  const employerInsurance = calculateEmployerInsurance(insuranceBase, region, insuranceOptions, includeUnionFee, calculationDate);
 
   // Tính bảo hiểm phía nhân viên
-  const employeeInsurance = getInsuranceDetailed(insuranceBase, region, insuranceOptions);
+  const employeeInsurance = getInsuranceDetailed(insuranceBase, region, insuranceOptions, calculationDate);
 
   // Tính thuế
   const taxResult = useNewLaw
@@ -958,6 +1011,7 @@ export function getFullEmployerCostResult(input: {
         insuranceOptions,
         region,
         allowances,
+        calculationDate,
       })
     : calculateOldTax({
         grossIncome,
@@ -966,15 +1020,21 @@ export function getFullEmployerCostResult(input: {
         insuranceOptions,
         region,
         allowances,
+        calculationDate,
       });
 
   const totalEmployerCost = grossIncome + employerInsurance.total;
+  // Trần, tỷ lệ đóng đổi giữa năm (01/7/2026, 02/2027) nên cộng từng tháng của năm đang xét
+  const costYear = (calculationDate ?? new Date()).getFullYear();
+  const yearlyEmployerCost = Array.from({ length: 12 }, (_, month) =>
+    grossIncome + calculateEmployerInsurance(insuranceBase, region, insuranceOptions, includeUnionFee, new Date(costYear, month, 1)).total
+  ).reduce((sum, cost) => sum + cost, 0);
 
   return {
     grossSalary: grossIncome,
     employerInsurance,
     totalEmployerCost,
-    yearlyEmployerCost: totalEmployerCost * 12,
+    yearlyEmployerCost,
     employeeInsurance,
     employeeTax: taxResult.taxAmount,
     employeeNetIncome: taxResult.netIncome,

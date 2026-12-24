@@ -91,4 +91,13 @@ assert.ok(getRequiredDocuments('JP').some((d) => d.includes('01/HTQT'))); n++;
 eq('isSecondHalf2026' in DEFAULT_FOREIGNER_TAX_STATE, false, 'bỏ isSecondHalf2026');
 eq(DEFAULT_FOREIGNER_TAX_STATE.languageTrainingJobRelated, false, 'cờ đào tạo mặc định false');
 
+// Trần bảo hiểm theo năm chọn, không theo hôm nay: 120tr vùng I
+const ins = (taxYear: 2025 | 2027) =>
+  calculateForeignerTax({ ...base, daysInVietnam: 200, grossIncome: 120e6, hasVietnameseInsurance: true, taxYear });
+eq(ins(2027).insuranceDeduction, 5_947_000, '2027: 50,6tr × 9,5% + 114tr × 1%');
+eq(ins(2025).insuranceDeduction, 5_438_000, '2025: 46,8tr × 9,5% + 99,2tr × 1%');
+// 2027 biểu 5 bậc: TNTT 120 − 5,947 − 15,5 = 98,553tr → 0,5 + 2 + 6 + 38,553 × 30%
+eq(ins(2027).taxAmount, 20_065_900, '2027 biểu 5 bậc');
+assert.ok((ins(2027).savings ?? 0) > 0); n++;
+
 console.log(`FOREIGNER+TREATY OK: ${n} assertions`);

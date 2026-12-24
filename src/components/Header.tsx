@@ -166,7 +166,7 @@ export default function Header({ variant = 'solid', showSpacer = true }: HeaderP
                 href="/#thay-doi"
                 className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${navLinkBaseStyles}`}
               >
-                <span className="relative z-10">Thay đổi 2026</span>
+                <span className="relative z-10">Thay đổi luật</span>
               </Link>
             </nav>
 
@@ -275,7 +275,7 @@ export default function Header({ variant = 'solid', showSpacer = true }: HeaderP
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              Thay đổi 2026
+              Thay đổi luật
             </Link>
 
             {/* Mobile CTA */}

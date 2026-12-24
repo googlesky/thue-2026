@@ -11,6 +11,7 @@ import {
   formatPercent,
 } from '@/lib/latePaymentCalculator';
 import { formatNumber, parseCurrency, formatCurrency, formatDate } from '@/lib/taxCalculator';
+import { tentativeNote } from '@/lib/taxDeadlines';
 import { parseCurrencyInput, CurrencyInputIssues } from '@/utils/inputSanitizers';
 import Tooltip from '@/components/ui/Tooltip';
 import { LatePaymentTabState, DEFAULT_LATE_PAYMENT_STATE } from '@/lib/snapshotTypes';
@@ -308,6 +309,7 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
                 <p className={`text-sm ${result.isLate ? 'text-red-700' : 'text-green-700'}`}>
                   {result.isLate && `Tính tiền chậm nộp ${result.daysLate} ngày. `}
                   Hạn nộp thực tế: <span className="font-data">{formatDate(result.effectiveDueDate)}</span>
+                  {tentativeNote(result.effectiveDueDate)}
                   {effectiveDueInput !== dueDateInput && ' (hạn trùng ngày nghỉ, dời sang ngày làm việc liền kề sau)'}
                 </p>
               </div>
@@ -461,6 +463,7 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
                 </div>
                 <div className="text-right flex-shrink-0">
                   <div className="font-semibold text-blue-800">{formatDate(deadline.date)}</div>
+                  {tentativeNote(deadline.date) && <div className="text-xs text-blue-700">Dự kiến</div>}
                   <button
                     onClick={() => setDueDateInput(formatDateForInput(deadline.date))}
                     className="text-xs text-blue-600 hover:text-blue-800 underline"

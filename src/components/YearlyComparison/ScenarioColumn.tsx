@@ -45,7 +45,11 @@ export default function ScenarioColumn({
         <div>
           <h3 className="font-bold text-lg">{scenario.name}</h3>
           <div className="text-xs text-gray-500">
-            {scenario.year === 2025 ? 'Luật cũ (7 bậc)' : 'Luật mới từ 01/01/2026 (5 bậc)'}
+            {scenario.year === 2025
+              ? 'Luật cũ (7 bậc)'
+              : scenario.year === 2027
+                ? 'Biểu thuế 5 bậc, trần BHTN 2027'
+                : 'Luật mới từ 01/01/2026 (5 bậc)'}
           </div>
         </div>
       </div>

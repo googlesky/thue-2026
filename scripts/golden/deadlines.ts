@@ -1,7 +1,7 @@
 // Mục 1 — module hạn nộp dùng chung. Chạy: npx tsx --tsconfig tsconfig.json <file> (thử nhiều TZ)
 import assert from 'node:assert/strict';
 import {
-  toWorkingDay, daysLate, daysBetween, quarterDeadline, monthlyDeadline, annualDeadline,
+  tentativeNote, toWorkingDay, daysLate, daysBetween, quarterDeadline, monthlyDeadline, annualDeadline,
 } from '@/lib/taxDeadlines';
 
 const D = (y: number, m: number, d: number, h = 0, mi = 0) => new Date(y, m - 1, d, h, mi);
@@ -43,5 +43,23 @@ eq(daysLate(D(2026, 1, 30), D(2026, 2, 5)), 5, '30/1/2026 (T6) nộp 5/2 → 31/
 eq(daysLate(D(2025, 12, 31), D(2026, 12, 31)), 364, 'qua năm: 01/01/2026..30/12/2026 = 364 ngày');
 eq(daysBetween(D(2026, 3, 1), D(2026, 3, 31)), 30, 'daysBetween 1/3 → 31/3 = 30 (kể cả TZ có DST)');
 eq(daysBetween(D(2026, 11, 2), D(2026, 10, 31)), -2, 'daysBetween âm');
+
+// Năm chưa có lịch chính thức: đủ lễ dương lịch và nghỉ bù.
+// 30/4/2028 Chủ nhật, 01/5 thứ Hai lễ, 02/5 nghỉ bù → 03/5
+same(annualDeadline(2027, 'individual'), D(2028, 5, 3), 'QT cá nhân 2027: 30/4/2028 → 03/5/2028');
+same(toWorkingDay(D(2028, 1, 1)), D(2028, 1, 4), '01/01/2028 (T7) → 02/01 CN → 03/01 nghỉ bù → 04/01');
+same(toWorkingDay(D(2028, 9, 2)), D(2028, 9, 6), '02, 03/9/2028 (T7, CN) → nghỉ bù 04, 05/9 → 06/9');
+same(toWorkingDay(D(2028, 11, 24)), D(2028, 11, 27), '24/11/2028 (T6) lễ → 27/11');
+same(annualDeadline(2027, 'org'), D(2028, 3, 31), 'QT tổ chức 2027: 31/3/2028 (T6)');
+
+// Kỳ cũ: 30/4/2025 → 05/5/2025 (nghỉ 30/4 đến 04/5); 31/01/2025 (mùng 3 Tết) → 03/02; 30/4/2024 → 02/5
+same(annualDeadline(2024, 'individual'), D(2025, 5, 5), 'QT cá nhân 2024');
+same(quarterDeadline(2024, 4), D(2025, 2, 3), 'quý IV/2024');
+same(quarterDeadline(2024, 1), D(2024, 5, 2), 'quý I/2024');
+assert.equal(daysLate(D(2025, 4, 30), D(2025, 5, 5)), 0); n++;
+assert.equal(daysLate(D(2025, 4, 30), D(2025, 5, 16)), 10); n++;
+
+assert.equal(tentativeNote(annualDeadline(2026, 'individual')), ''); n++;
+assert.match(tentativeNote(annualDeadline(2027, 'individual')), /dự kiến/); n++;
 
 console.log(`OK taxDeadlines: ${n} assert (TZ=${Intl.DateTimeFormat().resolvedOptions().timeZone})`);

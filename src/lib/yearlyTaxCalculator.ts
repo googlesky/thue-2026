@@ -27,7 +27,7 @@ export interface MonthlyEntry {
 export interface YearScenario {
   id: string;
   name: string;
-  year: 2025 | 2026;
+  year: number;
   months: MonthlyEntry[];      // 12 tháng thường
   bonusMonths: MonthlyEntry[]; // Tháng thưởng (13, 14)
   dependents: number;
@@ -49,7 +49,7 @@ export interface MonthlyResult {
 export interface YearlyResult {
   scenarioId: string;
   scenarioName: string;
-  year: 2025 | 2026;
+  year: number;
   totalGross: number;
   totalInsurance: number;
   taxableIncome: number;       // Thu nhập tính thuế cả năm
@@ -62,8 +62,8 @@ export interface YearlyResult {
 }
 
 export interface TwoYearResult {
-  year2025: YearlyResult;
-  year2026: YearlyResult;
+  first: YearlyResult;   // năm đầu của cặp so sánh
+  second: YearlyResult;  // năm sau
   combinedGross: number;
   combinedTax: number;
   combinedNet: number;
@@ -82,10 +82,10 @@ export interface StrategyComparison {
 /**
  * Luật áp dụng cho thu nhập tiền lương theo kỳ tính thuế:
  * - 2025: Luật cũ (7 bậc, 11tr/4,4tr)
- * - 2026: Luật mới (5 bậc, 15,5tr/6,2tr) cho cả năm (Luật 109/2025 Điều 29; NĐ 253/2026 Điều 69)
+ * - Từ 2026: Luật mới (5 bậc, 15,5tr/6,2tr) cho cả năm (Luật 109/2025 Điều 29; NĐ 253/2026 Điều 69)
  */
-function getLawForYear(year: 2025 | 2026): 'old' | 'new' {
-  return year === 2025 ? 'old' : 'new';
+function getLawForYear(year: number): 'old' | 'new' {
+  return year <= 2025 ? 'old' : 'new';
 }
 
 const NO_INSURANCE = { bhxh: false, bhyt: false, bhtn: false };
@@ -96,7 +96,7 @@ const NO_INSURANCE = { bhxh: false, bhyt: false, bhtn: false };
  */
 function calculateMonthRow(
   entry: MonthlyEntry,
-  year: 2025 | 2026,
+  year: number,
   hasInsurance: boolean,
   region: RegionType = 1,
   declaredSalary?: number
@@ -166,20 +166,20 @@ export function calculateYearlyTax(scenario: YearScenario): YearlyResult {
  * Tính tổng 2 năm cho 1 chiến lược
  */
 export function calculateTwoYearStrategy(
-  scenario2025: YearScenario,
-  scenario2026: YearScenario
+  firstScenario: YearScenario,
+  secondScenario: YearScenario
 ): TwoYearResult {
-  const year2025 = calculateYearlyTax(scenario2025);
-  const year2026 = calculateYearlyTax(scenario2026);
+  const first = calculateYearlyTax(firstScenario);
+  const second = calculateYearlyTax(secondScenario);
 
-  const combinedGross = year2025.totalGross + year2026.totalGross;
-  const combinedTax = year2025.totalTax + year2026.totalTax;
-  const combinedNet = year2025.totalNet + year2026.totalNet;
+  const combinedGross = first.totalGross + second.totalGross;
+  const combinedTax = first.totalTax + second.totalTax;
+  const combinedNet = first.totalNet + second.totalNet;
   const combinedEffectiveRate = combinedGross > 0 ? (combinedTax / combinedGross) * 100 : 0;
 
   return {
-    year2025,
-    year2026,
+    first,
+    second,
     combinedGross,
     combinedTax,
     combinedNet,
@@ -264,91 +264,87 @@ export function createBonusMonth(
   };
 }
 
+/** Năm đầu của cặp so sánh: 2025 → 2026 hoặc 2026 → 2027 */
+export type FromYear = 2025 | 2026;
+
+/** Giá trị lạ (link chia sẻ sửa tay, link cũ thiếu trường) coi như cặp 2025 → 2026 */
+export const normalizeFromYear = (value: unknown): FromYear => (value === 2026 ? 2026 : 2025);
+
 export interface PresetConfig {
   id: string;
-  name: string;
-  description: string;
+  name: (from: FromYear) => string;
+  description: (from: FromYear) => string;
   create: (
     monthlySalary: number,
     dependents: number,
     hasInsurance: boolean,
     region: RegionType,
-    bonusAmount?: number
-  ) => { scenario2025: YearScenario; scenario2026: YearScenario };
+    bonusAmount?: number,
+    from?: FromYear
+  ) => { first: YearScenario; second: YearScenario };
 }
 
 /**
  * Preset 1: Bình thường - Thưởng T13 mỗi năm trả vào tháng 12 của năm đó
- * - 2025: 12 tháng lương + thưởng T13/2025 (T12/2025)
- * - 2026: 12 tháng lương + thưởng T13/2026 (T12/2026)
  */
 export const PRESET_NORMAL: PresetConfig = {
   id: 'normal',
-  name: 'Bình thường',
-  description: 'Thưởng T13 mỗi năm trả vào tháng 12 của năm đó (T12/2025 và T12/2026).',
-  create: (monthlySalary, dependents, hasInsurance, region, bonusAmount) => {
+  name: () => 'Bình thường',
+  description: (from) => `Thưởng T13 mỗi năm trả vào tháng 12 của năm đó (T12/${from} và T12/${from + 1}).`,
+  create: (monthlySalary, dependents, hasInsurance, region, bonusAmount, from = 2025) => {
     const bonus = bonusAmount ?? monthlySalary;
-    return {
-      scenario2025: {
-        id: 'normal-2025',
-        name: '2025 (13 tháng)',
-        year: 2025,
-        months: createUniformMonths(monthlySalary),
-        bonusMonths: [createBonusMonth(13, bonus, 'Thưởng T13 (T12/2025)')],
-        dependents,
-        hasInsurance,
-        region,
-      },
-      scenario2026: {
-        id: 'normal-2026',
-        name: '2026 (13 tháng)',
-        year: 2026,
-        months: createUniformMonths(monthlySalary),
-        bonusMonths: [createBonusMonth(13, bonus, 'Thưởng T13/2026 (T12/2026)')],
-        dependents,
-        hasInsurance,
-        region,
-      },
-    };
+    const scenario = (year: number): YearScenario => ({
+      id: `normal-${year}`,
+      name: `${year} (13 tháng)`,
+      year,
+      months: createUniformMonths(monthlySalary),
+      bonusMonths: [createBonusMonth(13, bonus, `Thưởng T13/${year} (T12/${year})`)],
+      dependents,
+      hasInsurance,
+      region,
+    });
+    return { first: scenario(from), second: scenario(from + 1) };
   },
 };
 
 /**
- * Preset 2 (hồi cứu): Thưởng T13/2025 nhận vào T1/2026 - cùng tổng thu nhập 2 năm với Preset 1
- * - 2025: 12 tháng lương (không thưởng)
- * - 2026: 12 tháng lương + 2 thưởng (T13/2025 nhận T1/2026 + T13/2026)
- * Thời điểm xác định thu nhập là lúc nhận (Luật 109/2025 Điều 8.3) nên thưởng T13/2025
- * nhận trong năm 2026 được quyết toán theo luật mới; tháng nhận trong năm không đổi thuế năm.
+ * Preset 2: Thưởng T13 của năm đầu nhận vào T1 năm sau - cùng tổng thu nhập 2 năm với Preset 1
+ * - Năm đầu: 12 tháng lương (không thưởng)
+ * - Năm sau: 12 tháng lương + 2 thưởng
+ * Thời điểm xác định thu nhập là lúc nhận (Luật 109/2025 Điều 8.3) nên thưởng nhận sang năm sau
+ * được quyết toán theo năm sau; tháng nhận trong năm không đổi thuế năm.
+ * Cặp 2025 → 2026 là hồi cứu (luật cũ sang luật mới); cặp 2026 → 2027 cùng biểu thuế.
  */
 export const PRESET_DEFER_BONUS: PresetConfig = {
   id: 'defer-bonus',
-  name: 'Dời thưởng sang 2026',
-  description: 'Hồi cứu: thưởng T13/2025 nhận vào T1/2026 nên tính vào quyết toán năm 2026 theo luật mới.',
-  create: (monthlySalary, dependents, hasInsurance, region, bonusAmount) => {
+  name: (from) => `Dời thưởng sang ${from + 1}`,
+  description: (from) =>
+    from === 2025
+      ? 'Hồi cứu: thưởng T13/2025 nhận vào T1/2026 nên tính vào quyết toán năm 2026 theo luật mới.'
+      : 'Thưởng T13/2026 nhận vào T1/2027 nên tính vào quyết toán năm 2027. Hai năm cùng biểu thuế.',
+  create: (monthlySalary, dependents, hasInsurance, region, bonusAmount, from = 2025) => {
     const bonus = bonusAmount ?? monthlySalary;
+    const next = from + 1;
+    const common = { dependents, hasInsurance, region };
     return {
-      scenario2025: {
-        id: 'defer-2025',
-        name: '2025 (12 tháng)',
-        year: 2025,
+      first: {
+        ...common,
+        id: `defer-${from}`,
+        name: `${from} (12 tháng)`,
+        year: from,
         months: createUniformMonths(monthlySalary),
         bonusMonths: [],
-        dependents,
-        hasInsurance,
-        region,
       },
-      scenario2026: {
-        id: 'defer-2026',
-        name: '2026 (14 tháng)',
-        year: 2026,
+      second: {
+        ...common,
+        id: `defer-${next}`,
+        name: `${next} (14 tháng)`,
+        year: next,
         months: createUniformMonths(monthlySalary),
         bonusMonths: [
-          createBonusMonth(13, bonus, 'Thưởng T13/2025 (T1/2026)'),
-          createBonusMonth(14, bonus, 'Thưởng T13/2026 (T12/2026)'),
+          createBonusMonth(13, bonus, `Thưởng T13/${from} (T1/${next})`),
+          createBonusMonth(14, bonus, `Thưởng T13/${next} (T12/${next})`),
         ],
-        dependents,
-        hasInsurance,
-        region,
       },
     };
   },

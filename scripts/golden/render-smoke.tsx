@@ -16,7 +16,10 @@ for (const gross of [0, 30_000_000, 300_000_000]) {
     region: 1 as const, otherDeductions: 0, pensionContribution: 0,
   };
   const html2 = renderToStaticMarkup(<TaxPlanningSimulator input={input} />);
-  const html3 = renderToStaticMarkup(<TaxOptimizationTips input={input} />);
+  // Mẹo phụ thuộc hôm nay: bản dựng sẵn phải rỗng, nếu không sang tháng khác sẽ lệch hydrate
+  assert.equal(renderToStaticMarkup(<TaxOptimizationTips input={input} />), '');
+  const html3 = renderToStaticMarkup(<TaxOptimizationTips input={input} today={new Date()} />);
+  if (gross > 0) assert.ok(html3.includes('Gợi ý tối ưu thuế'), `có mẹo khi gross ${gross}`);
   for (const h of [html2, html3]) assert.ok(!/NaN|Infinity|undefined/.test(h), `gross ${gross}`);
 }
 console.log('misc-b1 render: OK');

@@ -6,12 +6,15 @@
  * - Luật Thuế TNCN 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16): thu nhập từ kinh doanh dựa trên
  *   nền tảng số là thu nhập kinh doanh (Điều 3.1.d, NĐ 253/2026/NĐ-CP Điều 7.6), áp dụng từ kỳ tính thuế 2026
  * - NĐ 68/2026/NĐ-CP (sửa đổi bởi NĐ 141/2026/NĐ-CP), TT 18/2026/TT-BTC: ngưỡng 1 tỷ, kê khai
+ * - NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP: giảm 30% thuế TNCN kỳ 2026, 2027 khi doanh thu cả năm ≤ 10 tỷ
+ * - NQ 204/2025/QH15, NĐ 174/2025/NĐ-CP: giảm 20% mức tỷ lệ GTGT đến hết 31/12/2026
+ * - Luật 33/2026/QH16: từ 2027 được chọn phương pháp tỷ lệ khi doanh thu năm ≤ 10 tỷ
  * - NĐ 117/2025/NĐ-CP: khấu trừ thay trên nền tảng thương mại điện tử, nền tảng số
  *
  * Quy định chính (từ 2026):
  * - Tổng doanh thu năm ≤ 1 tỷ: không nộp TNCN, GTGT; thông báo doanh thu chậm nhất 31/01 năm sau
- * - Trên 1 tỷ: GTGT 5% trên toàn bộ doanh thu; TNCN = (DT − 1 tỷ) × 5% (nội dung số, quảng cáo số)
- *   hoặc 2% (hoa hồng tiếp thị liên kết); trên 3 tỷ bắt buộc phương pháp thu nhập (DT − CP) × 17%/20%
+ * - Trên 1 tỷ: GTGT 5% (4% đến hết 2026) trên toàn bộ doanh thu; TNCN = (DT − 1 tỷ) × 5% (nội dung số, quảng cáo số)
+ *   hoặc 2% (hoa hồng tiếp thị liên kết); trên 3 tỷ (từ 2027: trên 10 tỷ) bắt buộc phương pháp thu nhập (DT − CP) × 17%/20%
  * - Nghĩa vụ phát sinh từ quý doanh thu lũy kế vượt 1 tỷ
  * - Khoản bị khấu trừ 10% theo chế độ tiền công (chưa đăng ký kinh doanh) không trừ vào thuế kinh doanh
  * Năm 2025: ngưỡng 100 triệu, GTGT 5% + TNCN 2% trên toàn bộ doanh thu (quy định cũ)
@@ -20,13 +23,14 @@
 import {
   calculateBusinessLinesTax,
   getIncomeTaxRate2026,
+  getBusinessPitReductionRate,
+  getPercentageMethodMaxRevenue,
   formatTy,
-  PERCENTAGE_METHOD_MAX_REVENUE,
-  VAT_RATES,
   BusinessCategory,
   TaxMethod,
 } from './householdBusinessTaxCalculator';
-import { getCasualWithholdingThreshold, CASUAL_WITHHOLDING_RATE } from './taxCalculator';
+import { getCasualWithholdingThreshold, CASUAL_WITHHOLDING_RATE, formatDate } from './taxCalculator';
+import { quarterDeadline, tentativeNote } from './taxDeadlines';
 
 // Platform types
 export type PlatformType = 'domestic' | 'foreign';
@@ -55,9 +59,6 @@ export const PLATFORMS: Platform[] = [
   { id: 'other', name: 'Khác', type: 'foreign', category: 'digital_content', description: 'Nền tảng số khác' },
 ];
 
-// Hạn nộp hồ sơ khai quý: ngày cuối cùng của tháng đầu quý sau (NĐ 68/2026 Điều 8.3.a)
-export const QUARTER_DEADLINES = ['30/04', '31/07', '31/10', '31/01 năm sau'];
-
 export interface PlatformIncome {
   platformId: string;
   monthlyIncome: number[]; // 12 tháng
@@ -67,7 +68,7 @@ export interface ContentCreatorInput {
   year: number;
   platforms: PlatformIncome[];
   isRegisteredBusiness: boolean; // Đã đăng ký kinh doanh/đăng ký thuế: không bị khấu trừ 10% tiền công
-  annualExpenses?: number;       // Chi phí có hóa đơn (phương pháp thu nhập, bắt buộc khi DT > 3 tỷ)
+  annualExpenses?: number;       // Chi phí có hóa đơn (phương pháp thu nhập, bắt buộc khi DT > 3 tỷ; từ 2027 > 10 tỷ)
 }
 
 export interface QuarterSummary {
@@ -99,7 +100,9 @@ export interface ContentCreatorTaxResult {
   method: TaxMethod; // 'khoan' = tỷ lệ % trên doanh thu (2026) / thuế khoán (2025)
   taxableIncome: number;
   vatAmount: number;
-  pitAmount: number;
+  pitBeforeReduction: number;
+  pitReduction: number; // Giảm 30% (NĐ 398/2026)
+  pitAmount: number;    // Sau giảm
   totalTaxDue: number;
   totalWithheld: number; // Khấu trừ 10% theo chế độ tiền công - KHÔNG trừ vào thuế kinh doanh
   effectiveTaxRate: number;
@@ -137,7 +140,7 @@ function generateRecommendations(
     recs.push({
       id: 'income-method',
       type: 'warning',
-      title: `Doanh thu trên ${formatTy(PERCENTAGE_METHOD_MAX_REVENUE)}: bắt buộc phương pháp thu nhập`,
+      title: `Doanh thu trên ${formatTy(getPercentageMethodMaxRevenue(input.year))}: bắt buộc phương pháp thu nhập`,
       description: 'TNCN = (Doanh thu − Chi phí có hóa đơn) × 17% (20% nếu doanh thu trên 50 tỷ). Nhập chi phí để tính đúng; phương pháp thu nhập áp dụng ổn định 2 năm liên tục và quyết toán chậm nhất 31/3 năm sau.',
     });
   }
@@ -156,7 +159,7 @@ function generateRecommendations(
       id: 'withheld',
       type: 'tip',
       title: 'Khoản đã bị khấu trừ 10%',
-      description: `Bên trả thu nhập trong nước khấu trừ 10% khoản chi từ ${formatCurrency(getCasualWithholdingThreshold())}/lần theo chế độ tiền công khi bạn chưa đăng ký kinh doanh (NĐ 253/2026/NĐ-CP Điều 8.2.c, 50.2). Khoản này được quyết toán theo thu nhập tiền công (có thể được hoàn), không trừ vào thuế kinh doanh. Đăng ký thuế cho hoạt động kinh doanh để tự kê khai và không bị khấu trừ theo chế độ này.`,
+      description: `Bên trả thu nhập trong nước khấu trừ 10% khoản chi từ ${formatCurrency(getCasualWithholdingThreshold(new Date(input.year, 11, 31)))}/lần${input.year === 2026 ? ' (trước 01/7/2026: 2 triệu)' : ''} theo chế độ tiền công khi bạn chưa đăng ký kinh doanh (NĐ 253/2026/NĐ-CP Điều 8.2.c, 50.2). Khoản này được quyết toán theo thu nhập tiền công (có thể được hoàn), không trừ vào thuế kinh doanh. Đăng ký thuế cho hoạt động kinh doanh để tự kê khai và không bị khấu trừ theo chế độ này.`,
     });
   }
 
@@ -208,16 +211,18 @@ export function calculateContentCreatorTax(input: ContentCreatorInput): ContentC
     const c = sum(revenues);
     if (c <= annual.threshold) return 0;
     if (annual.method === 'income') {
-      // Tạm nộp theo lợi nhuận lũy kế, thuế suất theo doanh thu cả năm
-      const vat = entries.reduce((s, e, i) => s + Math.round(revenues[i] * VAT_RATES[e.platform.category]), 0);
-      return vat + Math.round(Math.max(0, c - expenseShare(c)) * getIncomeTaxRate2026(totalIncome));
+      // Tạm nộp theo lợi nhuận lũy kế; thuế suất và mức giảm 30% theo doanh thu cả năm
+      const vat = revenues.reduce((s, r, i) => s + Math.round(r * annual.lines[i].vatRate), 0);
+      const pit = Math.round(Math.max(0, c - expenseShare(c)) * getIncomeTaxRate2026(totalIncome));
+      return vat + pit - Math.round(pit * getBusinessPitReductionRate(input.year, totalIncome));
     }
     const t = calculateBusinessLinesTax(linesFor(revenues), input.year, 'khoan');
     return t.pit + t.vat;
   };
 
   const totalTaxDue = annual.pit + annual.vat;
-  const cumulative = [0, cumulativeTax(3), cumulativeTax(6), cumulativeTax(9), totalTaxDue];
+  // Chặn ở số cả năm: làm tròn lũy kế có thể lệch 1 đ khiến quý cuối âm
+  const cumulative = [0, ...[3, 6, 9].map((m) => Math.min(cumulativeTax(m), totalTaxDue)), totalTaxDue];
 
   // Khấu trừ 10% theo chế độ tiền công: nền tảng trong nước, chưa đăng ký kinh doanh,
   // khoản chi (mỗi tháng) từ ngưỡng theo ngày chi trả
@@ -231,14 +236,16 @@ export function calculateContentCreatorTax(input: ContentCreatorInput): ContentC
             : s;
         }, 0);
 
-  const quarters: QuarterSummary[] = QUARTER_DEADLINES.map((deadline, q) => {
+  // Hạn khai quý: ngày cuối cùng của tháng đầu quý sau (NĐ 68/2026 Điều 8.3.a), trùng ngày nghỉ thì dời
+  const quarters: QuarterSummary[] = ([1, 2, 3, 4] as const).map((quarter, q) => {
+    const due = quarterDeadline(input.year, quarter);
     const monthIdx = [q * 3, q * 3 + 1, q * 3 + 2];
     return {
-      quarter: q + 1,
+      quarter,
       income: sum(monthIdx.map((m) => sum(entries.map((e) => e.months[m] || 0)))),
       tax: cumulative[q + 1] - cumulative[q],
       withheld: sum(monthIdx.map(withheldInMonth)),
-      deadline,
+      deadline: formatDate(due) + (tentativeNote(due) && ' (dự kiến)'),
     };
   });
 
@@ -256,6 +263,8 @@ export function calculateContentCreatorTax(input: ContentCreatorInput): ContentC
     method: annual.method,
     taxableIncome: sum(annual.lines.map((l) => l.taxableBase)),
     vatAmount: annual.vat,
+    pitBeforeReduction: annual.pitBeforeReduction,
+    pitReduction: annual.pitReduction,
     pitAmount: annual.pit,
     totalTaxDue,
     totalWithheld: sum(quarters.map((q) => q.withheld)),

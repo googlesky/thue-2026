@@ -1,17 +1,32 @@
 import assert from 'node:assert/strict';
-import { calculateBonusComparison, BonusInput, BONUS_SCENARIOS } from '@/lib/bonusCalculator';
+import { calculateBonusComparison, BonusInput, getBonusScenarios } from '@/lib/bonusCalculator';
+
+const NOW = new Date(2026, 11, 25); // ghim ngày: cặp 2026/2027
 
 let n = 0;
 const eq = (a: number, b: number, msg: string) => { assert.ok(Math.abs(a - b) < 0.01, `${msg}: ${a} vs ${b}`); n++; };
 const base: BonusInput = { monthlySalary: 30e6, thirteenthMonthSalary: 30e6, tetBonus: 0, otherBonuses: 0, dependents: 0, region: 1, hasInsurance: true };
 const run = (extra: Partial<BonusInput> = {}) => {
-  const r = calculateBonusComparison({ ...base, ...extra });
+  const r = calculateBonusComparison({ ...base, ...extra }, NOW);
   const get = (id: string) => r.scenarios.find(s => s.scenario.id === id)!;
   return { r, y26: get('h2-2026'), y27: get('jan-2027'), y25: get('dec-2025') };
 };
 
 // Kịch bản hiện hành: không còn 'h1-2026' (đã qua)
-assert.deepEqual(BONUS_SCENARIOS.map(s => s.id), ['h2-2026', 'jan-2027', 'dec-2025']); n++;
+assert.deepEqual(getBonusScenarios(NOW).map(s => s.id), ['h2-2026', 'jan-2027', 'dec-2025']); n++;
+// Cặp "cuối năm / đầu năm sau": T1-T2 còn là mùa thưởng Tết của năm trước, từ tháng 3 sang cặp mới. id không đổi
+const pair = (y: number, m: number, day: number) =>
+  getBonusScenarios(new Date(y, m - 1, day)).slice(0, 2).map(s => `${s.id}:${s.name}:${s.taxYear}`).join();
+const P26 = 'h2-2026:Cuối năm 2026:2026,jan-2027:Đầu năm 2027:2027';
+const P27 = 'h2-2026:Cuối năm 2027:2027,jan-2027:Đầu năm 2028:2028';
+const cases: [[number, number, number], string][] = [
+  [[2026, 12, 25], P26], [[2027, 2, 15], P26], [[2027, 2, 28], P26], [[2027, 3, 1], P27], [[2027, 12, 15], P27], [[2028, 1, 10], P27],
+];
+for (const [at, want] of cases) { assert.equal(pair(...at), want, `cặp tại ${at}`); n++; }
+// Cặp 2027/2028 cùng biểu, lương 30tr dưới mọi trần: số như B1
+const later = calculateBonusComparison(base, new Date(2027, 11, 15));
+eq(later.scenarios[0].finalTax, 3_000_000, 'cuối 2027');
+eq(later.scenarios[1].finalTax, 3_000_000, 'đầu 2028');
 
 // B1: lương 30tr + thưởng 30tr, kỳ 2026
 const b1 = run();

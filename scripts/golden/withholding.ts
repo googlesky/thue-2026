@@ -28,7 +28,14 @@ eq(W('salary_with_contract', 50e6, 'non_resident').withholdingAmount, 10e6, 'lư
 eq(W('salary_with_contract', 50e6).appliedRate, 'progressive', 'HĐLĐ từ 3 tháng: lũy tiến');
 
 // 2) Cho thuê tài sản: 5% × phần doanh thu năm vượt 1 tỷ
-eq(W('rental', 1.2e9).withholdingAmount, 10e6, 'cho thuê 1,2 tỷ → 10tr');
+// Giảm 30% theo năm của ngày chạy (NĐ 398/2026: kỳ 2026, 2027)
+const reduced = [2026, 2027].includes(new Date().getFullYear());
+eq(W('rental', 1.2e9).withholdingAmount, reduced ? 7e6 : 10e6, 'cho thuê 1,2 tỷ → 10tr, giảm còn 7tr');
+// 1,56 tỷ: 560tr × 5% = 28tr, giảm 8,4tr = 19,6tr
+eq(W('rental', 1.56e9).withholdingAmount, reduced ? 19.6e6 : 28e6, 'cho thuê 1,56 tỷ');
+eq(W('rental', 1.56e9).legalNote.includes('NĐ 398/2026'), reduced, 'ghi chú giảm 30%');
+eq(W('rental', 12e9).withholdingAmount, 550e6, 'trên 10 tỷ không giảm');
+eq(W('rental', 1.56e9, 'non_resident').withholdingAmount, 78e6, 'không cư trú không giảm');
 r = W('rental', 9e8);
 eq([r.withholdingAmount, r.requiresWithholding], [0, false], 'cho thuê 900tr không nộp');
 eq(W('rental', 1e8, 'non_resident').withholdingAmount, 5e6, 'không cư trú 5% doanh thu');
@@ -81,5 +88,10 @@ eq([formatPercent(0.001), formatPercent(0.1), formatPercent(0.05), formatPercent
 assert.ok(getWHTRate('lottery', 'non_resident').description.includes('20.000.000')); n++;
 assert.ok(getWHTRate('salary_without_contract', 'resident').description.includes('5.000.000')); n++;
 assert.ok(!getWHTRate('inheritance', 'non_resident').description.includes('toàn bộ')); n++;
+
+assert.ok(getWHTRate('rental', 'resident').description.includes('giảm 30% kỳ 2026–2027'));
+assert.equal(calculateWithholdingTax({ paymentAmount: 2e9, incomeType: 'rental', residencyStatus: 'resident' }).pitReduced,
+  new Date().getFullYear() <= 2027 ? true : undefined);
+assert.equal(calculateWithholdingTax({ paymentAmount: 2e9, incomeType: 'rental', residencyStatus: 'non_resident' }).pitReduced, undefined);
 
 console.log(`WITHHOLDING OK: ${n} assertions`);

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useCallback } from 'react';
+import { tentativeNote } from '@/lib/taxDeadlines';
 import {
   DEADLINE_CONFIGS,
   calculateDeadlineManager,
@@ -191,7 +192,7 @@ export default function TaxDeadlineManager() {
                 {getDaysText(daysUntil)}
               </span>
               <span className="text-gray-500">•</span>
-              <span className="text-gray-500">{formatShortDate(deadline.dueDate)}</span>
+              <span className="text-gray-500">{formatShortDate(deadline.dueDate)}{!deadline.isCustom && tentativeNote(deadline.dueDate)}</span>
             </div>
 
             {deadline.amount && deadline.amount > 0 && (

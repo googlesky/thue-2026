@@ -57,7 +57,7 @@ export interface MultiSourceIncomeTabState {
   hasInsurance: boolean;
   pensionContribution: number;
   charitableContribution: number;
-  taxYear: 2025 | 2026;
+  taxYear: 2025 | 2026 | 2027;
   isSecondHalf2026: boolean;
 }
 
@@ -132,7 +132,7 @@ export interface ContentCreatorIncomeSource {
 
 export interface ContentCreatorTabState {
   incomeSources: ContentCreatorIncomeSource[];
-  taxYear: 2025 | 2026;
+  taxYear: 2025 | 2026 | 2027 | 2028;
   isSecondHalf2026: boolean;
 }
 
@@ -299,6 +299,7 @@ export interface SalaryComparisonTabState {
 export interface YearlyComparisonTabState {
   selectedPresetId: string | null;
   bonusAmount: number;
+  fromYear?: 2025 | 2026; // thiếu = 2025 (cặp 2025 → 2026)
 }
 
 // Overtime Calculator tab state
@@ -375,7 +376,7 @@ export interface ForeignerTaxTabState {
     other: number;
   };
   hasVietnameseInsurance: boolean;
-  taxYear: 2025 | 2026;
+  taxYear: 2025 | 2026 | 2027;
   // Đào tạo phù hợp công việc/theo kế hoạch công ty: không tính vào TN chịu thuế (NĐ 253 Điều 8.4.i)
   languageTrainingJobRelated?: boolean;
 }
@@ -396,6 +397,7 @@ export interface BusinessFormComparisonTabState {
   dependents: number;
   hasSelfInsurance: boolean;
   expenseRatio?: number; // Tỷ lệ chi phí tự chịu của freelancer, hộ KD (0-1); link cũ không có -> 0,3
+  year?: number; // Kỳ tính thuế người dùng chọn; không có -> mặc định của engine
 }
 
 // Severance/Retirement Pay Calculator tab state
@@ -825,6 +827,10 @@ export function isValidSnapshot(snapshot: unknown): snapshot is CalculatorSnapsh
   );
 }
 
+/** Năm tính thuế đến từ link: ngoài danh sách của tab thì về mặc định */
+const pickYear = <T extends number>(value: unknown, years: readonly T[], fallback: T): T =>
+  years.includes(value as T) ? (value as T) : fallback;
+
 /**
  * Merge partial snapshot with defaults
  * Used when loading snapshots that may have missing fields
@@ -875,6 +881,7 @@ export function mergeSnapshotWithDefaults(
       annualSettlement: {
         ...DEFAULT_ANNUAL_SETTLEMENT_STATE,
         ...(partial.tabs?.annualSettlement || {}),
+        year: pickYear(partial.tabs?.annualSettlement?.year, [2025, 2026, 2027], DEFAULT_ANNUAL_SETTLEMENT_STATE.year),
         insuranceOptions: {
           ...DEFAULT_ANNUAL_SETTLEMENT_STATE.insuranceOptions,
           ...(partial.tabs?.annualSettlement?.insuranceOptions || {}),
@@ -899,6 +906,7 @@ export function mergeSnapshotWithDefaults(
       foreignerTax: {
         ...DEFAULT_FOREIGNER_TAX_STATE,
         ...(partial.tabs?.foreignerTax || {}),
+        taxYear: pickYear(partial.tabs?.foreignerTax?.taxYear, [2025, 2026, 2027], DEFAULT_FOREIGNER_TAX_STATE.taxYear),
         allowances: {
           ...DEFAULT_FOREIGNER_TAX_STATE.allowances,
           ...(partial.tabs?.foreignerTax?.allowances || {}),
@@ -927,6 +935,7 @@ export function mergeSnapshotWithDefaults(
       multiSourceIncome: {
         ...DEFAULT_MULTI_SOURCE_INCOME_STATE,
         ...(partial.tabs?.multiSourceIncome || {}),
+        taxYear: pickYear(partial.tabs?.multiSourceIncome?.taxYear, [2025, 2026, 2027], DEFAULT_MULTI_SOURCE_INCOME_STATE.taxYear),
         incomeSources: partial.tabs?.multiSourceIncome?.incomeSources?.map(s => ({ ...s })) || [],
       },
       taxTreaty: {
@@ -940,6 +949,7 @@ export function mergeSnapshotWithDefaults(
       contentCreator: {
         ...DEFAULT_CONTENT_CREATOR_STATE,
         ...(partial.tabs?.contentCreator || {}),
+        taxYear: pickYear(partial.tabs?.contentCreator?.taxYear, [2025, 2026, 2027, 2028], DEFAULT_CONTENT_CREATOR_STATE.taxYear),
         incomeSources: partial.tabs?.contentCreator?.incomeSources?.map(s => ({ ...s })) || [],
       },
       cryptoTax: {
@@ -965,6 +975,7 @@ export function mergeSnapshotWithDefaults(
         incomeSummary: {
           ...DEFAULT_INCOME_SUMMARY_INPUT,
           ...partial.tabs.incomeSummary,
+          year: pickYear(partial.tabs.incomeSummary.year, [2025, 2026, 2027, 2028], DEFAULT_INCOME_SUMMARY_INPUT.year),
           entries: partial.tabs.incomeSummary.entries?.map(e => ({ ...e })) || [],
         },
       }),

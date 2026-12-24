@@ -15,9 +15,13 @@ import {
   getRevenueThreshold,
   formatRate,
   formatTy,
-  PERCENTAGE_METHOD_MAX_REVENUE,
-  TAX_METHOD_LABELS,
+  getPercentageMethodMaxRevenue,
+  getTaxMethodLabel,
+  getDirectVatRate,
+  getDefaultBusinessYear,
+  BUSINESS_TAX_YEARS,
 } from '@/lib/householdBusinessTaxCalculator';
+import { BusinessYearCompare } from '@/components/BusinessYearCompare';
 import { formatNumber } from '@/lib/taxCalculator';
 import { parseCurrencyInput } from '@/utils/inputSanitizers';
 
@@ -26,8 +30,7 @@ interface ContentCreatorTaxProps {
   onYearChange?: (year: number) => void;
 }
 
-const CURRENT_YEAR = new Date().getFullYear();
-const AVAILABLE_YEARS = [2025, 2026, 2027];
+const COMPARE_YEARS = [2026, 2027, 2028];
 const MAX_AMOUNT = 100_000_000_000; // 100 tỷ
 const EMPTY_MONTHS = Array(12).fill(0) as number[];
 const sum = (values: number[]) => values.reduce((s, v) => s + v, 0);
@@ -36,7 +39,7 @@ export default function ContentCreatorTax({
   year: externalYear,
   onYearChange,
 }: ContentCreatorTaxProps) {
-  const [internalYear, setInternalYear] = useState(CURRENT_YEAR >= 2026 ? 2026 : 2025);
+  const [internalYear, setInternalYear] = useState<number>(() => getDefaultBusinessYear());
   const year = externalYear ?? internalYear;
 
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
@@ -111,7 +114,10 @@ export default function ContentCreatorTax({
 
   const shownTab = result ? activeTab : 'input';
   const threshold = getRevenueThreshold(year);
-  const needsExpenses = year >= 2026 && totalIncome > PERCENTAGE_METHOD_MAX_REVENUE;
+  // Trên 3 tỷ: kỳ 2026 (và từ 10 tỷ ở mọi kỳ) phải tính theo lợi nhuận nên cần chi phí cho cả bảng so sánh
+  const needsExpenses = year >= 2026 && totalIncome > getPercentageMethodMaxRevenue(2026);
+  const yearly = COMPARE_YEARS.map((y) => ({ year: y, tax: calculateContentCreatorTax({ ...calculatorInput, year: y }) }));
+  const forcedYears = yearly.filter((r) => !r.tax.isExempt && r.tax.method === 'income').map((r) => r.year);
 
   return (
     <div className="space-y-6">
@@ -128,8 +134,8 @@ export default function ContentCreatorTax({
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Năm tính thuế
         </label>
-        <div className="flex gap-2">
-          {AVAILABLE_YEARS.map(y => (
+        <div className="flex flex-wrap gap-2">
+          {BUSINESS_TAX_YEARS.map(y => (
             <button
               key={y}
               onClick={() => handleYearChange(y)}
@@ -145,7 +151,7 @@ export default function ContentCreatorTax({
         </div>
         <p className="mt-2 text-sm text-gray-500">
           Doanh thu năm {year} không phải nộp thuế: đến <strong>{formatCurrency(threshold)}/năm</strong>
-          {year >= 2026 && ' (thu nhập kinh doanh, áp dụng từ kỳ tính thuế 2026)'}
+          {year >= 2026 && ` (thu nhập kinh doanh, áp dụng từ kỳ tính thuế 2026). Vượt ngưỡng: GTGT ${formatRate(getDirectVatRate('digital_content', year))} trên toàn bộ doanh thu nội dung số`}
         </p>
       </div>
 
@@ -309,7 +315,7 @@ export default function ContentCreatorTax({
               {needsExpenses && (
                 <div className="mt-4 border-t border-gray-200 pt-4">
                   <label className="text-sm text-gray-700">
-                    Chi phí có hóa đơn cả năm (VND): doanh thu trên {formatTy(PERCENTAGE_METHOD_MAX_REVENUE)} bắt buộc phương pháp thu nhập
+                    Chi phí có hóa đơn cả năm (VND): doanh thu trên {formatTy(getPercentageMethodMaxRevenue(2026))} (kỳ 2026) hoặc {formatTy(getPercentageMethodMaxRevenue(2027))} (từ 2027) bắt buộc phương pháp thu nhập
                   </label>
                   <input
                     type="text"
@@ -445,12 +451,17 @@ export default function ContentCreatorTax({
                     </div>
                     <div className="flex justify-between gap-2">
                       <span className="text-gray-700">
-                        Thuế TNCN ({year >= 2026 ? TAX_METHOD_LABELS[result.method] : 'thuế khoán 2025'})
+                        Thuế TNCN ({year >= 2026 ? getTaxMethodLabel(result.method, year) : 'thuế khoán 2025'})
                       </span>
                       <span className="font-medium text-gray-900">
                         {formatCurrency(result.pitAmount)}
                       </span>
                     </div>
+                    {result.pitReduction > 0 && (
+                      <p className="text-xs text-gray-500">
+                        Đã giảm 30% thuế TNCN (NĐ 398/2026/NĐ-CP): −{formatCurrency(result.pitReduction)}
+                      </p>
+                    )}
                   </>
                 )}
                 <div className="border-t border-gray-200 pt-2 flex justify-between gap-2">
@@ -587,6 +598,18 @@ export default function ContentCreatorTax({
           </div>
         </>
       )}
+
+      <BusinessYearCompare
+        data={yearly.map(({ year: y, tax }) => ({
+          year: y,
+          pitBeforeReduction: tax.pitBeforeReduction,
+          pitReduction: tax.pitReduction,
+          vat: tax.vatAmount,
+          total: tax.totalTaxDue,
+        }))}
+        missingExpenseYears={annualExpenses === 0 ? forcedYears : []}
+        note={forcedYears.length ? `Năm ${forcedYears.join(', ')}: bắt buộc phương pháp thu nhập, TNCN tính trên doanh thu trừ chi phí đã nhập.` : undefined}
+      />
     </div>
   );
 }

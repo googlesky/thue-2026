@@ -8,6 +8,7 @@
  * - NĐ 253/2026/NĐ-CP: Điều 8.2.c (thù lao dịch vụ của cá nhân không đăng ký kinh doanh là tiền công),
  *   Điều 50 (khấu trừ thuế), Điều 67 (khấu trừ, khai thay; khoản 4: thu nhập không khấu trừ)
  * - NĐ 68/2026/NĐ-CP (sửa đổi bởi NĐ 141/2026/NĐ-CP): cho thuê tài sản, mức doanh thu 1 tỷ/năm
+ * - NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP: cá nhân cư trú được giảm 30% thuế TNCN cho thuê kỳ 2026, 2027
  * - TT 89/2026/TT-BTC: hồ sơ khai thuế, mẫu cam kết
  */
 
@@ -17,6 +18,7 @@ import {
   getPerTransactionThreshold,
   getRentalIncomeThreshold,
 } from './taxCalculator';
+import { getBusinessPitReductionRate } from './householdBusinessTaxCalculator';
 
 // ===== CONSTANTS =====
 
@@ -117,6 +119,7 @@ export interface WHTResult {
   netAmount: number;
   requiresWithholding: boolean;
   exemptReason?: string;
+  pitReduced?: boolean; // Số khấu trừ đã giảm 30% (NĐ 398/2026)
   legalNote: string;
 }
 
@@ -166,6 +169,7 @@ export function calculateWithholdingTax(input: WHTInput): WHTResult {
   let requiresWithholding = true;
   let exemptReason: string | undefined;
   let legalNote = '';
+  let reductionRate = 0; // Giảm 30% thuế cho thuê của cá nhân cư trú (NĐ 398/2026)
 
   // Thuế suất × phần vượt ngưỡng; không vượt → không phát sinh thuế
   const overThreshold = (rate: number, threshold: number, belowReason: string) => {
@@ -219,6 +223,10 @@ export function calculateWithholdingTax(input: WHTInput): WHTResult {
           `Doanh thu cho thuê cả năm không quá ${formatCurrency(rentalThreshold)}: không phải nộp thuế TNCN.`
         );
         legalNote = `Cho thuê tài sản: thuế TNCN = 5% × phần doanh thu cả năm vượt ${formatCurrency(rentalThreshold)} (Luật 109/2025/QH15 Điều 7; NĐ 68/2026/NĐ-CP, sửa đổi bởi NĐ 141/2026/NĐ-CP). Mức trừ áp dụng một lần/năm cho tất cả hợp đồng; tổ chức thuê khai thay, nộp thay nếu hợp đồng có thỏa thuận.`;
+        reductionRate = getBusinessPitReductionRate(new Date().getFullYear(), paymentAmount);
+        if (reductionRate > 0 && taxBase > 0) {
+          legalNote += ' Đã giảm 30% số thuế TNCN phải nộp theo NĐ 398/2026/NĐ-CP (tổng doanh thu kinh doanh cả năm đến 10 tỷ đồng).';
+        }
       } else {
         flat(NON_RESIDENT_RATES.rental);
         legalNote = 'Cá nhân không cư trú: 5% trên doanh thu cho thuê (nhóm dịch vụ, Luật 109/2025/QH15 Điều 20.3), không áp dụng mức doanh thu không chịu thuế.';
@@ -282,7 +290,8 @@ export function calculateWithholdingTax(input: WHTInput): WHTResult {
       break;
   }
 
-  const withholdingAmount = typeof appliedRate === 'number' ? Math.round(taxBase * appliedRate) : 0;
+  const beforeReduction = typeof appliedRate === 'number' ? Math.round(taxBase * appliedRate) : 0;
+  const withholdingAmount = beforeReduction - Math.round(beforeReduction * reductionRate);
 
   return {
     paymentAmount,
@@ -291,6 +300,7 @@ export function calculateWithholdingTax(input: WHTInput): WHTResult {
     netAmount: paymentAmount - withholdingAmount,
     requiresWithholding,
     exemptReason,
+    ...(reductionRate > 0 && beforeReduction > 0 && { pitReduced: true }),
     legalNote,
   };
 }
@@ -370,7 +380,7 @@ export function getWHTRate(
         : { rate: 0.20, description: '20% trên tổng thu nhập (tiền công)' };
     case 'rental':
       return resident
-        ? { rate: 0.05, description: `5% phần doanh thu cả năm vượt ${formatCurrency(getRentalIncomeThreshold())}` }
+        ? { rate: 0.05, description: `5% phần doanh thu cả năm vượt ${formatCurrency(getRentalIncomeThreshold())}, giảm 30% kỳ 2026–2027` }
         : { rate: 0.05, description: '5% trên doanh thu cho thuê' };
     case 'dividend':
       return { rate: 0.05, description: '5% trên cổ tức' };

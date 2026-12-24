@@ -28,7 +28,7 @@ import {
 
 // ===== TYPES =====
 
-export type SettlementYear = 2025 | 2026;
+export type SettlementYear = 2025 | 2026 | 2027;
 
 /**
  * Monthly income entry for annual settlement
@@ -161,7 +161,7 @@ export const SMALL_SETTLEMENT_AMOUNT = 50_000;
 // ===== HELPER FUNCTIONS =====
 
 /**
- * Trần hưu trí bổ sung + tự nguyện + BH nhân thọ cả năm: 12 triệu (2025), 36 triệu (2026)
+ * Trần hưu trí bổ sung + tự nguyện + BH nhân thọ cả năm: 12 triệu (2025), 36 triệu (từ 2026)
  */
 export function getAnnualPensionCap(year: SettlementYear): number {
   return getVoluntaryPensionCap(new Date(year, 0, 1)) * 12;
@@ -175,7 +175,7 @@ export function generateDependentId(): string {
 }
 
 /**
- * Luật áp dụng cho thu nhập tiền lương của năm: 2025 luật cũ; 2026 luật mới cho cả 12 tháng
+ * Luật áp dụng cho thu nhập tiền lương của năm: 2025 luật cũ; từ 2026 luật mới cho cả 12 tháng
  * (kỳ tính thuế 2026 — Luật Thuế TNCN 109/2025/QH15 Điều 29, NĐ 253/2026/NĐ-CP Điều 69.1.a)
  */
 export function getLawForMonth(year: SettlementYear, _month: number): 'old' | 'new' {

@@ -56,13 +56,15 @@ assert.equal(r(<PWAUpdatePrompt />), '');
 
 const hero = r(<HeroCompare />);
 assert.ok(!hero.includes('aria-describedby="hero-gross-hint"'), 'không trỏ id không tồn tại');
-assert.ok(hero.includes('<time class="stamp" dateTime="2026-07-01">') || hero.includes('<time class="stamp" datetime="2026-07-01">'));
+assert.ok(hero.includes('<time class="stamp" dateTime="2027-01-01">') || hero.includes('<time class="stamp" datetime="2027-01-01">'));
+assert.ok(!/Hiện hành|Sắp áp dụng/.test(hero), 'trước mount chưa có tem theo ngày');
+assert.ok(!hero.includes('leader-label text-sm font-semibold'), 'trước mount chưa in đậm mốc nào');
 assert.ok(!/<span[^>]*class="stamp"[^>]*aria-label/.test(hero));
 
 const nf = r(<NotFound />);
 assert.ok(!emoji.test(nf), '404 không emoji');
 assert.ok(!/gradient|blue-|purple-/.test(nf), '404 bỏ gradient/màu cũ');
-for (const href of ['/tinh-thue', '/tinh-thue#gross-net', '/tinh-thue#overtime', '/tinh-thue#bonus-calculator', '/tinh-thue#esop-calculator', '/tinh-thue#annual-settlement']) {
+for (const href of ['/tinh-thue', '/tinh-thue#gross-net', '/tinh-thue#overtime', '/tinh-thue#bonus-calculator', '/tinh-thue#tax-changes', '/tinh-thue#annual-settlement']) {
   assert.ok(nf.includes(`href="${href}"`), `giữ link ${href}`);
 }
 assert.ok(nf.includes('bg-paper') && nf.includes('border-line') && nf.includes('text-primary-700'));

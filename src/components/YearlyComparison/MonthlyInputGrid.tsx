@@ -9,7 +9,7 @@ interface MonthlyInputGridProps {
   months: MonthlyEntry[];
   bonusMonths: MonthlyEntry[];
   onChange: (months: MonthlyEntry[], bonusMonths: MonthlyEntry[]) => void;
-  year: 2025 | 2026;
+  year: number;
   disabled?: boolean;
 }
 
@@ -90,7 +90,7 @@ export default function MonthlyInputGrid({
   // Xác định tháng nào áp dụng luật mới
   // Note: Luật mới áp dụng từ 01/01/2026 cho toàn bộ năm đối với thu nhập tiền lương
   const isNewLawMonth = (_monthIndex: number) => {
-    return year === 2026; // All months in 2026 use new law
+    return year >= 2026; // Từ 2026 cả năm theo luật mới
   };
 
   return (
@@ -138,7 +138,7 @@ export default function MonthlyInputGrid({
       </div>
 
       {/* Chú thích luật */}
-      {year === 2026 && (
+      {year >= 2026 && (
         <div className="text-[10px] text-gray-500 flex items-center gap-1">
           <span className="text-green-600">*</span>
           <span>Áp dụng luật mới từ 01/01/2026 (giảm trừ 15,5tr, 5 bậc thuế)</span>

@@ -77,4 +77,17 @@ eq(JSON.stringify(report).includes('1.5%'), false, 'không còn "1.5%"');
 eq(report.title, 'Báo cáo thu nhập cá nhân - Năm 2026', 'tiêu đề báo cáo năm');
 eq(formatValue(getPeriodFigures(base({ type: 'personal_report' })).effectiveRate, 'percent'), '2,12%', 'thuế suất thực tế 7,62/360');
 
+// Lương 60tr năm 2026: trần BHXH, BHYT đổi 01/7 nên cộng từng tháng.
+// BH = 6 × (46,8tr × 9,5% + 600k) + 6 × (50,6tr × 9,5% + 600k) = 30.276.000 + 32.442.000
+const m60 = (month: number) => calculateNewTax({ grossIncome: 60_000_000, dependents: 0, calculationDate: D(2026, month, 1) });
+const year60 = getPeriodFigures(base({ periodResults: Array.from({ length: 12 }, (_, i) => m60(i + 1)) }));
+eq([year60.insurance, year60.taxAmount].map(Math.round).join(), '62718000,52256400', '60tr cả năm 2026 khớp tab Quyết toán');
+const q1 = getPeriodFigures(base({ type: 'quarterly_declaration', period: { year: 2026, quarter: 1 }, periodResults: [1, 2, 3].map(m60) }));
+eq(Math.round(q1.taxAmount), 13_172_400, '60tr quý I/2026');
+
+// Năm 2024: trần 36tr tới 30/6, 46,8tr từ 01/7. BH = 6 × (36tr × 9,5% + 600k) + 6 × (46,8tr × 9,5% + 600k) = 54.396.000
+const y24 = getPeriodFigures(base({ period: { year: 2024 }, periodResults: Array.from({ length: 12 }, (_, i) =>
+  calculateOldTax({ grossIncome: 60_000_000, dependents: 0, calculationDate: D(2024, i + 1, 1) })) }));
+eq([y24.insurance, y24.taxAmount].map(Math.round).join(), '54396000,94401000', '60tr năm 2024: 533.604.000 × 25% − 39tr');
+
 console.log(`OK taxDocument: ${n} assert`);

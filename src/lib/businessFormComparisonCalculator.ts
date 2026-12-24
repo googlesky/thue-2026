@@ -12,11 +12,12 @@
  */
 
 import {
-  calculateNewTax,
   calculateEmployerInsurance,
+  getReferenceDate,
   DEFAULT_INSURANCE_OPTIONS,
   RegionType,
 } from './taxCalculator';
+import { calculateAnnualInsurance, calculateAnnualWageTax } from './multiSourceIncomeCalculator';
 import {
   calculateBusinessLinesTax,
   BusinessCategory,
@@ -85,6 +86,7 @@ export interface HouseholdBusinessResult {
   effectiveTaxRate: number;   // Thuế suất thực tế
   isExempt: boolean;          // Doanh thu không vượt ngưỡng
   method: TaxMethod;          // Phương pháp TNCN có lợi hơn / bắt buộc
+  year: number;               // Kỳ tính thuế đã dùng
   prosCons: ProsCons;
 }
 
@@ -98,6 +100,7 @@ export interface BusinessFormComparisonInput {
   region: RegionType;                 // Vùng (cho bảo hiểm)
   dependents: number;                 // Số người phụ thuộc
   hasSelfInsurance: boolean;          // Tự mua BHYT?
+  year?: number;                      // Kỳ tính thuế của cả ba hình thức (mặc định: năm hiện tại, từ 2026)
 }
 
 export interface BusinessFormComparisonResult {
@@ -120,29 +123,31 @@ const safeRate = (tax: number, base: number) => (base > 0 ? tax / base : 0);
 function calculateEmployeeTax(
   annualRevenue: number,
   region: RegionType,
-  dependents: number
+  dependents: number,
+  year: number
 ): EmployeeResult {
   const monthlyGross = annualRevenue / 12;
+  const months = Array.from({ length: 12 }, (_, m) => m);
 
-  const taxResult = calculateNewTax({
-    grossIncome: monthlyGross,
-    dependents,
-    otherDeductions: 0,
-    hasInsurance: true,
-    insuranceOptions: DEFAULT_INSURANCE_OPTIONS,
-    region,
-  });
-
-  const annualTax = taxResult.taxAmount * 12;
-  const annualInsuranceEmployee = (taxResult.insuranceDetail?.total || 0) * 12;
-  // Công ty đóng BHXH 17,5% + BHYT 3% (trần 20 lần lương cơ sở), BHTN 1% (trần 20 lần lương tối thiểu vùng)
-  const annualInsuranceEmployer = calculateEmployerInsurance(monthlyGross, region).total * 12;
+  // Trần bảo hiểm, tỷ lệ đóng đổi theo tháng nên cộng đủ 12 tháng của kỳ
+  const annualInsuranceEmployee = calculateAnnualInsurance(months.map(() => monthlyGross), year, region);
+  // Công ty đóng BHXH (tỷ lệ theo ngày, xem getEmployerInsuranceRates) + BHYT 3% (trần 20 lần lương cơ sở),
+  // BHTN 1% (trần 20 lần lương tối thiểu vùng)
+  const annualInsuranceEmployer = Math.round(
+    months.reduce(
+      (total, m) =>
+        total + calculateEmployerInsurance(monthlyGross, region, DEFAULT_INSURANCE_OPTIONS, false, new Date(year, m, 1)).total,
+      0
+    )
+  );
+  const wage = calculateAnnualWageTax({ year, income: annualRevenue, insurance: annualInsuranceEmployee, dependents });
+  const annualTax = wage.tax;
 
   return {
     grossIncome: annualRevenue,
     insuranceEmployee: annualInsuranceEmployee,
     insuranceEmployer: annualInsuranceEmployer,
-    taxableIncome: taxResult.taxableIncome * 12,
+    taxableIncome: wage.taxableIncome,
     taxAmount: annualTax,
     netIncome: annualRevenue - annualInsuranceEmployee - annualTax,
     totalCost: annualRevenue + annualInsuranceEmployer,
@@ -172,12 +177,14 @@ function calculateFreelancerOption(
   annualRevenue: number,
   expenseRatio: number,
   dependents: number,
-  hasSelfInsurance: boolean
+  hasSelfInsurance: boolean,
+  year: number
 ): FreelancerResult {
   const expenses = annualRevenue * expenseRatio;
-  const selfInsurance = hasSelfInsurance ? getSelfHealthInsuranceAnnual() : 0;
+  const date = getReferenceDate(year);
+  const selfInsurance = hasSelfInsurance ? getSelfHealthInsuranceAnnual(date) : 0;
   // BHYT tự đóng được trừ khi quyết toán (NĐ 253/2026 Điều 46.2.a)
-  const tax = calculateFreelancerTax(annualRevenue, dependents, { annualDeductions: selfInsurance });
+  const tax = calculateFreelancerTax(annualRevenue, dependents, { annualDeductions: selfInsurance, date });
 
   return {
     grossIncome: annualRevenue,
@@ -208,20 +215,21 @@ function calculateFreelancerOption(
 }
 
 /**
- * Hộ kinh doanh: DT ≤ 1 tỷ không nộp thuế; 1–3 tỷ lấy phương pháp có lợi hơn;
- * trên 3 tỷ bắt buộc phương pháp thu nhập
+ * Hộ kinh doanh: DT ≤ 1 tỷ không nộp thuế; trên 1 tỷ đến mức được chọn tỷ lệ
+ * (3 tỷ; từ 2027 là 10 tỷ) lấy phương pháp có lợi hơn; vượt mức đó bắt buộc phương pháp thu nhập
  */
 function calculateHouseholdTax(
   annualRevenue: number,
   expenseRatio: number,
   businessCategory: BusinessCategory,
-  hasSelfInsurance: boolean
+  hasSelfInsurance: boolean,
+  year: number
 ): HouseholdBusinessResult {
   const expenses = annualRevenue * expenseRatio;
-  const selfInsurance = hasSelfInsurance ? getSelfHealthInsuranceAnnual() : 0;
+  const selfInsurance = hasSelfInsurance ? getSelfHealthInsuranceAnnual(getReferenceDate(year)) : 0;
   const lines = [{ category: businessCategory, revenue: annualRevenue, expenses }];
-  const percentage = calculateBusinessLinesTax(lines, 2026, 'khoan');
-  const income = calculateBusinessLinesTax(lines, 2026, 'income');
+  const percentage = calculateBusinessLinesTax(lines, year, 'khoan');
+  const income = calculateBusinessLinesTax(lines, year, 'income');
   const best = percentage.pit <= income.pit ? percentage : income;
   const totalTax = best.pit + best.vat;
   const isExempt = !best.isAboveThreshold;
@@ -237,6 +245,7 @@ function calculateHouseholdTax(
     effectiveTaxRate: safeRate(totalTax, annualRevenue),
     isExempt,
     method: best.method,
+    year,
     prosCons: isExempt
       ? {
           pros: [
@@ -319,9 +328,10 @@ export function compareBusinessForms(
   const { annualRevenue, businessCategory, region, dependents, hasSelfInsurance } = input;
   const expenseRatio = Math.min(1, Math.max(0, input.expenseRatio || 0));
 
-  const employee = calculateEmployeeTax(annualRevenue, region, dependents);
-  const freelancer = calculateFreelancerOption(annualRevenue, expenseRatio, dependents, hasSelfInsurance);
-  const householdBusiness = calculateHouseholdTax(annualRevenue, expenseRatio, businessCategory, hasSelfInsurance);
+  const year = input.year ?? Math.max(2026, new Date().getFullYear());
+  const employee = calculateEmployeeTax(annualRevenue, region, dependents, year);
+  const freelancer = calculateFreelancerOption(annualRevenue, expenseRatio, dependents, hasSelfInsurance, year);
+  const householdBusiness = calculateHouseholdTax(annualRevenue, expenseRatio, businessCategory, hasSelfInsurance, year);
 
   const recommendation = determineRecommendation(employee, freelancer, householdBusiness);
 

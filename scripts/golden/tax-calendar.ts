@@ -5,6 +5,7 @@ import {
   formatDeadlineDate, generateICSContent, generateGoogleCalendarUrl, generateOutlookCalendarUrl,
 } from '@/utils/taxCalendarData';
 import { daysBetween } from '@/lib/taxDeadlines';
+import { LAW_CHANGES } from '@/lib/lawChanges';
 
 const D = (y: number, m: number, d: number, h = 0) => new Date(y, m - 1, d, h);
 let n = 0;
@@ -61,7 +62,35 @@ eq(formatDeadlineDate(byId('monthly-vat-pit-20'), today), 'Ngày 20 hàng tháng
 // Sắp tới (90 ngày, sắp xếp)
 const up = getUpcomingDeadlines(90, 'all', today).map(d => d.id);
 eq(up[0], 'monthly-vat-pit-20', `đầu danh sách: ${up}`);
-eq(up[1], 'quarterly-pit-q3', 'thứ hai: quý 3');
+// 29/9/2026: mốc luật 01/11 (CN, sự kiện không dời, 33 ngày) đứng trước quý 3 (02/11, 34 ngày);
+// thuế đất 31/10/2026 (thứ Bảy) cũng dời sang 02/11, cùng ngày thì xếp theo thứ tự trong mảng
+eq(up[1], 'law-2026-11-01', 'thứ hai: mốc luật 01/11/2026');
+eq(up[2], 'quarterly-pit-q3', 'thứ ba: quý 3');
+eq(up[3], 'land-tax-annual', 'thứ tư: thuế đất');
+
+// Hạn thuế đất phi nông nghiệp 31/10 hằng năm; 31/10/2027 là Chủ nhật → 01/11/2027
+const land = byId('land-tax-annual');
+eq(`${land.title}|${land.category}|${land.applicableTo}|${land.recurring}`, 'Hạn nộp thuế sử dụng đất phi nông nghiệp|payment|all|true', 'thuế đất');
+sameDay(next('land-tax-annual', D(2027, 1, 1)), D(2027, 11, 1), 'thuế đất 2027');
+assert.ok(idsOn(2027, 11, 1).includes('land-tax-annual') && !idsOn(2027, 10, 31).includes('land-tax-annual'), 'thuế đất hiện 01/11/2027'); n++;
+
+// Sự kiện luật sinh từ sổ thay đổi, từ mốc 01/11/2026
+const groups = LAW_CHANGES.filter(g => g.effective >= '2026-11-01');
+eq(TAX_DEADLINES.filter(d => d.id.startsWith('law-')).map(d => d.id).join(), groups.map(g => `law-${g.effective}`).join(), 'đủ mốc luật');
+assert.ok(idsOn(2027, 1, 1).includes('law-2027-01-01') && !idsOn(2028, 1, 1).includes('law-2027-01-01'), 'mốc 2027 chỉ năm 2027'); n++;
+assert.ok(idsOn(2028, 1, 1).includes('law-2028-01-01'), 'mốc 2028'); n++;
+const law27 = byId('law-2027-01-01');
+eq(`${law27.title}|${law27.category}|${law27.priority}|${law27.recurring}|${law27.specialYear}`, 'Thay đổi luật từ 01/01/2027|special|critical|false|2027', 'mốc 01/01/2027');
+eq(TAX_DEADLINES.filter(d => d.id.startsWith('law-') && d.priority === 'critical').length, 1, 'chỉ 01/01/2027 là critical');
+// Nhóm 01/01/2027 có 17 mục: 5 mục đầu + "và 13 thay đổi khác"
+const parts = law27.description.split('; ');
+eq(parts.length, 6, 'mô tả 6 đoạn');
+eq(parts[0], 'Lương tối thiểu vùng I: 5.310.000 đ → 5.700.000 đ', 'mục đầu');
+eq(parts[5], 'và 13 thay đổi khác', 'phần còn lại');
+eq(byId('law-2027-07-01').description, 'Đất ở, đất kinh doanh bỏ hoang: 0,15% → 0,2%, không áp dụng hạn mức', 'một mục: không có đuôi');
+// Mốc xa hơn một năm vẫn đếm được ngày, không bị coi là đã qua
+sameDay(next('law-2031-01-01', today), D(2031, 1, 1), 'mốc 2031 từ 2026');
+eq(next('law-2027-01-01', D(2027, 1, 2)), null, 'mốc đã qua');
 
 // Xuất lịch: lần tiếp theo, ngày local, không RRULE
 const ics = generateICSContent(byId('quarterly-pit-q3'), today);
@@ -71,6 +100,7 @@ assert.ok(ics.includes('UID:quarterly-pit-q3-20261102@'), 'UID theo ngày'); n++
 assert.ok(/DESCRIPTION:.*\\,/.test(ics), 'ICS escape dấu phẩy'); n++;
 const g = new URL(generateGoogleCalendarUrl(byId('annual-settlement'), today)).searchParams.get('dates');
 eq(g, '20270504/20270505', 'Google: 04/5/2027');
+assert.ok(ics.includes('PRODID:-//Tinh Thue TNCN 2026//Tax Calendar//VI'), 'giữ PRODID'); n++;
 const o = new URL(generateOutlookCalendarUrl(byId('quarterly-pit-q3'), today)).searchParams;
 eq(`${o.get('startdt')}..${o.get('enddt')}`, '2026-11-02..2026-11-03', 'Outlook ngày local (không lệch UTC)');
 

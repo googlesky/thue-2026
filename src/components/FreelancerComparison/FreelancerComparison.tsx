@@ -5,6 +5,7 @@ import {
   SharedTaxState,
   RegionType,
   getRegionalMinimumWages,
+  getEmployerInsuranceRates,
   formatNumber,
   calculateNewTax,
   getCasualWithholdingThreshold,
@@ -260,6 +261,10 @@ function ComparisonResults({
 }: ComparisonResultsProps) {
   const freelancerBetter = netDifference > 0;
   const selfInsurance = getSelfHealthInsuranceAnnual();
+  const employerRates = getEmployerInsuranceRates(new Date());
+  const employerRatePct = formatPct(
+    (employerRates.socialInsurance + employerRates.healthInsurance + employerRates.unemploymentInsurance) * 100
+  );
 
   return (
     <div className="space-y-6">
@@ -374,7 +379,7 @@ function ComparisonResults({
             <div className="font-medium mb-1">Lưu ý quan trọng</div>
             <ul className="list-disc list-inside space-y-1 text-red-600">
               <li><strong>Freelancer phải tự mua BHYT</strong> (~{formatNumber(selfInsurance)} VND/năm theo hộ gia đình)</li>
-              <li><strong>NV được DN đóng thêm 21,5% BH</strong> (lương hưu, thai sản)</li>
+              <li><strong>NV được DN đóng thêm {employerRatePct} BH</strong> (lương hưu, thai sản)</li>
               <li><strong>So sánh này chỉ tính tiền mặt</strong>, chưa tính giá trị dài hạn</li>
             </ul>
           </div>

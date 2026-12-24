@@ -5,6 +5,7 @@
  * - Luật Thuế TNCN số 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16)
  * - Nghị định 253/2026/NĐ-CP, Thông tư 87/2026/TT-BTC
  * - Nghị định 68/2026/NĐ-CP (sửa đổi bởi NĐ 141/2026/NĐ-CP): ngưỡng doanh thu 1 tỷ/năm
+ * - NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP: giảm 30% thuế TNCN kinh doanh, cho thuê kỳ 2026, 2027
  * Năm 2025 dùng luật cũ (biểu 7 bậc, giảm trừ 11tr/4,4tr, ngưỡng kinh doanh 100 triệu) theo ngày tính.
  */
 
@@ -21,7 +22,13 @@ import {
   DEPENDENT_INCOME_LIMIT,
   EFFECTIVE_DATES,
   NEW_DEDUCTIONS,
+  type RegionType,
 } from './taxCalculator';
+import {
+  formatTy,
+  getBusinessPitReductionRate,
+  getPercentageMethodMaxRevenue,
+} from './householdBusinessTaxCalculator';
 
 // ===== TYPES =====
 
@@ -83,9 +90,6 @@ const RATES = {
   royalty: 0.05,
 };
 
-// Doanh thu năm trên 3 tỷ: bắt buộc tính theo thu nhập (DT − CP) × thuế suất (Luật Điều 7.2–7.3)
-const INCOME_METHOD_REVENUE = 3_000_000_000;
-
 const NO_INSURANCE = { bhxh: false, bhyt: false, bhtn: false };
 
 /**
@@ -121,7 +125,7 @@ export interface MultiSourceInput {
   charitableContribution: number; // Từ thiện, nhân đạo
 
   // Năm thuế
-  taxYear: 2025 | 2026;
+  taxYear: 2025 | 2026 | 2027;
   isSecondHalf2026?: boolean;     // Thu nhập theo lần phát sinh từ 01/7 (ngưỡng 20 triệu)
 }
 
@@ -207,14 +211,14 @@ export function allocate(total: number, weights: number[]): number[] {
 
 /**
  * BH bắt buộc người lao động đóng cả năm, cộng TỪNG THÁNG vì trần đổi giữa năm
- * (BHXH, BHYT: 46,8tr → 50,6tr từ 01/7/2026; BHTN theo vùng I).
+ * (BHXH, BHYT: 46,8tr → 50,6tr từ 01/7/2026; BHTN theo vùng, mặc định vùng I).
  * monthlySalaries: lương đóng BH của 12 tháng (tháng không có lương = 0).
  */
-export function calculateAnnualInsurance(monthlySalaries: number[], year: number): number {
+export function calculateAnnualInsurance(monthlySalaries: number[], year: number, region: RegionType = 1): number {
   return Math.round(
     monthlySalaries.reduce(
       (sum, salary, month) =>
-        sum + getInsuranceDetailed(salary, 1, DEFAULT_INSURANCE_OPTIONS, new Date(year, month, 1)).total,
+        sum + getInsuranceDetailed(salary, region, DEFAULT_INSURANCE_OPTIONS, new Date(year, month, 1)).total,
       0
     )
   );
@@ -368,10 +372,19 @@ export function calculateMultiSourceTax(input: MultiSourceInput): MultiSourceRes
     business.map((r) => ({ revenue: r.annualAmount, rate: getBusinessRate(r.source) })),
     year
   );
+  const reductionRate = getBusinessPitReductionRate(year, businessRevenue);
+  const percentageMax = getPercentageMethodMaxRevenue(year);
+  // Cho thuê bất động sản không có phương pháp thu nhập (Luật 109/2025/QH15 Điều 7.4)
+  const ownBusinessRevenue = business.filter((r) => r.source.type !== 'rental').reduce((sum, r) => sum + r.annualAmount, 0);
   business.forEach((r, i) => {
     const rate = getBusinessRate(r.source);
     r.taxableAmount = businessTaxables[i];
-    r.taxAmount = Math.round(businessTaxables[i] * rate);
+    const beforeReduction = Math.round(businessTaxables[i] * rate);
+    const reduction = Math.round(beforeReduction * reductionRate);
+    r.taxAmount = beforeReduction - reduction;
+    if (reduction > 0) {
+      r.notes.push(`Đã giảm 30% thuế TNCN (NĐ 398/2026/NĐ-CP): −${formatNumber(reduction)} đ`);
+    }
     r.appliedRate = rate;
     r.method = isNewLaw
       ? `${formatPercent(rate)} phần doanh thu vượt ${formatMoneyShort(businessThreshold)}/năm`
@@ -380,11 +393,14 @@ export function calculateMultiSourceTax(input: MultiSourceInput): MultiSourceRes
       r.notes.push(`Tổng doanh thu kinh doanh không quá ${formatMoneyShort(businessThreshold)}/năm: không nộp thuế TNCN`);
     } else if (r.source.type === 'rental') {
       r.notes.push('Còn thuế GTGT 5% trên toàn bộ doanh thu cho thuê (nộp riêng)');
+      if (isNewLaw && businessRevenue > percentageMax) {
+        r.notes.push(`Cho thuê nhà, đất luôn tính 5%. Cho thuê xe, thiết bị mà tổng doanh thu trên ${formatTy(percentageMax)} thì phải tính theo thu nhập, xem tab Hộ kinh doanh`);
+      }
     }
     if (r.source.type === 'freelance') {
       r.notes.push('Tạm tính tỷ lệ dịch vụ 2% (phân phối hàng hóa 0,5%; sản xuất, vận tải 1,5%)');
-      if (isNewLaw && businessRevenue > INCOME_METHOD_REVENUE) {
-        r.notes.push('Doanh thu năm trên 3 tỷ: bắt buộc tính theo thu nhập ((doanh thu − chi phí) × 17%), số trên chỉ để tham khảo');
+      if (isNewLaw && ownBusinessRevenue > percentageMax) {
+        r.notes.push(`Doanh thu năm trên ${formatTy(percentageMax)}: bắt buộc tính theo thu nhập ((doanh thu − chi phí) × 17%, trên 50 tỷ là 20%), số trên chỉ để tham khảo`);
       }
     }
   });

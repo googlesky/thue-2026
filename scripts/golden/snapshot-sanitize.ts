@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { sanitizeSharedState, DEFAULT_SHARED_STATE } from '@/lib/snapshotTypes';
+import { mergeSnapshotWithDefaults, sanitizeSharedState, DEFAULT_SHARED_STATE } from '@/lib/snapshotTypes';
 const bad: any = { ...DEFAULT_SHARED_STATE, grossIncome: '30000000', dependents: -3, region: 99,
   otherDeductions: -2e7, pensionContribution: Infinity, declaredSalary: 1e20,
   insuranceOptions: { bhxh: 'no', bhyt: true, bhtn: false }, allowances: { meal: 'abc', transport: 800000 } };
@@ -22,3 +22,18 @@ const legacy: any = { ...DEFAULT_SHARED_STATE, hasInsurance: false, insuranceOpt
 const l = sanitizeSharedState(legacy);
 assert.deepEqual(l.insuranceOptions, { bhxh: false, bhyt: false, bhtn: false }, 'legacy hasInsurance=false');
 console.log('SANITIZE LEGACY OK');
+
+// Năm tính thuế trong link: hợp lệ thì giữ, lạ thì về mặc định của tab
+{
+  const load = (y: unknown) =>
+    mergeSnapshotWithDefaults({
+      tabs: { annualSettlement: { year: y }, foreignerTax: { taxYear: y }, multiSourceIncome: { taxYear: y }, contentCreator: { taxYear: y } },
+    } as never).tabs;
+  const years = (y: unknown) => {
+    const t = load(y);
+    return [t.annualSettlement.year, t.foreignerTax.taxYear, t.multiSourceIncome.taxYear, t.contentCreator.taxYear];
+  };
+  assert.deepEqual(years(2027), [2027, 2027, 2027, 2027]);
+  assert.deepEqual(years(2025), [2025, 2025, 2025, 2025]);
+  for (const bad of [1999, 2099, '2027', null, undefined, NaN, {}]) assert.deepEqual(years(bad), [2026, 2026, 2026, 2026], String(bad));
+}

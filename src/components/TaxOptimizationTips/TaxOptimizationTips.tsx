@@ -11,11 +11,13 @@ import {
   getCategoryLabel,
 } from '@/utils/taxOptimizationTips';
 import { formatNumber } from '@/lib/taxCalculator';
+import { useToday } from '@/hooks/useToday';
 
 // ===== TYPES =====
 
 interface TaxOptimizationTipsProps {
   input: TaxOptimizationInput;
+  today?: Date; // Chỉ golden test truyền; trên trang lấy sau khi mount
 }
 
 // ===== ICONS =====
@@ -363,13 +365,15 @@ const TipCard = memo(function TipCard({ tip, isExpanded, onToggle }: TipCardProp
 
 // ===== MAIN COMPONENT =====
 
-function TaxOptimizationTipsComponent({ input }: TaxOptimizationTipsProps) {
+function TaxOptimizationTipsComponent({ input, today }: TaxOptimizationTipsProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [expandedTips, setExpandedTips] = useState<Set<string>>(new Set());
 
-  // Generate tips based on input
-  const tips = useMemo(() => generateTaxOptimizationTips(input), [input]);
+  // Mẹo phụ thuộc tháng, năm hiện tại: chỉ sinh sau khi mount (trang dựng sẵn lúc build)
+  const mounted = useToday();
+  const ready = !!(today ?? mounted);
+  const tips = useMemo(() => (ready ? generateTaxOptimizationTips(input) : []), [input, ready]);
 
   // Number of tips to show initially
   const INITIAL_TIP_COUNT = 3;

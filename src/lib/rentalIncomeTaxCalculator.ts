@@ -7,13 +7,21 @@
  * - Luật Thuế GTGT 48/2024/QH15 Điều 12.2: 5% trên toàn bộ doanh thu khi vượt ngưỡng
  * - NĐ 68/2026/NĐ-CP (sửa đổi bởi NĐ 141/2026/NĐ-CP) Điều 4.4 (trừ ngưỡng theo hợp đồng), Điều 8.3.d, đ
  *   (kỳ khai), TT 18/2026/TT-BTC (Mẫu 01/BĐS, Phụ lục 01/BK-BĐS)
+ * - NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP: giảm 30% thuế TNCN kỳ 2026, 2027 khi tổng doanh thu ≤ 10 tỷ.
+ *   GTGT cho thuê bất động sản không được giảm 20%
  * - Năm 2025: ngưỡng 100 triệu, TNCN 5% + GTGT 5% trên toàn bộ doanh thu
  *
  * Chi phí (ước tính 10% hoặc thực tế) chỉ dùng để ước tính thu nhập ròng, không làm thay đổi số thuế.
  * Cho thuê xe, máy móc và kinh doanh lưu trú: tính tại tab Hộ kinh doanh.
  */
 
-import { allocateThreshold, generateId, getRevenueThreshold } from './householdBusinessTaxCalculator';
+import {
+  allocateThreshold,
+  generateId,
+  getBusinessPitReductionRate,
+  getRevenueThreshold,
+  type BusinessTaxYear,
+} from './householdBusinessTaxCalculator';
 
 export { generateId };
 
@@ -41,7 +49,7 @@ export interface RentalProperty {
 export interface RentalIncomeTaxInput {
   properties: RentalProperty[];
   useActualExpenses: boolean; // Chỉ ảnh hưởng ước tính thu nhập ròng
-  year: 2025 | 2026;
+  year: BusinessTaxYear;
 }
 
 export interface PropertyTaxResult {
@@ -52,7 +60,9 @@ export interface PropertyTaxResult {
   occupiedMonths: number;
   thresholdDeduction: number; // Phần ngưỡng được trừ cho hợp đồng này
   taxableIncome: number;      // Doanh thu tính TNCN
-  pit: number;
+  pitBeforeReduction: number;
+  pitReduction: number;       // Giảm 30% (NĐ 398/2026)
+  pit: number;                // Số phải nộp sau giảm
   vat: number;
   totalTax: number;
   deemedExpenses: number;     // Chi phí ước tính 10%
@@ -65,7 +75,9 @@ export interface RentalIncomeTaxResult {
   properties: PropertyTaxResult[];
   summary: {
     totalAnnualRent: number;
-    totalPIT: number;
+    totalPITBeforeReduction: number;
+    totalPITReduction: number;
+    totalPIT: number; // Sau giảm
     totalVAT: number;
     totalTax: number;
     thresholdUsed: number;
@@ -108,11 +120,15 @@ export function calculateRentalIncomeTax(
   const deductions = isTaxable && input.year >= 2026
     ? allocateThreshold(rents.map((revenue) => ({ revenue, rate: RENTAL_TAX_RATES.PIT })), threshold)
     : rents.map(() => 0);
+  // Chỉ biết doanh thu cho thuê; điều kiện 10 tỷ tính cả hoạt động kinh doanh khác
+  const reductionRate = getBusinessPitReductionRate(input.year, totalAnnualRent);
 
   const properties: PropertyTaxResult[] = input.properties.map((p, i) => {
     const annualRent = rents[i];
     const taxableIncome = isTaxable ? annualRent - deductions[i] : 0;
-    const pit = Math.round(taxableIncome * RENTAL_TAX_RATES.PIT);
+    const pitBeforeReduction = Math.round(taxableIncome * RENTAL_TAX_RATES.PIT);
+    const pitReduction = Math.round(pitBeforeReduction * reductionRate);
+    const pit = pitBeforeReduction - pitReduction;
     const vat = isTaxable ? Math.round(annualRent * RENTAL_TAX_RATES.VAT) : 0;
     const totalTax = pit + vat;
     const deemedExpenses = Math.round(annualRent * RENTAL_TAX_RATES.deemedExpenseRate);
@@ -125,6 +141,8 @@ export function calculateRentalIncomeTax(
       occupiedMonths: p.occupiedMonths,
       thresholdDeduction: deductions[i],
       taxableIncome,
+      pitBeforeReduction,
+      pitReduction,
       pit,
       vat,
       totalTax,
@@ -142,6 +160,8 @@ export function calculateRentalIncomeTax(
     properties,
     summary: {
       totalAnnualRent,
+      totalPITBeforeReduction: total((r) => r.pitBeforeReduction),
+      totalPITReduction: total((r) => r.pitReduction),
       totalPIT: total((r) => r.pit),
       totalVAT: total((r) => r.vat),
       totalTax,

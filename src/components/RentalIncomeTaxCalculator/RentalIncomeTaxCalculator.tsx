@@ -10,7 +10,14 @@ import {
   PROPERTY_TYPE_LABELS,
   EXPENSE_CATEGORIES,
 } from '@/lib/rentalIncomeTaxCalculator';
-import { getRevenueThreshold } from '@/lib/householdBusinessTaxCalculator';
+import {
+  getRevenueThreshold,
+  getDefaultBusinessYear,
+  BUSINESS_PIT_REDUCTION,
+  BUSINESS_TAX_YEARS,
+  type BusinessTaxYear,
+} from '@/lib/householdBusinessTaxCalculator';
+import { BusinessYearCompare } from '@/components/BusinessYearCompare';
 import { formatCurrency, formatNumber } from '@/lib/taxCalculator';
 
 const propertyTypes = Object.keys(PROPERTY_TYPE_LABELS) as PropertyType[];
@@ -18,7 +25,7 @@ const propertyTypes = Object.keys(PROPERTY_TYPE_LABELS) as PropertyType[];
 export default function RentalIncomeTaxCalculator() {
   const [properties, setProperties] = useState<RentalProperty[]>([]);
   const [useActualExpenses, setUseActualExpenses] = useState(false);
-  const [year, setYear] = useState<2025 | 2026>(2026);
+  const [year, setYear] = useState<BusinessTaxYear>(() => getDefaultBusinessYear());
   const [showPropertyForm, setShowPropertyForm] = useState(false);
   const [editingProperty, setEditingProperty] = useState<RentalProperty | null>(null);
   const [expandedProperties, setExpandedProperties] = useState<Set<string>>(new Set());
@@ -30,6 +37,8 @@ export default function RentalIncomeTaxCalculator() {
     () => calculateRentalIncomeTax({ properties, useActualExpenses, year }),
     [properties, useActualExpenses, year]
   );
+
+  const yearly = BUSINESS_TAX_YEARS.map((y) => ({ year: y, summary: calculateRentalIncomeTax({ properties, useActualExpenses, year: y }).summary }));
 
   // Handlers
   const handleAddProperty = () => {
@@ -115,11 +124,11 @@ export default function RentalIncomeTaxCalculator() {
           <div className="flex items-center gap-3">
             <select
               value={year}
-              onChange={(e) => setYear(Number(e.target.value) as 2025 | 2026)}
+              onChange={(e) => setYear(Number(e.target.value) as BusinessTaxYear)}
+              aria-label="Năm tính thuế"
               className="input-field w-28"
             >
-              <option value={2025}>2025</option>
-              <option value={2026}>2026</option>
+              {BUSINESS_TAX_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
         </div>
@@ -177,7 +186,7 @@ export default function RentalIncomeTaxCalculator() {
             <h3 className="font-semibold text-gray-800">Danh sách bất động sản cho thuê</h3>
             <button
               onClick={() => setShowPropertyForm(true)}
-              className="btn-primary text-sm"
+              className="btn-primary text-sm whitespace-nowrap flex-shrink-0"
             >
               + Thêm tài sản
             </button>
@@ -298,7 +307,7 @@ export default function RentalIncomeTaxCalculator() {
                 <button onClick={handleAddProperty} className="btn-primary">
                   {editingProperty ? 'Cập nhật' : 'Thêm'}
                 </button>
-                <button onClick={resetPropertyForm} className="btn-secondary">
+                <button onClick={resetPropertyForm} className="py-3 px-6 font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
                   Hủy
                 </button>
               </div>
@@ -383,11 +392,14 @@ export default function RentalIncomeTaxCalculator() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
                           <div className="p-3 rounded-lg bg-white border border-gray-200 space-y-1 text-sm">
                             <p className="font-medium text-gray-700 mb-1">Thuế</p>
-                            {year === 2026 && prop.thresholdDeduction > 0 && (
+                            {year >= 2026 && prop.thresholdDeduction > 0 && (
                               <p>Ngưỡng được trừ: {formatCurrency(prop.thresholdDeduction)}</p>
                             )}
                             <p>Doanh thu tính TNCN: {formatCurrency(prop.taxableIncome)}</p>
                             <p className="text-red-600">TNCN (5%): -{formatCurrency(prop.pit)}</p>
+                            {prop.pitReduction > 0 && (
+                              <p className="text-xs text-gray-500">đã giảm 30%: −{formatCurrency(prop.pitReduction)}</p>
+                            )}
                             {prop.vat > 0 && (
                               <p className="text-red-600">GTGT (5%): -{formatCurrency(prop.vat)}</p>
                             )}
@@ -428,7 +440,7 @@ export default function RentalIncomeTaxCalculator() {
                 <>
                   <span className="font-medium">Doanh thu trên {formatCurrency(rentalThreshold)}/năm</span>
                   {' '}– GTGT 5% trên toàn bộ doanh thu
-                  {year === 2026
+                  {year >= 2026
                     ? ' và TNCN 5% trên phần doanh thu vượt ngưỡng'
                     : ' và TNCN 5% trên toàn bộ doanh thu'}
                 </>
@@ -436,7 +448,7 @@ export default function RentalIncomeTaxCalculator() {
                 <>
                   <span className="font-medium">Doanh thu từ {formatCurrency(rentalThreshold)}/năm trở xuống</span>
                   {' '}– Không nộp TNCN, GTGT
-                  {year === 2026 && '; thông báo doanh thu (Mẫu 01/TKN-CNKD) chậm nhất 31/01 năm sau'}
+                  {year >= 2026 && '; thông báo doanh thu (Mẫu 01/TKN-CNKD) chậm nhất 31/01 năm sau'}
                 </>
               )}
             </p>
@@ -506,6 +518,17 @@ export default function RentalIncomeTaxCalculator() {
         </div>
       )}
 
+      <BusinessYearCompare
+        data={yearly.map(({ year: y, summary }) => ({
+          year: y,
+          pitBeforeReduction: summary.totalPITBeforeReduction,
+          pitReduction: summary.totalPITReduction,
+          vat: summary.totalVAT,
+          total: summary.totalTax,
+        }))}
+        note="Năm 2025: ngưỡng 100 triệu, tính trên toàn bộ doanh thu."
+      />
+
       {/* Info Card */}
       <div className="card bg-gray-50">
         <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
@@ -518,11 +541,14 @@ export default function RentalIncomeTaxCalculator() {
           <div>
             <h4 className="font-medium text-gray-700 mb-1">Thuế suất</h4>
             <p>
-              TNCN 5% {year === 2026
+              TNCN 5% {year >= 2026
                 ? `trên phần doanh thu vượt ${formatCurrency(rentalThreshold)}/năm`
                 : `trên toàn bộ doanh thu khi vượt ${formatCurrency(rentalThreshold)}/năm`}
             </p>
             <p>GTGT 5% trên toàn bộ doanh thu khi vượt {formatCurrency(rentalThreshold)}/năm</p>
+            {BUSINESS_PIT_REDUCTION.years.includes(year) && (
+              <p>Giảm 30% số thuế TNCN phải nộp khi tổng doanh thu kinh doanh đến 10 tỷ (NĐ 398/2026/NĐ-CP).</p>
+            )}
           </div>
           <div>
             <h4 className="font-medium text-gray-700 mb-1">Nhiều bất động sản</h4>

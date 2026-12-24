@@ -12,6 +12,7 @@ import {
   InsuranceOptions,
   DEFAULT_INSURANCE_OPTIONS,
   getInsuranceDetailed,
+  getReferenceDate,
   InsuranceDetail,
   TaxBreakdownItem,
 } from './taxCalculator';
@@ -154,7 +155,7 @@ export interface ForeignerTaxInput {
   dependents: number;
 
   // Năm tính thuế
-  taxYear: 2025 | 2026;
+  taxYear: 2025 | 2026 | 2027;
 }
 
 export interface ForeignerTaxResult {
@@ -351,7 +352,7 @@ function calculateResidentTax(input: ForeignerTaxInput): ForeignerTaxResult {
 
   // Xác định luật áp dụng
   // Note: Từ 01/01/2026, luật mới áp dụng cho toàn bộ năm đối với thu nhập tiền lương, tiền công
-  const useNewLaw = taxYear === 2026;
+  const useNewLaw = taxYear >= 2026;
   const brackets = useNewLaw ? NEW_TAX_BRACKETS : OLD_TAX_BRACKETS;
   const deductions = useNewLaw ? NEW_DEDUCTIONS : OLD_DEDUCTIONS;
 
@@ -365,7 +366,7 @@ function calculateResidentTax(input: ForeignerTaxInput): ForeignerTaxResult {
   let insuranceDeduction = 0;
 
   if (hasVietnameseInsurance) {
-    insuranceDetail = getInsuranceDetailed(grossIncome, region, insuranceOptions);
+    insuranceDetail = getInsuranceDetailed(grossIncome, region, insuranceOptions, getReferenceDate(taxYear));
     insuranceDeduction = insuranceDetail.total;
   }
 
@@ -408,7 +409,7 @@ function calculateResidentTax(input: ForeignerTaxInput): ForeignerTaxResult {
   let taxUnderNewLaw: number | undefined;
   let savings: number | undefined;
 
-  if (taxYear === 2026) {
+  if (taxYear >= 2026) {
     // Tính với luật cũ
     const oldTaxableIncome = Math.max(0, totalTaxableIncome - insuranceDeduction - OLD_DEDUCTIONS.personal - dependents * OLD_DEDUCTIONS.dependent);
     taxUnderOldLaw = 0;

@@ -1,6 +1,6 @@
 'use client';
 
-import { formatCurrency, INSURANCE_RATES, EMPLOYER_INSURANCE_RATES, getMaxSocialInsuranceSalary, getMaxUnemploymentInsuranceSalary, getInsuranceDetailed, calculateEmployerInsurance, RegionType, getRegionalMinimumWages, InsuranceOptions, DEFAULT_INSURANCE_OPTIONS } from '@/lib/taxCalculator';
+import { formatCurrency, INSURANCE_RATES, getEmployerInsuranceRates, getMaxSocialInsuranceSalary, getMaxUnemploymentInsuranceSalary, getInsuranceDetailed, calculateEmployerInsurance, RegionType, getRegionalMinimumWages, InsuranceOptions, DEFAULT_INSURANCE_OPTIONS } from '@/lib/taxCalculator';
 
 interface InsuranceBreakdownProps {
   grossIncome: number;
@@ -40,12 +40,13 @@ export default function InsuranceBreakdown({ grossIncome, region = 1, insuranceO
   } = calculateEmployerInsurance(insuranceBaseSalary, region, insuranceOptions, false, currentDate);
 
   // Tỷ lệ theo các loại bảo hiểm đang bật
+  const employerRates = getEmployerInsuranceRates(currentDate);
   const employeeRate = (insuranceOptions.bhxh ? INSURANCE_RATES.socialInsurance : 0)
     + (insuranceOptions.bhyt ? INSURANCE_RATES.healthInsurance : 0)
     + (insuranceOptions.bhtn ? INSURANCE_RATES.unemploymentInsurance : 0);
-  const companyRate = (insuranceOptions.bhxh ? EMPLOYER_INSURANCE_RATES.socialInsurance : 0)
-    + (insuranceOptions.bhyt ? EMPLOYER_INSURANCE_RATES.healthInsurance : 0)
-    + (insuranceOptions.bhtn ? EMPLOYER_INSURANCE_RATES.unemploymentInsurance : 0);
+  const companyRate = (insuranceOptions.bhxh ? employerRates.socialInsurance : 0)
+    + (insuranceOptions.bhyt ? employerRates.healthInsurance : 0)
+    + (insuranceOptions.bhtn ? employerRates.unemploymentInsurance : 0);
   const totalRate = employeeRate + companyRate;
 
   return (
@@ -132,15 +133,15 @@ export default function InsuranceBreakdown({ grossIncome, region = 1, insuranceO
           </h4>
           <div className="space-y-3">
             <div className={`flex justify-between text-sm ${!insuranceOptions.bhxh ? 'opacity-40 line-through' : ''}`}>
-              <span className="text-gray-600">BHXH ({pct(EMPLOYER_INSURANCE_RATES.socialInsurance)})</span>
+              <span className="text-gray-600">BHXH ({pct(employerRates.socialInsurance)})</span>
               <span className="font-medium">{formatCurrency(companyBhxh)}</span>
             </div>
             <div className={`flex justify-between text-sm ${!insuranceOptions.bhyt ? 'opacity-40 line-through' : ''}`}>
-              <span className="text-gray-600">BHYT ({pct(EMPLOYER_INSURANCE_RATES.healthInsurance)})</span>
+              <span className="text-gray-600">BHYT ({pct(employerRates.healthInsurance)})</span>
               <span className="font-medium">{formatCurrency(companyBhyt)}</span>
             </div>
             <div className={`flex justify-between text-sm ${!insuranceOptions.bhtn ? 'opacity-40 line-through' : ''}`}>
-              <span className="text-gray-600">BHTN ({pct(EMPLOYER_INSURANCE_RATES.unemploymentInsurance)})</span>
+              <span className="text-gray-600">BHTN ({pct(employerRates.unemploymentInsurance)})</span>
               <span className="font-medium">{formatCurrency(companyBhtn)}</span>
             </div>
             <div className="border-t pt-3 flex justify-between">

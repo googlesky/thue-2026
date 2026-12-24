@@ -209,8 +209,8 @@ export default function OvertimeCalculator({
 
   return (
     <div className="card">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="flex-1">
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <div className="flex-1 min-w-[180px]">
           <h2 className="text-xl font-bold text-gray-900">
             Tính lương tăng ca
           </h2>
@@ -231,7 +231,7 @@ export default function OvertimeCalculator({
                 : "bg-gray-100 text-gray-600"
             }`}
           >
-            {useNewLaw ? "2026 (hiện hành)" : "Trước 2026"}
+            {useNewLaw ? "Từ 2026" : "Trước 2026"}
           </button>
         </div>
       </div>

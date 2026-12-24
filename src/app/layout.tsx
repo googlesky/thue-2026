@@ -27,9 +27,9 @@ const plexMono = IBM_Plex_Mono({
 
 const baseUrl = 'https://thue.1devops.io';
 const siteName = 'Tính Thuế TNCN 2026';
-const title = 'Tính Thuế TNCN 2026 | So sánh Luật Thuế Cũ và Mới Việt Nam';
+const title = 'Tính Thuế TNCN 2026, 2027 | So sánh luật nay và sắp đổi';
 const description =
-  'Công cụ tính thuế thu nhập cá nhân Việt Nam miễn phí, cập nhật Luật 109/2025/QH15 và Nghị định 253/2026. So sánh luật cũ (7 bậc) với biểu thuế 5 bậc áp dụng từ 2026. Tính GROSS-NET, quyết toán thuế, thưởng Tết, ESOP.';
+  'Tính thuế TNCN, GROSS-NET, bảo hiểm, hộ kinh doanh, TNDN, tiêu thụ đặc biệt, trước bạ. So sánh mức đang áp dụng với mức từ 2027. Miễn phí, không cần đăng ký.';
 
 export const metadata: Metadata = {
   // Basic metadata
@@ -42,6 +42,9 @@ export const metadata: Metadata = {
     'thuế TNCN',
     'thuế thu nhập cá nhân',
     'tính thuế 2026',
+    'tính thuế 2027',
+    'thay đổi thuế 2027',
+    'lương tối thiểu vùng 2027',
     'luật thuế mới',
     'thuế Việt Nam',
     'GROSS NET',
@@ -65,6 +68,13 @@ export const metadata: Metadata = {
     'thuế chuyển nhượng cổ phần',
     'thuế lương hưu',
     'tính lương tăng ca',
+    'thuế hộ kinh doanh',
+    'thuế thu nhập doanh nghiệp',
+    'thuế tiêu thụ đặc biệt',
+    'lệ phí trước bạ ô tô',
+    'thuế đất phi nông nghiệp',
+    'thuế nhập khẩu',
+    'thuế bảo vệ môi trường xăng',
   ],
   authors: [{ name: '1DevOps' }],
   creator: '1DevOps',
@@ -89,7 +99,7 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'Tính Thuế TNCN 2026 - So sánh Luật Thuế Cũ và Mới',
+        alt: 'Tính Thuế TNCN 2026, so sánh luật thuế cũ và mới',
         type: 'image/png',
       },
     ],
@@ -179,14 +189,8 @@ const jsonLd = {
   },
   inLanguage: 'vi-VN',
   isAccessibleForFree: true,
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '4.8',
-    ratingCount: '150',
-    bestRating: '5',
-    worstRating: '1',
-  },
   featureList: [
+    'So sánh thuế, bảo hiểm hiện nay với mức từ 2027',
     'Tính thuế TNCN theo luật cũ và mới',
     'Quy đổi lương GROSS - NET',
     'Tính lương tăng ca',
@@ -197,6 +201,12 @@ const jsonLd = {
     'Tra cứu biểu thuế lũy tiến',
     'Tra cứu bảo hiểm xã hội',
     'Tính thuế người nước ngoài (Expatriate Tax)',
+    'Tính thuế hộ kinh doanh, cho thuê nhà',
+    'Tính thuế thu nhập doanh nghiệp',
+    'Tính thuế tiêu thụ đặc biệt theo lộ trình đến 2031',
+    'Tính lệ phí trước bạ nhà đất, ô tô, xe máy',
+    'Tính thuế đất phi nông nghiệp',
+    'Tính thuế nhập khẩu, thuế bảo vệ môi trường, thuế GTGT',
     'Hiệp định tránh đánh thuế hai lần',
     'Ước tính lương hưu BHXH',
   ],
@@ -270,6 +280,14 @@ export default function RootLayout({
                 },
                 {
                   '@type': 'Question',
+                  name: 'Từ 01/01/2027 thuế và bảo hiểm thay đổi gì?',
+                  acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: 'Biểu thuế lương 5 bậc và giảm trừ gia cảnh giữ nguyên. Lương tối thiểu vùng I tăng từ 5,31 lên 5,7 triệu đồng, kéo trần đóng bảo hiểm thất nghiệp từ 106,2 lên 114 triệu đồng/tháng. GTGT đang giảm còn 8% trở lại 10%; thuế tiêu thụ đặc biệt bia, rượu mạnh từ 65% lên 70%; thuế bảo vệ môi trường xăng từ 0 lên 4.000 đồng/lít. Hộ kinh doanh, doanh nghiệp có doanh thu đến 10 tỷ đồng/năm được chọn nộp thuế thu nhập theo tỷ lệ % doanh thu và tiếp tục được giảm 30% thuế thu nhập trong kỳ 2027.',
+                  },
+                },
+                {
+                  '@type': 'Question',
                   name: 'Khi nào luật thuế TNCN mới có hiệu lực?',
                   acceptedAnswer: {
                     '@type': 'Answer',
@@ -297,7 +315,7 @@ export default function RootLayout({
                   name: 'Làm sao để tối ưu thuế thưởng Tết?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Sử dụng Bonus Calculator để tính thuế thưởng Tết, lương tháng 13. Công cụ này giúp so sánh các phương án tính thuế để tối ưu hóa số tiền thực nhận.',
+                    text: 'Thuế lương tính theo cả năm, nên điều quyết định là thưởng rơi vào năm nào: nhận trong tháng 12 thì tính vào năm đó, nhận sang tháng 1 thì tính vào năm sau. Tab Thưởng Tết tính số tạm khấu trừ của tháng nhận thưởng và thuế sau quyết toán cho từng phương án.',
                   },
                 },
                 {
@@ -319,7 +337,7 @@ export default function RootLayout({
             {/* Skip to main content link for keyboard users */}
             <a
               href="#main-content"
-              className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-blue-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+              className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-offset-2"
             >
               Chuyển đến nội dung chính
             </a>

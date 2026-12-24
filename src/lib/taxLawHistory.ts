@@ -1,6 +1,7 @@
 /**
  * Tax Law History - Timeline and comparison data for Vietnam PIT law changes
  */
+import { LAW_CHANGES, formatViDate } from './lawChanges';
 
 export interface TaxLawMilestone {
   id: string;
@@ -147,6 +148,15 @@ export const TAX_LAW_MILESTONES: TaxLawMilestone[] = [
       'Người phụ thuộc: thu nhập bình quân tháng không quá 3 triệu đồng',
     ],
   },
+  // Các mốc từ 01/11/2026 sinh từ sổ thay đổi (lawChanges.ts), một nguồn với trang chủ
+  ...LAW_CHANGES.filter((g) => g.effective >= '2026-11-01').map((g) => ({
+    id: `change-${g.effective}`,
+    date: formatViDate(g.effective),
+    title: `Thay đổi từ ${formatViDate(g.effective)}`,
+    description: g.note,
+    type: 'effective' as const,
+    changes: g.items.map((i) => `${i.label}: ${i.before} → ${i.after}`),
+  })),
 ];
 
 // Historical tax law periods

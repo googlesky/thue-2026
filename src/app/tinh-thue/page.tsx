@@ -58,6 +58,13 @@ const IncomeSummaryDashboard = lazy(() => import('@/components/IncomeSummaryDash
 const RegionComparison = lazy(() => import('@/components/RegionComparison'));
 const MonthlyPlanner = lazy(() => import('@/components/MonthlyPlanner'));
 const MortgageCalculator = lazy(() => import('@/components/MortgageCalculator').then(m => ({ default: m.MortgageCalculator })));
+const CorporateTax = lazy(() => import('@/components/OtherTaxes/CorporateTax').then(m => ({ default: m.CorporateTax })));
+const ExciseTax = lazy(() => import('@/components/OtherTaxes/ExciseTax').then(m => ({ default: m.ExciseTax })));
+const RegistrationFee = lazy(() => import('@/components/OtherTaxes/RegistrationFee').then(m => ({ default: m.RegistrationFee })));
+const LandTax = lazy(() => import('@/components/OtherTaxes/LandTax').then(m => ({ default: m.LandTax })));
+const ImportTax = lazy(() => import('@/components/OtherTaxes/ImportTax').then(m => ({ default: m.ImportTax })));
+const EnvironmentTax = lazy(() => import('@/components/OtherTaxes/EnvironmentTax').then(m => ({ default: m.EnvironmentTax })));
+const TaxChangesOverview = lazy(() => import('@/components/TaxChangesOverview/TaxChangesOverview'));
 import Footer from '@/components/Footer';
 import {
   calculateNewTax,
@@ -155,20 +162,11 @@ function toTaxInput(state: SharedTaxState): TaxInputType {
   };
 }
 
-// Valid tab types for hash navigation
-const VALID_TABS: TabType[] = [
-  'calculator', 'gross-net', 'overtime', 'annual-settlement',
-  'bonus-calculator', 'esop-calculator', 'foreigner-tax', 'securities', 'rental',
-  'household-business', 'real-estate', 'vat', 'withholding-tax', 'multi-source-income',
-  'tax-treaty', 'couple-optimizer', 'pension', 'employer-cost', 'freelancer',
-  'salary-compare', 'yearly', 'insurance', 'other-income', 'table', 'tax-history',
-  'tax-calendar', 'salary-slip', 'exemption-checker', 'late-payment', 'business-form', 'severance',
-  'tax-document', 'content-creator', 'crypto-tax', 'gold-tax', 'special-income', 'tax-deadline', 'income-summary',
-  'region-compare', 'monthly-planner', 'mua-nha'
-];
-
 // Flatten all tabs from TAB_GROUPS for keyboard navigation
 const ALL_TABS = TAB_GROUPS.flatMap(group => group.tabs);
+
+// Valid tab types for hash navigation
+const VALID_TABS: TabType[] = ALL_TABS.map(tab => tab.id);
 
 export default function Home() {
   // Next.js hook for navigation tracking
@@ -568,10 +566,10 @@ export default function Home() {
             {/* Title Section */}
             <div>
               <p className="font-data text-[11px] font-semibold tracking-[0.08em] uppercase text-primary-300 mb-2">
-                Luật 109/2025/QH15 · 5 bậc · kỳ thuế 2026
+                Quy định hiện hành · đã có mức 2027
               </p>
               <h1 className="text-2xl sm:text-3xl font-bold text-white">
-                Tính thuế TNCN 2026
+                Tính thuế, bảo hiểm và lương
               </h1>
             </div>
 
@@ -590,9 +588,9 @@ export default function Home() {
               </button>
               <button
                 onClick={() => setIsLawInfoOpen(true)}
-                aria-label="Xem thông tin luật thuế 2026"
+                aria-label="Xem thông tin luật thuế"
                 className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-                title="Thông tin luật thuế 2026"
+                title="Thông tin luật thuế"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -998,6 +996,14 @@ export default function Home() {
           </div>
         )}
 
+        {activeTab === 'tax-changes' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <TaxChangesOverview />
+            </Suspense>
+          </div>
+        )}
+
         {activeTab === 'tax-history' && (
           <div className="mb-8">
             <Suspense fallback={<TabLoadingSkeleton />}>
@@ -1065,7 +1071,6 @@ export default function Home() {
             <Suspense fallback={<TabLoadingSkeleton />}>
               <TaxDocumentGenerator
                 sharedState={sharedState}
-                taxResult={newResult}
               />
             </Suspense>
           </div>
@@ -1110,6 +1115,54 @@ export default function Home() {
                 tabState={monthlyPlannerState}
                 onTabStateChange={setMonthlyPlannerState}
               />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'corporate-tax' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <CorporateTax />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'excise-tax' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <ExciseTax />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'registration-fee' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <RegistrationFee />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'land-tax' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <LandTax />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'import-tax' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <ImportTax />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'environment-tax' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <EnvironmentTax />
             </Suspense>
           </div>
         )}

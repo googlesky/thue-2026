@@ -33,7 +33,7 @@ export default function ShareSection({ snapshot }: ShareSectionProps) {
       try {
         const grossIncome = snapshot.sharedState?.grossIncome ?? snapshot.state?.grossIncome ?? 0;
         await navigator.share({
-          title: 'Tính thuế TNCN 2026',
+          title: 'Tính thuế, bảo hiểm và lương',
           text: `Tính thuế với thu nhập ${new Intl.NumberFormat('vi-VN').format(grossIncome)} VND`,
           url: shareURL,
         });

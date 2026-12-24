@@ -17,7 +17,7 @@ import {
   EDUCATION_DEDUCTION_CAP,
   MEDICAL_DEDUCTION_CAP,
 } from './annualSettlementCalculator';
-import { annualDeadline, quarterDeadline } from './taxDeadlines';
+import { annualDeadline, quarterDeadline, tentativeNote } from './taxDeadlines';
 
 // =============================================================================
 // TYPES
@@ -56,6 +56,7 @@ export interface DocumentInput {
   };
   personalInfo: PersonalInfo;
   monthlyResult: TaxResult;     // Kết quả thuế 1 tháng theo luật của năm tính thuế
+  periodResults?: TaxResult[];  // Kết quả từng tháng của kỳ (trần bảo hiểm đổi giữa năm); thiếu = monthlyResult lặp lại
   numberOfDependents: number;
   taxPaid: number;              // Thuế đã khấu trừ/tạm nộp trong cả kỳ
   medicalExpenses?: number;     // Chi y tế cả năm (chỉ tờ khai quyết toán từ năm 2026)
@@ -134,7 +135,7 @@ export const DOCUMENT_TYPE_INFO: Record<DocumentType, {
 };
 
 const ESTIMATE_NOTE = (months: number) =>
-  months === 1 ? '' : `Số liệu kỳ ước tính = số liệu 1 tháng × ${months} (giả định thu nhập đều các tháng).`;
+  months === 1 ? '' : `Số liệu kỳ ước tính từ thu nhập 1 tháng × ${months} (giả định thu nhập đều các tháng, bảo hiểm theo trần của từng tháng).`;
 
 // =============================================================================
 // HELPER FUNCTIONS
@@ -182,29 +183,29 @@ function getPeriodLabel(input: DocumentInput): string {
  */
 export function getPeriodFigures(input: DocumentInput) {
   const months = DOCUMENT_TYPE_INFO[input.type].months;
-  const r = input.monthlyResult;
+  const results = input.periodResults ?? Array<TaxResult>(months).fill(input.monthlyResult);
+  const total = (pick: (r: TaxResult) => number) => results.reduce((sum, r) => sum + pick(r), 0);
   const law = input.period.year >= 2026 ? 'new' : 'old';
-  const allowances = r.allowancesBreakdown;
 
-  const gross = r.grossIncome * months;
-  const exemptAllowances = (allowances?.taxExempt ?? 0) * months;
-  const taxableAllowances = (allowances?.taxable ?? 0) * months;
+  const gross = total((r) => r.grossIncome);
+  const exemptAllowances = total((r) => r.allowancesBreakdown?.taxExempt ?? 0);
+  const taxableAllowances = total((r) => r.allowancesBreakdown?.taxable ?? 0);
   const taxableIncome = gross + taxableAllowances;
-  const personal = r.personalDeduction * months;
-  const dependent = r.dependentDeduction * months;
-  const bhxh = r.insuranceDetail.bhxh * months;
-  const bhyt = r.insuranceDetail.bhyt * months;
-  const bhtn = r.insuranceDetail.bhtn * months;
-  const insurance = r.insuranceDeduction * months;
-  const other = r.otherDeductions * months;
+  const personal = total((r) => r.personalDeduction);
+  const dependent = total((r) => r.dependentDeduction);
+  const bhxh = total((r) => r.insuranceDetail.bhxh);
+  const bhyt = total((r) => r.insuranceDetail.bhyt);
+  const bhtn = total((r) => r.insuranceDetail.bhtn);
+  const insurance = total((r) => r.insuranceDeduction);
+  const other = total((r) => r.otherDeductions);
   // Giảm trừ y tế, giáo dục (NĐ 253/2026 Điều 49.2): chỉ khi tự quyết toán từ kỳ tính thuế 2026
   const medicalEducation = input.type === 'annual_settlement' && law === 'new'
     ? Math.min(input.medicalExpenses ?? 0, MEDICAL_DEDUCTION_CAP) + Math.min(input.educationExpenses ?? 0, EDUCATION_DEDUCTION_CAP)
     : 0;
   const totalDeductions = personal + dependent + insurance + other + medicalEducation;
   const assessableIncome = Math.max(0, taxableIncome - totalDeductions);
-  // Kỳ năm: biểu thuế năm; kỳ quý: thuế tháng × 3
-  const taxAmount = months === 12 ? calculateAnnualTax(assessableIncome, law) : r.taxAmount * months;
+  // Kỳ năm: biểu thuế năm; kỳ quý: cộng thuế ba tháng
+  const taxAmount = months === 12 ? calculateAnnualTax(assessableIncome, law) : total((r) => r.taxAmount);
   const totalIncome = gross + exemptAllowances + taxableAllowances;
 
   return {
@@ -337,7 +338,7 @@ function generateQuarterlyDeclaration(input: DocumentInput): DocumentOutput {
         rows: [
           { label: 'Kỳ tính thuế', value: getPeriodLabel(input), format: 'text' },
           { label: 'Mẫu tờ khai', value: DOCUMENT_TYPE_INFO.quarterly_declaration.formCode, format: 'text' },
-          { label: 'Hạn nộp', value: formatDate(quarterDeadline(period.year, quarter)), format: 'text' },
+          { label: 'Hạn nộp', value: formatDate(quarterDeadline(period.year, quarter)) + tentativeNote(quarterDeadline(period.year, quarter)), format: 'text' },
           { label: 'Người nộp thuế', value: personalInfo.fullName || '(Chưa nhập)', format: 'text' },
           { label: 'MST', value: personalInfo.taxCode || '(Chưa có)', format: 'text' },
         ],
@@ -409,7 +410,7 @@ function generateAnnualSettlement(input: DocumentInput): DocumentOutput {
         ],
       },
     ],
-    legalNote: `Bản tham khảo rút gọn theo mẫu 02/QTT-TNCN (TT 89/2026/TT-BTC), số hiệu chỉ tiêu có thể khác mẫu chính thức. Hạn cá nhân tự quyết toán năm ${period.year}: ${formatDate(annualDeadline(period.year, 'individual'))} (ngày cuối cùng của tháng 4 năm sau, NĐ 252/2026/NĐ-CP Điều 10.5.c). Chênh lệch từ 50.000đ trở xuống: phải nộp thêm thì được miễn, nộp thừa thì bù trừ kỳ sau. ${ESTIMATE_NOTE(f.months)} Quyết toán chính thức tại thuedientu.gdt.gov.vn hoặc ứng dụng eTax Mobile.`,
+    legalNote: `Bản tham khảo rút gọn theo mẫu 02/QTT-TNCN (TT 89/2026/TT-BTC), số hiệu chỉ tiêu có thể khác mẫu chính thức. Hạn cá nhân tự quyết toán năm ${period.year}: ${formatDate(annualDeadline(period.year, 'individual'))}${tentativeNote(annualDeadline(period.year, 'individual'))} (ngày cuối cùng của tháng 4 năm sau, NĐ 252/2026/NĐ-CP Điều 10.5.c). Chênh lệch từ 50.000đ trở xuống: phải nộp thêm thì được miễn, nộp thừa thì bù trừ kỳ sau. ${ESTIMATE_NOTE(f.months)} Quyết toán chính thức tại thuedientu.gdt.gov.vn hoặc ứng dụng eTax Mobile.`,
   };
 }
 
