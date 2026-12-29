@@ -76,7 +76,7 @@ const FULL_MONTH_NAMES = [
 // Info icon component for tooltips
 function InfoIcon() {
   return (
-    <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-gray-500 hover:text-gray-700 cursor-help rounded-full hover:bg-gray-100 transition-colors">
+    <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-primary-400 hover:text-primary-600 cursor-help rounded-full hover:bg-primary-50 transition-colors">
       <svg
         className="w-4 h-4"
         fill="none"
@@ -398,16 +398,16 @@ export default function AnnualSettlement({
       <div className="card">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-1">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg flex-shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary-700 flex items-center justify-center shadow-lg flex-shrink-0">
               <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
               </svg>
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-primary-700">
                 Quyết toán thuế năm
               </h2>
-              <p className="text-xs sm:text-sm text-gray-500">
+              <p className="text-xs sm:text-sm text-primary-400">
                 Tính thuế phải nộp hoặc được hoàn khi quyết toán
               </p>
             </div>
@@ -426,7 +426,7 @@ export default function AnnualSettlement({
                   className={`px-3 sm:px-4 py-2.5 sm:py-2 min-h-[44px] rounded-lg font-medium text-sm sm:text-base transition-all ${
                     year === y
                       ? "bg-primary-600 text-white"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      : "bg-primary-50 text-primary-500 hover:bg-primary-100"
                   }`}
                 >
                   {y}
@@ -438,7 +438,7 @@ export default function AnnualSettlement({
 
         {/* Year info */}
         {isNewLaw && (
-          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800 space-y-1">
+          <div className="mt-4 p-3 bg-primary-50 border border-primary-200 rounded-lg text-sm text-primary-600 space-y-1">
             <p>
               <strong>Năm {year}:</strong> biểu thuế 5 bậc, giảm trừ bản thân 15,5 triệu/tháng,
               người phụ thuộc 6,2 triệu/tháng cho cả 12 tháng{year === 2026 && " (NĐ 253/2026/NĐ-CP Điều 69)"}.
@@ -469,13 +469,13 @@ export default function AnnualSettlement({
         {/* Left column - Input */}
         <div className="space-y-6">
           {inputWarning && (
-            <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <div className="text-xs text-primary-700 bg-seal/5 border border-seal/20 rounded-lg px-3 py-2">
               {inputWarning}
             </div>
           )}
           {/* Income input */}
           <div className="card">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+            <h3 className="text-lg font-semibold text-primary-700 mb-4">
               Thu nhập
             </h3>
 
@@ -515,7 +515,7 @@ export default function AnnualSettlement({
 
             {useAverageSalary ? (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Lương GROSS trung bình/tháng
                 </label>
                 <input
@@ -530,7 +530,7 @@ export default function AnnualSettlement({
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-gray-500">
+                    <tr className="text-left text-primary-400">
                       <th className="py-2 pr-2">Tháng</th>
                       <th className="py-2 px-2">Lương GROSS</th>
                       <th className="py-2 px-2">Thưởng</th>
@@ -541,7 +541,7 @@ export default function AnnualSettlement({
                     {monthlyIncome.map((entry) => (
                       <tr
                         key={entry.month}
-                        className="border-t border-gray-100"
+                        className="border-t border-line"
                       >
                         <td className="py-2 pr-2 font-medium">
                           {MONTH_NAMES[entry.month - 1]}
@@ -560,7 +560,7 @@ export default function AnnualSettlement({
                                 ),
                               )
                             }
-                            className="w-full px-2 py-1 border border-gray-200 rounded text-right"
+                            className="w-full px-2 py-1 border border-line rounded text-right"
                           />
                         </td>
                         <td className="py-2 px-2">
@@ -577,7 +577,7 @@ export default function AnnualSettlement({
                                 ),
                               )
                             }
-                            className="w-full px-2 py-1 border border-gray-200 rounded text-right"
+                            className="w-full px-2 py-1 border border-line rounded text-right"
                           />
                         </td>
                         <td className="py-2 pl-2">
@@ -594,7 +594,7 @@ export default function AnnualSettlement({
                                 ),
                               )
                             }
-                            className="w-full px-2 py-1 border border-gray-200 rounded text-right"
+                            className="w-full px-2 py-1 border border-line rounded text-right"
                           />
                         </td>
                       </tr>
@@ -609,7 +609,7 @@ export default function AnnualSettlement({
           <div className="card">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-semibold text-gray-800">
+                <h3 className="text-lg font-semibold text-primary-700">
                   Người phụ thuộc
                 </h3>
                 <Tooltip content={`NPT được giảm trừ theo từng tháng đăng ký; thu nhập bình quân tháng không quá ${isNewLaw ? formatNumber(DEPENDENT_INCOME_LIMIT / 1_000_000) : 1} triệu đồng`}>
@@ -625,7 +625,7 @@ export default function AnnualSettlement({
             </div>
 
             {dependents.length === 0 ? (
-              <p className="text-sm text-gray-500 italic">
+              <p className="text-sm text-primary-400 italic">
                 Chưa có người phụ thuộc
               </p>
             ) : (
@@ -633,7 +633,7 @@ export default function AnnualSettlement({
                 {dependents.map((dep) => (
                   <div
                     key={dep.id}
-                    className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 bg-gray-50 rounded-lg"
+                    className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 p-3 bg-primary-50 rounded-lg"
                   >
                     <div className="flex items-center gap-2 flex-1">
                       <input
@@ -642,12 +642,12 @@ export default function AnnualSettlement({
                         onChange={(e) =>
                           updateDependent(dep.id, { name: e.target.value })
                         }
-                        className="flex-1 px-2 py-1 border border-gray-200 rounded text-sm"
+                        className="flex-1 px-2 py-1 border border-line rounded text-sm"
                         placeholder="Tên NPT"
                       />
                       <button
                         onClick={() => removeDependent(dep.id)}
-                        className="p-1 text-red-500 hover:bg-red-50 rounded sm:hidden"
+                        className="p-1 text-seal hover:bg-seal/5 rounded sm:hidden"
                       >
                         <svg
                           className="w-5 h-5"
@@ -665,7 +665,7 @@ export default function AnnualSettlement({
                       </button>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="text-gray-500">Từ</span>
+                      <span className="text-primary-400">Từ</span>
                       <select
                         value={dep.fromMonth}
                         onChange={(e) =>
@@ -673,7 +673,7 @@ export default function AnnualSettlement({
                             fromMonth: Number(e.target.value),
                           })
                         }
-                        className="px-2 py-1 border border-gray-200 rounded"
+                        className="px-2 py-1 border border-line rounded"
                       >
                         {MONTH_NAMES.map((name, i) => (
                           <option key={i} value={i + 1}>
@@ -681,7 +681,7 @@ export default function AnnualSettlement({
                           </option>
                         ))}
                       </select>
-                      <span className="text-gray-500">đến</span>
+                      <span className="text-primary-400">đến</span>
                       <select
                         value={dep.toMonth}
                         onChange={(e) =>
@@ -689,7 +689,7 @@ export default function AnnualSettlement({
                             toMonth: Number(e.target.value),
                           })
                         }
-                        className="px-2 py-1 border border-gray-200 rounded"
+                        className="px-2 py-1 border border-line rounded"
                       >
                         {MONTH_NAMES.map((name, i) => (
                           <option key={i} value={i + 1}>
@@ -700,7 +700,7 @@ export default function AnnualSettlement({
                     </div>
                     <button
                       onClick={() => removeDependent(dep.id)}
-                      className="hidden sm:block p-1 text-red-500 hover:bg-red-50 rounded"
+                      className="hidden sm:block p-1 text-seal hover:bg-seal/5 rounded"
                     >
                       <svg
                         className="w-5 h-5"
@@ -724,12 +724,12 @@ export default function AnnualSettlement({
 
           {/* Other deductions */}
           <div className="card">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+            <h3 className="text-lg font-semibold text-primary-700 mb-4">
               Giảm trừ khác
             </h3>
             <div className="space-y-4">
               <div>
-                <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+                <label className="flex items-center gap-2 text-sm font-medium text-primary-600 mb-1">
                   <span>Từ thiện, nhân đạo (VND/năm)</span>
                   <Tooltip content="Khoản đóng góp được giảm trừ không giới hạn">
                     <InfoIcon />
@@ -751,7 +751,7 @@ export default function AnnualSettlement({
                 />
               </div>
               <div>
-                <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+                <label className="flex items-center gap-2 text-sm font-medium text-primary-600 mb-1">
                   <span>
                     {isNewLaw
                       ? "Hưu trí bổ sung, tự nguyện, BH nhân thọ"
@@ -786,7 +786,7 @@ export default function AnnualSettlement({
               {isNewLaw && (
                 <>
                   <div>
-                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+                    <label className="flex items-center gap-2 text-sm font-medium text-primary-600 mb-1">
                       <span>Chi khám chữa bệnh (VND/năm, tối đa {formatNumber(MEDICAL_DEDUCTION_CAP / 1_000_000)} triệu)</span>
                       <Tooltip content="Khám, chữa bệnh tại cơ sở y tế trong nước thuộc danh mục BHYT chi trả, cho bản thân và người phụ thuộc; cần hóa đơn và bảng kê chi phí (NĐ 253/2026 Điều 49.2.a)">
                         <InfoIcon />
@@ -808,7 +808,7 @@ export default function AnnualSettlement({
                     />
                   </div>
                   <div>
-                    <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+                    <label className="flex items-center gap-2 text-sm font-medium text-primary-600 mb-1">
                       <span>Học phí, đào tạo (VND/năm, tối đa {formatNumber(EDUCATION_DEDUCTION_CAP / 1_000_000)} triệu)</span>
                       <Tooltip content="Học phí mầm non, phổ thông, giáo dục nghề nghiệp, đại học và kỹ năng chuyên môn tại cơ sở trong nước, cho bản thân và người phụ thuộc (NĐ 253/2026 Điều 49.2.b)">
                         <InfoIcon />
@@ -830,7 +830,7 @@ export default function AnnualSettlement({
                     />
                   </div>
                   {charitableContributions + medicalExpenses + educationExpenses > 0 && (
-                    <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                    <p className="text-xs text-primary-700 bg-seal/5 border border-seal/20 rounded-lg px-3 py-2">
                       Muốn trừ chi y tế, học phí thì phải tự quyết toán, không ủy quyền; theo câu chữ NĐ 253/2026 Điều 51.3, khoản từ thiện (Điều 49) cũng có thể phải tự quyết toán
                       cho tổ chức trả thu nhập (Điều 51.3). Cần hóa đơn, chứng từ ghi tên người nộp thuế hoặc người phụ
                       thuộc; chi y tế, học phí không được chi trả từ nguồn khác (BHYT, tài trợ...).
@@ -845,7 +845,7 @@ export default function AnnualSettlement({
           <div className="card">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-semibold text-gray-800">
+                <h3 className="text-lg font-semibold text-primary-700">
                   Thuế đã tạm nộp
                 </h3>
                 <Tooltip content="Tổng thuế khấu trừ hàng tháng, so sánh với thuế thực tế cả năm">
@@ -862,7 +862,7 @@ export default function AnnualSettlement({
                   }}
                   className="w-4 h-4 text-primary-600 rounded"
                 />
-                <span className="text-sm text-gray-600">Nhập thủ công</span>
+                <span className="text-sm text-primary-500">Nhập thủ công</span>
                 <Tooltip content="Nhập tổng thuế đã nộp thay vì tính từ bảng chi tiết">
                   <InfoIcon />
                 </Tooltip>
@@ -871,7 +871,7 @@ export default function AnnualSettlement({
 
             {manualTaxPaidMode ? (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Tổng thuế đã tạm nộp cả năm
                 </label>
                 <input
@@ -890,9 +890,9 @@ export default function AnnualSettlement({
                 />
               </div>
             ) : (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-primary-400">
                 Tự động tính từ thuế khấu trừ hàng tháng:{" "}
-                <span className="font-medium text-gray-700">
+                <span className="font-medium text-primary-600">
                   {formatCurrency(
                     monthlyIncome.reduce((sum, m) => sum + m.taxPaid, 0),
                   )}
@@ -908,7 +908,7 @@ export default function AnnualSettlement({
             <>
               {/* Summary */}
               <div className="card">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                <h3 className="text-lg font-semibold text-primary-700 mb-4">
                   Kết quả quyết toán
                 </h3>
 
@@ -916,14 +916,14 @@ export default function AnnualSettlement({
                   {/* Income summary */}
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Tổng thu nhập GROSS</span>
+                      <span className="text-primary-500">Tổng thu nhập GROSS</span>
                       <span className="font-medium">
                         {formatCurrency(result.totalGrossIncome)}
                       </span>
                     </div>
                     {result.totalBonusIncome > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-gray-600">Thưởng</span>
+                        <span className="text-primary-500">Thưởng</span>
                         <span className="font-medium">
                           {formatCurrency(result.totalBonusIncome)}
                         </span>
@@ -938,24 +938,24 @@ export default function AnnualSettlement({
                   {/* Deductions */}
                   <div className="space-y-2 text-sm border-t pt-4">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Giảm trừ bản thân</span>
-                      <span className="font-medium text-red-600">
+                      <span className="text-primary-500">Giảm trừ bản thân</span>
+                      <span className="font-medium text-seal">
                         -{formatCurrency(result.totalPersonalDeduction)}
                       </span>
                     </div>
                     {result.totalDependentDeduction > 0 && (
                       <div className="flex justify-between">
-                        <span className="text-gray-600">
+                        <span className="text-primary-500">
                           Giảm trừ người phụ thuộc
                         </span>
-                        <span className="font-medium text-red-600">
+                        <span className="font-medium text-seal">
                           -{formatCurrency(result.totalDependentDeduction)}
                         </span>
                       </div>
                     )}
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Bảo hiểm bắt buộc</span>
-                      <span className="font-medium text-red-600">
+                      <span className="text-primary-500">Bảo hiểm bắt buộc</span>
+                      <span className="font-medium text-seal">
                         -{formatCurrency(result.totalInsuranceDeduction)}
                       </span>
                     </div>
@@ -968,15 +968,15 @@ export default function AnnualSettlement({
                       .filter((row) => row.value > 0)
                       .map((row) => (
                         <div key={row.label} className="flex justify-between gap-3">
-                          <span className="text-gray-600">{row.label}</span>
-                          <span className="font-medium text-red-600">
+                          <span className="text-primary-500">{row.label}</span>
+                          <span className="font-medium text-seal">
                             -{formatCurrency(row.value)}
                           </span>
                         </div>
                       ))}
                     <div className="flex justify-between font-medium border-t pt-2">
                       <span>Tổng giảm trừ</span>
-                      <span className="text-red-600">
+                      <span className="text-seal">
                         -{formatCurrency(result.totalDeductions)}
                       </span>
                     </div>
@@ -1001,7 +1001,7 @@ export default function AnnualSettlement({
                   {/* Comparison */}
                   <div className="space-y-2 text-sm border-t pt-4">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Thuế đã tạm nộp</span>
+                      <span className="text-primary-500">Thuế đã tạm nộp</span>
                       <span className="font-medium">
                         {formatCurrency(result.totalTaxPaid)}
                       </span>
@@ -1012,14 +1012,14 @@ export default function AnnualSettlement({
                   <div
                     className={`p-4 rounded-lg ${
                       result.settlementType === "pay"
-                        ? "bg-red-50 border border-red-200"
+                        ? "bg-seal/5 border border-seal/30"
                         : result.settlementType === "refund"
-                          ? "bg-green-50 border border-green-200"
-                          : "bg-gray-50 border border-gray-200"
+                          ? "bg-rise/5 border border-rise/30"
+                          : "bg-primary-50 border border-line"
                     }`}
                   >
                     <div className="text-center">
-                      <div className="text-sm text-gray-600 mb-1">
+                      <div className="text-sm text-primary-500 mb-1">
                         {result.settlementType === "pay"
                           ? "Số thuế còn phải nộp thêm"
                           : result.settlementType === "refund"
@@ -1029,10 +1029,10 @@ export default function AnnualSettlement({
                       <div
                         className={`text-2xl font-bold ${
                           result.settlementType === "pay"
-                            ? "text-red-600"
+                            ? "text-seal"
                             : result.settlementType === "refund"
-                              ? "text-green-600"
-                              : "text-gray-600"
+                              ? "text-rise"
+                              : "text-primary-500"
                         }`}
                       >
                         {result.settlementType === "even"
@@ -1040,14 +1040,14 @@ export default function AnnualSettlement({
                           : formatCurrency(Math.abs(result.difference))}
                       </div>
                       {result.isSmallDifference && (
-                        <p className="mt-2 text-xs text-gray-600">
+                        <p className="mt-2 text-xs text-primary-500">
                           {result.settlementType === "pay"
                             ? "Từ 50.000đ trở xuống: được miễn số thuế nộp thêm, nhưng vẫn phải nộp hồ sơ quyết toán để cơ quan thuế xác định miễn (NĐ 252/2026/NĐ-CP Điều 32.2.a, Điều 11)."
                             : "Từ 50.000đ trở xuống: không hoàn, được bù trừ vào kỳ sau (NĐ 252/2026/NĐ-CP Điều 29.4.a)."}
                         </p>
                       )}
                       {result.settlementType === "refund" && !result.isSmallDifference && (
-                        <p className="mt-2 text-xs text-gray-600">
+                        <p className="mt-2 text-xs text-primary-500">
                           Không bắt buộc quyết toán nếu không đề nghị hoàn hoặc bù trừ vào kỳ sau
                           (NĐ 253/2026/NĐ-CP Điều 51.1.a).
                         </p>
@@ -1063,11 +1063,11 @@ export default function AnnualSettlement({
                   onClick={() => setShowMonthlyDetails(!showMonthlyDetails)}
                   className="flex items-center justify-between w-full"
                 >
-                  <h3 className="text-lg font-semibold text-gray-800">
+                  <h3 className="text-lg font-semibold text-primary-700">
                     Chi tiết hàng tháng
                   </h3>
                   <svg
-                    className={`w-5 h-5 text-gray-500 transition-transform ${showMonthlyDetails ? "rotate-180" : ""}`}
+                    className={`w-5 h-5 text-primary-400 transition-transform ${showMonthlyDetails ? "rotate-180" : ""}`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -1085,7 +1085,7 @@ export default function AnnualSettlement({
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-gray-500 border-b">
+                        <tr className="text-left text-primary-400 border-b">
                           <th className="py-2 pr-2">Tháng</th>
                           <th className="py-2 px-2 text-right">GROSS</th>
                           <th className="py-2 px-2 text-right">Giảm trừ</th>
@@ -1097,7 +1097,7 @@ export default function AnnualSettlement({
                         {result.monthlyBreakdown.map((month) => (
                           <tr
                             key={month.month}
-                            className="border-b border-gray-100"
+                            className="border-b border-line"
                           >
                             <td className="py-2 pr-2">
                               <span className="font-medium">
@@ -1107,7 +1107,7 @@ export default function AnnualSettlement({
                             <td className="py-2 px-2 text-right">
                               {formatNumber(month.gross + month.bonus)}
                             </td>
-                            <td className="py-2 px-2 text-right text-red-600">
+                            <td className="py-2 px-2 text-right text-seal">
                               -
                               {formatNumber(
                                 month.insurance +
@@ -1133,12 +1133,12 @@ export default function AnnualSettlement({
                         ))}
                       </tbody>
                       <tfoot>
-                        <tr className="font-medium bg-gray-50">
+                        <tr className="font-medium bg-primary-50">
                           <td className="py-2 pr-2">Tổng</td>
                           <td className="py-2 px-2 text-right">
                             {formatCurrency(result.totalTaxableIncome)}
                           </td>
-                          <td className="py-2 px-2 text-right text-red-600">
+                          <td className="py-2 px-2 text-right text-seal">
                             -{formatCurrency(result.totalDeductions)}
                           </td>
                           <td className="py-2 px-2 text-right">
@@ -1155,11 +1155,11 @@ export default function AnnualSettlement({
               </div>
 
               {/* Settlement info */}
-              <div className="card bg-blue-50 border-blue-200">
-                <h4 className="font-medium text-blue-800 mb-2">
+              <div className="card bg-primary-50 border-primary-200">
+                <h4 className="font-medium text-primary-700 mb-2">
                   Lưu ý về quyết toán thuế
                 </h4>
-                <ul className="text-sm text-blue-700 space-y-1">
+                <ul className="text-sm text-primary-700 space-y-1">
                   <li>
                     • Cá nhân tự quyết toán năm {year}: hạn{" "}
                     <span className="font-data">{formatDate(individualDue)}</span>
@@ -1196,7 +1196,7 @@ export default function AnnualSettlement({
             </>
           ) : (
             <div className="card text-center py-12">
-              <div className="text-gray-500 mb-4">
+              <div className="text-primary-400 mb-4">
                 <svg
                   className="w-16 h-16 mx-auto"
                   fill="none"
@@ -1211,7 +1211,7 @@ export default function AnnualSettlement({
                   />
                 </svg>
               </div>
-              <p className="text-gray-500">
+              <p className="text-primary-400">
                 Nhập thông tin thu nhập để xem kết quả quyết toán
               </p>
             </div>

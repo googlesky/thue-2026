@@ -51,6 +51,9 @@ jobs:
       - name: Build with Next.js
         run: npx next build
 
+      - name: Check export
+        run: node scripts/check-export.mjs
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

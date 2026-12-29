@@ -35,18 +35,18 @@ export interface TaxReminder {
 
 // Color mappings for categories
 export const CATEGORY_COLORS: Record<DeadlineCategory, { bg: string; text: string; border: string }> = {
-  settlement: { bg: 'bg-red-50', text: 'text-red-700', border: 'border-red-200' },
-  declaration: { bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200' },
-  payment: { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
-  registration: { bg: 'bg-green-50', text: 'text-green-700', border: 'border-green-200' },
-  special: { bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' },
+  settlement: { bg: 'bg-primary-100', text: 'text-primary-700', border: 'border-primary-300' },
+  declaration: { bg: 'bg-primary-50', text: 'text-primary-700', border: 'border-primary-200' },
+  payment: { bg: 'bg-primary-50', text: 'text-primary-600', border: 'border-primary-200' },
+  registration: { bg: 'bg-primary-50', text: 'text-primary-500', border: 'border-line' },
+  special: { bg: 'bg-white', text: 'text-primary-700', border: 'border-primary-300' },
 };
 
 // Priority colors
 export const PRIORITY_COLORS: Record<DeadlinePriority, { dot: string; badge: string; text: string }> = {
-  critical: { dot: 'bg-red-500', badge: 'bg-red-100 text-red-700', text: 'text-red-600' },
-  important: { dot: 'bg-amber-500', badge: 'bg-amber-100 text-amber-700', text: 'text-amber-600' },
-  normal: { dot: 'bg-blue-500', badge: 'bg-blue-100 text-blue-700', text: 'text-blue-600' },
+  critical: { dot: 'bg-seal', badge: 'bg-seal/10 text-seal', text: 'text-seal' },
+  important: { dot: 'bg-primary-600', badge: 'bg-seal/10 text-primary-700', text: 'text-primary-700' },
+  normal: { dot: 'bg-primary-300', badge: 'bg-primary-100 text-primary-700', text: 'text-primary-600' },
 };
 
 // Category labels in Vietnamese

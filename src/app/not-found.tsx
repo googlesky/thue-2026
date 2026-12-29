@@ -1,9 +1,10 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { toolPath } from '@/lib/toolPages';
 
 export const metadata: Metadata = {
   title: '404 - Không tìm thấy trang',
-  description: 'Trang bạn đang tìm kiếm không tồn tại. Các công cụ tính thuế TNCN, GROSS-NET, thưởng Tết, so sánh mức thuế nay và 2027.',
+  description: 'Trang bạn đang tìm kiếm không tồn tại. Các công cụ tính thuế TNCN, GROSS-NET, thưởng Tết, so sánh mức thuế 2026 và 2027.',
   robots: {
     index: false,
     follow: true,
@@ -37,12 +38,12 @@ const jsonLd = {
 
 export default function NotFound() {
   const quickLinks = [
-    { href: '/tinh-thue', label: 'Tính thuế TNCN', desc: 'So sánh luật cũ và mới' },
-    { href: '/tinh-thue#gross-net', label: 'GROSS ⇄ NET', desc: 'Chuyển đổi lương' },
-    { href: '/tinh-thue#overtime', label: 'Lương tăng ca', desc: 'Tính OT' },
-    { href: '/tinh-thue#bonus-calculator', label: 'Thưởng Tết', desc: 'Tối ưu thuế thưởng' },
-    { href: '/tinh-thue#tax-changes', label: 'Nay ⇄ 2027', desc: 'Thuế nào sắp đổi' },
-    { href: '/tinh-thue#annual-settlement', label: 'Quyết toán', desc: 'Thuế năm' },
+    { href: toolPath('calculator'), label: 'Tính thuế TNCN', desc: 'So sánh luật cũ và mới' },
+    { href: toolPath('gross-net'), label: 'GROSS ⇄ NET', desc: 'Chuyển đổi lương' },
+    { href: toolPath('overtime'), label: 'Lương tăng ca', desc: 'Tính OT' },
+    { href: toolPath('bonus-calculator'), label: 'Thưởng Tết', desc: 'Tối ưu thuế thưởng' },
+    { href: toolPath('tax-changes'), label: '2026 ⇄ 2027', desc: 'Thuế nào đổi từ 2027' },
+    { href: toolPath('annual-settlement'), label: 'Quyết toán', desc: 'Thuế năm' },
   ];
 
   return (
@@ -96,7 +97,7 @@ export default function NotFound() {
 
           {/* Footer */}
           <p className="mt-12 text-sm text-primary-400">
-            So sánh thuế, bảo hiểm nay và từ 2027
+            So sánh thuế, bảo hiểm 2026 và từ 2027
           </p>
         </div>
       </main>

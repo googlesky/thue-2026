@@ -47,7 +47,7 @@ export function PWAUpdatePrompt() {
 
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-[9998] p-4 rounded-lg shadow-xl bg-white border border-gray-200"
+      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-[9998] p-4 rounded-lg shadow-xl bg-white border border-line"
       role="alertdialog"
       aria-labelledby="pwa-update-title"
       aria-describedby="pwa-update-desc"
@@ -75,13 +75,13 @@ export function PWAUpdatePrompt() {
         <div className="flex-1">
           <h3
             id="pwa-update-title"
-            className="font-semibold text-gray-900"
+            className="font-semibold text-primary-700"
           >
             Có phiên bản mới
           </h3>
           <p
             id="pwa-update-desc"
-            className="mt-1 text-sm text-gray-600"
+            className="mt-1 text-sm text-primary-500"
           >
             Một phiên bản mới của ứng dụng đã sẵn sàng. Cập nhật ngay để có trải nghiệm tốt nhất.
           </p>
@@ -126,7 +126,7 @@ export function PWAUpdatePrompt() {
               type="button"
               onClick={handleDismiss}
               disabled={isUpdating}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100 disabled:opacity-50 transition-colors"
             >
               Để sau
             </button>
@@ -138,11 +138,11 @@ export function PWAUpdatePrompt() {
           type="button"
           onClick={handleDismiss}
           disabled={isUpdating}
-          className="flex-shrink-0 p-1 rounded hover:bg-gray-100 transition-colors"
+          className="flex-shrink-0 p-1 rounded hover:bg-primary-50 transition-colors"
           aria-label="Đóng"
         >
           <svg
-            className="w-5 h-5 text-gray-400"
+            className="w-5 h-5 text-primary-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

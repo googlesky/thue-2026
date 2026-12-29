@@ -106,8 +106,8 @@ export default function ImportExportSection({ onImportSuccess }: ImportExportSec
     <div className="p-4 space-y-4">
       {/* Export section */}
       <div>
-        <h4 className="font-medium text-gray-800 mb-2">Xuất dữ liệu</h4>
-        <p className="text-sm text-gray-600 mb-3">
+        <h4 className="font-medium text-primary-700 mb-2">Xuất dữ liệu</h4>
+        <p className="text-sm text-primary-500 mb-3">
           Lưu tất cả các bản lưu thành file JSON để sao lưu hoặc chuyển sang thiết bị khác.
         </p>
         <button
@@ -127,12 +127,12 @@ export default function ImportExportSection({ onImportSuccess }: ImportExportSec
       </div>
 
       {/* Divider */}
-      <div className="border-t border-gray-200"></div>
+      <div className="border-t border-line"></div>
 
       {/* Import section */}
       <div>
-        <h4 className="font-medium text-gray-800 mb-2">Nhập dữ liệu</h4>
-        <p className="text-sm text-gray-600 mb-3">
+        <h4 className="font-medium text-primary-700 mb-2">Nhập dữ liệu</h4>
+        <p className="text-sm text-primary-500 mb-3">
           Khôi phục các bản lưu từ file JSON đã xuất trước đó.
         </p>
 
@@ -154,11 +154,11 @@ export default function ImportExportSection({ onImportSuccess }: ImportExportSec
           className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
             isDragging
               ? 'border-primary-500 bg-primary-50'
-              : 'border-gray-300 bg-gray-50 hover:bg-gray-100'
+              : 'border-line bg-primary-50 hover:bg-primary-50'
           }`}
         >
           <svg
-            className="w-12 h-12 mx-auto mb-3 text-gray-500"
+            className="w-12 h-12 mx-auto mb-3 text-primary-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -171,13 +171,13 @@ export default function ImportExportSection({ onImportSuccess }: ImportExportSec
               d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
             />
           </svg>
-          <p className="text-sm text-gray-600 mb-2">
+          <p className="text-sm text-primary-500 mb-2">
             Kéo thả file JSON vào đây hoặc
           </p>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg text-sm font-medium transition-colors"
+            className="px-4 py-2 bg-white border border-line hover:bg-primary-50 text-primary-600 rounded-lg text-sm font-medium transition-colors"
           >
             Chọn file
           </button>
@@ -189,8 +189,8 @@ export default function ImportExportSection({ onImportSuccess }: ImportExportSec
             role={importResult.success ? 'status' : 'alert'}
             className={`mt-3 p-3 rounded-lg text-sm ${
               importResult.success
-                ? 'bg-green-50 text-green-800 border border-green-200'
-                : 'bg-red-50 text-red-800 border border-red-200'
+                ? 'bg-rise/5 text-rise border border-rise/30'
+                : 'bg-seal/5 text-seal border border-seal/30'
             }`}
           >
             <div className="flex items-center gap-2">

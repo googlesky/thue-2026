@@ -74,7 +74,7 @@ const TAB_DESCRIPTIONS: Record<TabType, string> = {
   'annual-settlement': 'Quyết toán cuối năm',
   'bonus-calculator': 'Tính thuế thưởng',
   'esop-calculator': 'Thuế cổ phiếu ESOP',
-  'foreigner-tax': 'Expatriate tax VN',
+  'foreigner-tax': 'Người nước ngoài làm ở VN',
   securities: 'Thuế CK, cổ tức, TP',
   rental: 'Thuế cho thuê bất động sản',
   'household-business': 'Thuế hộ kinh doanh',
@@ -115,7 +115,7 @@ const TAB_DESCRIPTIONS: Record<TabType, string> = {
   'land-tax': 'Thuế đất ở, chung cư',
   'import-tax': 'Hàng nhập, mua qua sàn',
   'environment-tax': 'Xăng dầu, than, túi ni lông',
-  'tax-changes': 'Mọi sắc thuế: nay và sắp tới',
+  'tax-changes': 'Mọi sắc thuế, trước và sau',
 };
 
 export const TAB_GROUPS: TabGroup[] = [
@@ -167,10 +167,10 @@ export const TAB_GROUPS: TabGroup[] = [
     label: 'So sánh',
     gridCols: 2,
     tabs: [
-      { id: 'tax-changes', label: 'Nay ⇄ 2027', description: TAB_DESCRIPTIONS['tax-changes'] },
+      { id: 'tax-changes', label: '2026 ⇄ 2027', description: TAB_DESCRIPTIONS['tax-changes'] },
       { id: 'salary-compare', label: 'So sánh offer', description: TAB_DESCRIPTIONS['salary-compare'] },
       { id: 'yearly', label: 'So sánh năm', description: TAB_DESCRIPTIONS.yearly },
-      { id: 'freelancer', label: 'Freelancer vs Fulltime', description: TAB_DESCRIPTIONS.freelancer },
+      { id: 'freelancer', label: 'Freelancer hay nhân viên', description: TAB_DESCRIPTIONS.freelancer },
       { id: 'business-form', label: 'Hình thức kinh doanh', description: TAB_DESCRIPTIONS['business-form'] },
       { id: 'employer-cost', label: 'Chi phí nhà tuyển dụng', description: TAB_DESCRIPTIONS['employer-cost'] },
       { id: 'couple-optimizer', label: 'Tối ưu vợ chồng', description: TAB_DESCRIPTIONS['couple-optimizer'] },
@@ -190,8 +190,8 @@ export const TAB_GROUPS: TabGroup[] = [
       { id: 'salary-slip', label: 'Phiếu lương', description: TAB_DESCRIPTIONS['salary-slip'] },
       { id: 'tax-document', label: 'Báo cáo thuế', description: TAB_DESCRIPTIONS['tax-document'] },
       { id: 'exemption-checker', label: 'Miễn thuế TNCN', description: TAB_DESCRIPTIONS['exemption-checker'] },
-      { id: 'late-payment', label: 'Lãi chậm nộp', description: TAB_DESCRIPTIONS['late-payment'] },
-      { id: 'tax-deadline', label: 'Deadline thuế', description: TAB_DESCRIPTIONS['tax-deadline'] },
+      { id: 'late-payment', label: 'Tiền chậm nộp', description: TAB_DESCRIPTIONS['late-payment'] },
+      { id: 'tax-deadline', label: 'Hạn nộp thuế', description: TAB_DESCRIPTIONS['tax-deadline'] },
       { id: 'tax-treaty', label: 'Hiệp định thuế', description: TAB_DESCRIPTIONS['tax-treaty'] },
     ],
   },

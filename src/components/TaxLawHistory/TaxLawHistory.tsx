@@ -17,10 +17,10 @@ function TimelineItem({ milestone, isLast }: { milestone: TaxLawMilestone; isLas
   const [isExpanded, setIsExpanded] = useState(false);
 
   const typeColors = {
-    enacted: 'bg-blue-500',
-    effective: 'bg-green-500',
-    change: 'bg-amber-500',
-    proposal: 'bg-purple-500',
+    enacted: 'bg-primary-600',
+    effective: 'bg-rise',
+    change: 'bg-primary-500',
+    proposal: 'bg-primary-400',
   };
 
   const typeLabels = {
@@ -33,13 +33,13 @@ function TimelineItem({ milestone, isLast }: { milestone: TaxLawMilestone; isLas
   // Mốc sinh từ sổ thay đổi có cả ngày chưa tới
   const [day, month, year] = milestone.date.split('/').map(Number);
   const upcoming = milestone.type === 'effective' && new Date(year, month - 1, day) > new Date();
-  const color = upcoming ? 'bg-amber-600' : typeColors[milestone.type];
+  const color = upcoming ? 'bg-seal' : typeColors[milestone.type];
 
   return (
     <div className="relative pl-8 pb-6">
       {/* Timeline line */}
       {!isLast && (
-        <div className="absolute left-[11px] top-6 bottom-0 w-0.5 bg-gray-200"></div>
+        <div className="absolute left-[11px] top-6 bottom-0 w-0.5 bg-primary-100"></div>
       )}
 
       {/* Timeline dot */}
@@ -48,16 +48,16 @@ function TimelineItem({ milestone, isLast }: { milestone: TaxLawMilestone; isLas
       </div>
 
       {/* Content */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition-shadow">
+      <div className="bg-white rounded-xl border border-line p-4 shadow-sm hover:shadow-md transition-shadow">
         <div className="flex flex-wrap items-center gap-2 mb-2">
-          <span className="text-sm font-medium text-gray-500">{milestone.date}</span>
+          <span className="text-sm font-medium text-primary-400">{milestone.date}</span>
           <span className={`text-xs px-2 py-0.5 rounded-full text-white ${color}`}>
             {upcoming ? 'Sắp có hiệu lực' : typeLabels[milestone.type]}
           </span>
         </div>
 
-        <h3 className="font-semibold text-gray-900 mb-1 break-words">{milestone.title}</h3>
-        <p className="text-sm text-gray-600">{milestone.description}</p>
+        <h3 className="font-semibold text-primary-700 mb-1 break-words">{milestone.title}</h3>
+        <p className="text-sm text-primary-500">{milestone.description}</p>
 
         {milestone.changes && milestone.changes.length > 0 && (
           <>
@@ -79,7 +79,7 @@ function TimelineItem({ milestone, isLast }: { milestone: TaxLawMilestone; isLas
             {isExpanded && (
               <ul className="mt-3 space-y-1.5">
                 {milestone.changes.map((change, index) => (
-                  <li key={index} className="text-sm text-gray-600 flex items-start gap-2">
+                  <li key={index} className="text-sm text-primary-500 flex items-start gap-2">
                     <span className="text-primary-500 mt-0.5">•</span>
                     {change}
                   </li>
@@ -98,9 +98,9 @@ function BracketComparison({ oldPeriod, newPeriod }: { oldPeriod: TaxLawPeriod; 
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-200">
-            <th className="text-left py-2 px-3 font-medium text-gray-500">Thuế suất</th>
-            <th className="text-right py-2 px-3 font-medium text-red-600">
+          <tr className="border-b border-line">
+            <th className="text-left py-2 px-3 font-medium text-primary-400">Thuế suất</th>
+            <th className="text-right py-2 px-3 font-medium text-seal">
               Luật cũ (7 bậc)
             </th>
             <th className="text-right py-2 px-3 font-medium text-primary-600">
@@ -109,40 +109,40 @@ function BracketComparison({ oldPeriod, newPeriod }: { oldPeriod: TaxLawPeriod; 
           </tr>
         </thead>
         <tbody>
-          <tr className="border-b border-gray-100">
+          <tr className="border-b border-line">
             <td className="py-2 px-3 font-medium">5%</td>
-            <td className="text-right py-2 px-3 text-gray-600">0 - 5 triệu</td>
-            <td className="text-right py-2 px-3 text-gray-900 font-medium">0 - 10 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-500">0 - 5 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-700 font-medium">0 - 10 triệu</td>
           </tr>
-          <tr className="border-b border-gray-100">
+          <tr className="border-b border-line">
             <td className="py-2 px-3 font-medium">10%</td>
-            <td className="text-right py-2 px-3 text-gray-600">5 - 10 triệu</td>
-            <td className="text-right py-2 px-3 text-gray-900 font-medium">10 - 30 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-500">5 - 10 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-700 font-medium">10 - 30 triệu</td>
           </tr>
-          <tr className="border-b border-gray-100 bg-red-50">
-            <td className="py-2 px-3 font-medium text-red-600">15%</td>
-            <td className="text-right py-2 px-3 text-red-600">10 - 18 triệu</td>
-            <td className="text-right py-2 px-3 text-gray-500 italic">Đã bỏ</td>
+          <tr className="border-b border-line bg-seal/5">
+            <td className="py-2 px-3 font-medium text-seal">15%</td>
+            <td className="text-right py-2 px-3 text-seal">10 - 18 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-400 italic">Đã bỏ</td>
           </tr>
-          <tr className="border-b border-gray-100">
+          <tr className="border-b border-line">
             <td className="py-2 px-3 font-medium">20%</td>
-            <td className="text-right py-2 px-3 text-gray-600">18 - 32 triệu</td>
-            <td className="text-right py-2 px-3 text-gray-900 font-medium">30 - 60 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-500">18 - 32 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-700 font-medium">30 - 60 triệu</td>
           </tr>
-          <tr className="border-b border-gray-100 bg-red-50">
-            <td className="py-2 px-3 font-medium text-red-600">25%</td>
-            <td className="text-right py-2 px-3 text-red-600">32 - 52 triệu</td>
-            <td className="text-right py-2 px-3 text-gray-500 italic">Đã bỏ</td>
+          <tr className="border-b border-line bg-seal/5">
+            <td className="py-2 px-3 font-medium text-seal">25%</td>
+            <td className="text-right py-2 px-3 text-seal">32 - 52 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-400 italic">Đã bỏ</td>
           </tr>
-          <tr className="border-b border-gray-100">
+          <tr className="border-b border-line">
             <td className="py-2 px-3 font-medium">30%</td>
-            <td className="text-right py-2 px-3 text-gray-600">52 - 80 triệu</td>
-            <td className="text-right py-2 px-3 text-gray-900 font-medium">60 - 100 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-500">52 - 80 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-700 font-medium">60 - 100 triệu</td>
           </tr>
           <tr>
             <td className="py-2 px-3 font-medium">35%</td>
-            <td className="text-right py-2 px-3 text-gray-600">Trên 80 triệu</td>
-            <td className="text-right py-2 px-3 text-gray-900 font-medium">Trên 100 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-500">Trên 80 triệu</td>
+            <td className="text-right py-2 px-3 text-primary-700 font-medium">Trên 100 triệu</td>
           </tr>
         </tbody>
       </table>
@@ -155,13 +155,13 @@ function DeductionHistory() {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-200">
-            <th className="text-left py-2 px-3 font-medium text-gray-500">Giai đoạn</th>
-            <th className="text-right py-2 px-3 font-medium text-gray-500">
+          <tr className="border-b border-line">
+            <th className="text-left py-2 px-3 font-medium text-primary-400">Giai đoạn</th>
+            <th className="text-right py-2 px-3 font-medium text-primary-400">
               <div className="flex items-center justify-end gap-1">
                 Giảm trừ bản thân
                 <Tooltip content="Mức thu nhập được miễn thuế dành cho người nộp thuế">
-                  <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-600 cursor-help">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -169,11 +169,11 @@ function DeductionHistory() {
                 </Tooltip>
               </div>
             </th>
-            <th className="text-right py-2 px-3 font-medium text-gray-500">
+            <th className="text-right py-2 px-3 font-medium text-primary-400">
               <div className="flex items-center justify-end gap-1">
                 Giảm trừ NPT
                 <Tooltip content="Mức giảm trừ cho mỗi người phụ thuộc được đăng ký">
-                  <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-600 cursor-help">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -181,20 +181,20 @@ function DeductionHistory() {
                 </Tooltip>
               </div>
             </th>
-            <th className="text-right py-2 px-3 font-medium text-gray-500">% Tăng</th>
+            <th className="text-right py-2 px-3 font-medium text-primary-400">% Tăng</th>
           </tr>
         </thead>
         <tbody>
           {DEDUCTION_COMPARISON.map((item, index) => (
-            <tr key={item.period} className={`border-b border-gray-100 ${index === DEDUCTION_COMPARISON.length - 1 ? 'bg-primary-50' : ''}`}>
-              <td className="py-2 px-3 font-medium text-gray-900">{item.period}</td>
+            <tr key={item.period} className={`border-b border-line ${index === DEDUCTION_COMPARISON.length - 1 ? 'bg-primary-50' : ''}`}>
+              <td className="py-2 px-3 font-medium text-primary-700">{item.period}</td>
               <td className="text-right py-2 px-3">{formatCurrency(item.personalDeduction)}</td>
               <td className="text-right py-2 px-3">{formatCurrency(item.dependentDeduction)}</td>
               <td className="text-right py-2 px-3">
                 {item.personalPercentChange !== null ? (
-                  <span className="text-green-600">+{formatDecimal(item.personalPercentChange)}%</span>
+                  <span className="text-rise">+{formatDecimal(item.personalPercentChange)}%</span>
                 ) : (
-                  <span className="text-gray-500">-</span>
+                  <span className="text-primary-400">-</span>
                 )}
               </td>
             </tr>
@@ -215,8 +215,8 @@ export default function TaxLawHistory() {
   if (!oldPeriod || !newPeriod) {
     return (
       <div className="card text-center py-12">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Lỗi dữ liệu</h3>
-        <p className="text-gray-500">Không tìm thấy thông tin về giai đoạn luật thuế</p>
+        <h3 className="text-lg font-semibold text-primary-700 mb-2">Lỗi dữ liệu</h3>
+        <p className="text-primary-400">Không tìm thấy thông tin về giai đoạn luật thuế</p>
       </div>
     );
   }
@@ -226,20 +226,20 @@ export default function TaxLawHistory() {
       {/* Header Card */}
       <div className="card">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg flex-shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-primary-700 flex items-center justify-center shadow-lg flex-shrink-0">
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Lịch sử luật thuế và bảo hiểm</h2>
-            <p className="text-sm text-gray-500">Các mốc thay đổi quan trọng từ 2007, gồm cả mốc sắp có hiệu lực</p>
+            <h2 className="text-xl font-bold text-primary-700">Lịch sử luật thuế và bảo hiểm</h2>
+            <p className="text-sm text-primary-400">Các mốc thay đổi quan trọng từ 2007, gồm cả mốc sắp có hiệu lực</p>
           </div>
         </div>
 
         {/* Key Highlights 2026 */}
-        <div className="bg-gradient-to-r from-primary-50 to-blue-50 rounded-xl p-4 mb-4">
-          <h3 className="font-semibold text-gray-900 mb-3">
+        <div className="bg-primary-50 rounded-xl p-4 mb-4">
+          <h3 className="font-semibold text-primary-700 mb-3">
             Điểm nhấn cải cách 2026
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -247,23 +247,23 @@ export default function TaxLawHistory() {
               <div className="text-2xl font-bold text-primary-600">
                 {REFORM_2026_HIGHLIGHTS.brackets.old} → {REFORM_2026_HIGHLIGHTS.brackets.new}
               </div>
-              <div className="text-sm text-gray-600">Số bậc thuế</div>
+              <div className="text-sm text-primary-500">Số bậc thuế</div>
             </div>
             <div className="bg-white/80 rounded-lg p-3">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-rise">
                 +{formatDecimal(REFORM_2026_HIGHLIGHTS.deductions.personal.increase / 1_000_000)} triệu
               </div>
-              <div className="text-sm text-gray-600">Giảm trừ bản thân</div>
+              <div className="text-sm text-primary-500">Giảm trừ bản thân</div>
             </div>
             <div className="bg-white/80 rounded-lg p-3">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-rise">
                 +{formatDecimal(REFORM_2026_HIGHLIGHTS.deductions.dependent.increase / 1_000_000)} triệu
               </div>
-              <div className="text-sm text-gray-600">Giảm trừ NPT</div>
+              <div className="text-sm text-primary-500">Giảm trừ NPT</div>
             </div>
             <div className="bg-white/80 rounded-lg p-3">
-              <div className="text-2xl font-bold text-blue-600">01/01/2026</div>
-              <div className="text-sm text-gray-600">Áp dụng tiền lương</div>
+              <div className="text-2xl font-bold text-primary-600">01/01/2026</div>
+              <div className="text-sm text-primary-500">Áp dụng tiền lương</div>
             </div>
           </div>
         </div>
@@ -275,7 +275,7 @@ export default function TaxLawHistory() {
             className={`px-4 py-2 rounded-lg font-medium transition-all ${
               activeSection === 'timeline'
                 ? 'bg-primary-100 text-primary-700'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                : 'bg-primary-50 text-primary-500 hover:bg-primary-100'
             }`}
           >
             Dòng thời gian
@@ -285,7 +285,7 @@ export default function TaxLawHistory() {
             className={`px-4 py-2 rounded-lg font-medium transition-all ${
               activeSection === 'comparison'
                 ? 'bg-primary-100 text-primary-700'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                : 'bg-primary-50 text-primary-500 hover:bg-primary-100'
             }`}
           >
             So sánh biểu thuế
@@ -295,7 +295,7 @@ export default function TaxLawHistory() {
             className={`px-4 py-2 rounded-lg font-medium transition-all ${
               activeSection === 'deductions'
                 ? 'bg-primary-100 text-primary-700'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                : 'bg-primary-50 text-primary-500 hover:bg-primary-100'
             }`}
           >
             Lịch sử giảm trừ
@@ -306,7 +306,7 @@ export default function TaxLawHistory() {
       {/* Timeline Section */}
       {activeSection === 'timeline' && (
         <div className="card">
-          <h3 className="font-semibold text-gray-900 mb-4">Các mốc quan trọng</h3>
+          <h3 className="font-semibold text-primary-700 mb-4">Các mốc quan trọng</h3>
           <div className="mt-4">
             {TAX_LAW_MILESTONES.map((milestone, index) => (
               <TimelineItem
@@ -322,20 +322,20 @@ export default function TaxLawHistory() {
       {/* Bracket Comparison Section */}
       {activeSection === 'comparison' && (
         <div className="card">
-          <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-1">
+          <h3 className="font-semibold text-primary-700 mb-4 flex items-center gap-1">
             So sánh biểu thuế lũy tiến
             <Tooltip content="Thuế suất tăng dần theo mức thu nhập chịu thuế">
-              <span className="text-gray-500 hover:text-gray-700 cursor-help">
+              <span className="text-primary-400 hover:text-primary-600 cursor-help">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </span>
             </Tooltip>
           </h3>
-          <p className="text-sm text-gray-600 mb-4 flex items-center gap-1">
+          <p className="text-sm text-primary-500 mb-4 flex items-center gap-1">
             Thu nhập tính thuế = Thu nhập chịu thuế - Giảm trừ gia cảnh
             <Tooltip content="Thu nhập sau khi đã trừ các khoản giảm trừ">
-              <span className="text-gray-500 hover:text-gray-700 cursor-help">
+              <span className="text-primary-400 hover:text-primary-600 cursor-help">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -344,9 +344,9 @@ export default function TaxLawHistory() {
           </p>
           <BracketComparison oldPeriod={oldPeriod} newPeriod={newPeriod} />
 
-          <div className="mt-6 p-4 bg-amber-50 rounded-xl">
-            <h4 className="font-medium text-amber-800 mb-2">Lưu ý quan trọng</h4>
-            <ul className="text-sm text-amber-700 space-y-1.5">
+          <div className="mt-6 p-4 bg-seal/5 rounded-xl">
+            <h4 className="font-medium text-primary-700 mb-2">Lưu ý quan trọng</h4>
+            <ul className="text-sm text-primary-700 space-y-1.5">
               <li className="flex items-start gap-2">
                 <span>•</span>
                 Bậc thuế 15% và 25% đã được loại bỏ trong luật mới
@@ -371,32 +371,32 @@ export default function TaxLawHistory() {
       {/* Deduction History Section */}
       {activeSection === 'deductions' && (
         <div className="card">
-          <h3 className="font-semibold text-gray-900 mb-4">Lịch sử thay đổi mức giảm trừ</h3>
+          <h3 className="font-semibold text-primary-700 mb-4">Lịch sử thay đổi mức giảm trừ</h3>
           <DeductionHistory />
 
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 bg-green-50 rounded-xl">
-              <h4 className="font-medium text-green-800 mb-2">Giảm trừ bản thân</h4>
+            <div className="p-4 bg-rise/5 rounded-xl">
+              <h4 className="font-medium text-rise mb-2">Giảm trừ bản thân</h4>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-green-600">
+                <span className="text-2xl font-bold text-rise">
                   {formatCurrency(newPeriod.personalDeduction)}
                 </span>
-                <span className="text-sm text-green-600">/tháng</span>
+                <span className="text-sm text-rise">/tháng</span>
               </div>
-              <p className="text-sm text-green-700 mt-1">
+              <p className="text-sm text-rise mt-1">
                 Tăng {formatDecimal(REFORM_2026_HIGHLIGHTS.deductions.personal.percentChange)}% so với giai đoạn trước
               </p>
             </div>
 
-            <div className="p-4 bg-blue-50 rounded-xl">
-              <h4 className="font-medium text-blue-800 mb-2">Giảm trừ người phụ thuộc</h4>
+            <div className="p-4 bg-primary-50 rounded-xl">
+              <h4 className="font-medium text-primary-700 mb-2">Giảm trừ người phụ thuộc</h4>
               <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-blue-600">
+                <span className="text-2xl font-bold text-primary-600">
                   {formatCurrency(newPeriod.dependentDeduction)}
                 </span>
-                <span className="text-sm text-blue-600">/người/tháng</span>
+                <span className="text-sm text-primary-600">/người/tháng</span>
               </div>
-              <p className="text-sm text-blue-700 mt-1">
+              <p className="text-sm text-primary-700 mt-1">
                 Tăng {formatDecimal(REFORM_2026_HIGHLIGHTS.deductions.dependent.percentChange)}% so với giai đoạn trước
               </p>
             </div>
@@ -405,17 +405,17 @@ export default function TaxLawHistory() {
       )}
 
       {/* Benefits Card */}
-      <div className="card bg-gradient-to-br from-primary-50 to-blue-50">
-        <h3 className="font-semibold text-gray-900 mb-4">
+      <div className="card bg-primary-50">
+        <h3 className="font-semibold text-primary-700 mb-4">
           Lợi ích của cải cách 2026
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {REFORM_2026_HIGHLIGHTS.benefits.map((benefit, index) => (
             <div key={index} className="flex items-start gap-2 bg-white/80 rounded-lg p-3">
-              <svg className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <svg className="w-4 h-4 text-rise mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
               </svg>
-              <span className="text-sm text-gray-700">{benefit}</span>
+              <span className="text-sm text-primary-600">{benefit}</span>
             </div>
           ))}
         </div>

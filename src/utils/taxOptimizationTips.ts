@@ -583,15 +583,15 @@ export function generateTaxOptimizationTips(input: TaxOptimizationInput): TaxTip
 export function getPriorityClass(priority: TipPriority): string {
   switch (priority) {
     case 'critical':
-      return 'bg-rose-100 text-rose-800 border-rose-300';
+      return 'bg-seal/10 text-seal border-seal/30';
     case 'high':
-      return 'bg-red-100 text-red-700 border-red-200';
+      return 'bg-seal/10 text-seal border-seal/30';
     case 'medium':
-      return 'bg-amber-100 text-amber-700 border-amber-200';
+      return 'bg-seal/10 text-primary-700 border-seal/20';
     case 'low':
-      return 'bg-blue-100 text-blue-700 border-blue-200';
+      return 'bg-primary-100 text-primary-700 border-primary-200';
     default:
-      return 'bg-gray-100 text-gray-700 border-gray-200';
+      return 'bg-primary-50 text-primary-600 border-line';
   }
 }
 

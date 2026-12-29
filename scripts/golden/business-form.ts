@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { compareBusinessForms, BUSINESS_CATEGORIES, formatPercent } from '@/lib/businessFormComparisonCalculator';
+import { compareBusinessForms, getOwnerSocialInsuranceAnnual, BUSINESS_CATEGORIES, formatPercent } from '@/lib/businessFormComparisonCalculator';
 import { calculateFreelancerTax, getSelfHealthInsuranceAnnual } from '@/lib/freelancerCalculator';
 
 let n = 0;
@@ -52,6 +52,15 @@ eq([e.employee.effectiveTaxRate, e.freelancer.effectiveTaxRate, e.householdBusin
 const f = compareBusinessForms({ annualRevenue: 600e6, ...base, hasSelfInsurance: true });
 eq([f.freelancer.finalTax, f.freelancer.netIncome], [40_526_760, 600e6 - 180e6 - 40_526_760 - 1_366_200], 'F BHYT');
 eq(f.householdBusiness.netIncome, 420e6 - 1_366_200, 'F hộ KD trừ BHYT');
+
+// I: owner's compulsory social insurance, 25% of the reference salary, only above 1 billion:
+// 2026 = 6 x 585,000 + 6 x 632,500 = 7,305,000; 2027 = 12 x 632,500 = 7,590,000
+eq([getOwnerSocialInsuranceAnnual(2026), getOwnerSocialInsuranceAnnual(2027)], [7_305_000, 7_590_000], 'I owner insurance');
+eq([a.householdBusiness.compulsoryInsurance, c.householdBusiness.compulsoryInsurance], [0, 7_305_000], 'I only above the threshold');
+eq(c.householdBusiness.netIncome, 2e9 - 600e6 - 94e6 - 7_305_000, 'I household net');
+// Services, 1.2 billion, 15% expenses: the insurance flips the answer from household to employee
+const i = compareBusinessForms({ annualRevenue: 1.2e9, ...base, expenseRatio: 0.15 });
+eq(i.recommendation, 'employee', 'I verdict flips');
 
 eq(BUSINESS_CATEGORIES.length, 6, 'dropdown đủ 6 nhóm');
 eq(formatPercent(0.105), '10,5%', 'định dạng %');

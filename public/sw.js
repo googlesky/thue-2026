@@ -7,7 +7,7 @@
 
 // Tăng VERSION khi đổi file này (chiến lược cache, danh sách tiền cache) → activate xóa mọi cache cũ.
 // ponytail: cache tĩnh giữ chunk của các lần deploy trước tới khi VERSION tăng; cần dọn theo build thì nhúng build id.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC_CACHE_NAME = `thue-2026-static-${VERSION}`;
 const DYNAMIC_CACHE_NAME = `thue-2026-dynamic-${VERSION}`;
 
@@ -164,8 +164,9 @@ async function networkFirst(request) {
       return Response.error();
     }
 
-    // Return offline page if available, otherwise return error
-    const offlinePage = await caches.match('/');
+    // A tool page never opened before gets the tool shell, which reads its own URL; anything else gets home
+    const isTool = new URL(request.url).pathname.startsWith('/tinh-thue/');
+    const offlinePage = (isTool && await caches.match('/tinh-thue/')) || await caches.match('/');
 
     if (offlinePage) {
       return offlinePage;
@@ -198,7 +199,7 @@ function getOfflineHTML() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Offline - Tính Thuế TNCN 2026</title>
+  <title>Không có mạng - Thuế 2027</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {

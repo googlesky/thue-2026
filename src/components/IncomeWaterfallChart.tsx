@@ -36,13 +36,13 @@ interface WaterfallDataItem {
 }
 
 const COLORS = {
-  gross: '#3b82f6',
-  allowance: '#14b8a6',
-  insurance: '#f97316',
-  deduction: '#a855f7',
-  taxableIncome: '#64748b',
-  tax: '#ef4444',
-  net: '#22c55e',
+  gross: '#223349',
+  allowance: '#5D7089',
+  insurance: '#93A2B7',
+  deduction: '#C6CFDB',
+  taxableIncome: '#3A4C68',
+  tax: '#B42318',
+  net: '#067647',
 };
 
 // Số thập phân kiểu Việt Nam: 2,5 / 10,4
@@ -198,20 +198,20 @@ function WaterfallTooltip({ active, payload }: {
   const isDeduction = item.rawValue < 0 && !item.isTotal;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl shadow-xl p-3.5 max-w-[260px]">
-      <p className="font-semibold text-sm text-gray-800 mb-1.5">{item.name}</p>
+    <div className="bg-white border border-line rounded-xl shadow-xl p-3.5 max-w-[260px]">
+      <p className="font-semibold text-sm text-primary-700 mb-1.5">{item.name}</p>
       <p className={`text-lg font-bold font-mono tabular-nums ${
-        isDeduction ? 'text-red-600' : item.isTotal ? 'text-gray-800' : 'text-gray-700'
+        isDeduction ? 'text-seal' : item.isTotal ? 'text-primary-700' : 'text-primary-600'
       }`}>
         {isDeduction ? '-' : ''}{formatCurrency(Math.abs(item.rawValue))}
       </p>
       {item.percentOfGross !== undefined && (
-        <p className="text-xs text-gray-400 mt-0.5">
+        <p className="text-xs text-primary-400 mt-0.5">
           {DECIMAL_FORMAT.format(item.percentOfGross)}% tổng thu nhập
         </p>
       )}
       {item.detail && (
-        <p className="text-xs text-gray-500 mt-1.5 pt-1.5 border-t border-gray-100">
+        <p className="text-xs text-primary-400 mt-1.5 pt-1.5 border-t border-line">
           {item.detail}
         </p>
       )}
@@ -245,24 +245,24 @@ function IncomeWaterfallChartComponent({ result, label }: IncomeWaterfallChartPr
   return (
     <div className="card mt-6">
       <div className="flex items-center gap-2 mb-5">
-        <div className="p-2 bg-blue-100 rounded-lg">
-          <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="p-2 bg-primary-100 rounded-lg">
+          <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
               d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
         </div>
         <div>
-          <h4 className="font-semibold text-gray-800">
+          <h4 className="font-semibold text-primary-700">
             Dòng tiền từ GROSS đến NET {label ? `(${label})` : ''}
           </h4>
-          <p className="text-xs text-gray-500">Bạn giữ lại {Math.round(netPercent)}% tổng thu nhập</p>
+          <p className="text-xs text-primary-400">Bạn giữ lại {Math.round(netPercent)}% tổng thu nhập</p>
         </div>
       </div>
 
       {/* Flow summary - horizontal breakdown */}
       <div className="mb-5">
         {/* Stacked progress bar: chỉ hiển thị dòng tiền thật (Bảo hiểm + Thuế + Thực nhận = 100%) */}
-        <div className="h-3 rounded-full overflow-hidden flex bg-gray-100">
+        <div className="h-3 rounded-full overflow-hidden flex bg-primary-50">
           <div className="h-full transition-all" style={{ width: `${insurancePercent}%`, backgroundColor: COLORS.insurance }} />
           <div className="h-full transition-all" style={{ width: `${taxPercent}%`, backgroundColor: COLORS.tax }} />
           <div className="h-full transition-all" style={{ width: `${netPercent}%`, backgroundColor: COLORS.net }} />
@@ -273,8 +273,8 @@ function IncomeWaterfallChartComponent({ result, label }: IncomeWaterfallChartPr
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS.insurance }} />
             <div className="min-w-0">
-              <div className="text-xs text-gray-500 truncate">Bảo hiểm</div>
-              <div className="text-sm font-semibold font-mono tabular-nums text-orange-600">
+              <div className="text-xs text-primary-400 truncate">Bảo hiểm</div>
+              <div className="text-sm font-semibold font-mono tabular-nums text-primary-500">
                 {formatCurrency(result.insuranceDeduction)}
               </div>
             </div>
@@ -282,8 +282,8 @@ function IncomeWaterfallChartComponent({ result, label }: IncomeWaterfallChartPr
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS.deduction }} />
             <div className="min-w-0">
-              <div className="text-xs text-gray-500 truncate">Giảm trừ</div>
-              <div className="text-sm font-semibold font-mono tabular-nums text-purple-600">
+              <div className="text-xs text-primary-400 truncate">Giảm trừ</div>
+              <div className="text-sm font-semibold font-mono tabular-nums text-primary-600">
                 {formatCurrency(deductionTotal)}
               </div>
             </div>
@@ -291,8 +291,8 @@ function IncomeWaterfallChartComponent({ result, label }: IncomeWaterfallChartPr
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS.tax }} />
             <div className="min-w-0">
-              <div className="text-xs text-gray-500 truncate">Thuế TNCN</div>
-              <div className="text-sm font-semibold font-mono tabular-nums text-red-600">
+              <div className="text-xs text-primary-400 truncate">Thuế TNCN</div>
+              <div className="text-sm font-semibold font-mono tabular-nums text-seal">
                 {formatCurrency(result.taxAmount)}
               </div>
             </div>
@@ -300,8 +300,8 @@ function IncomeWaterfallChartComponent({ result, label }: IncomeWaterfallChartPr
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS.net }} />
             <div className="min-w-0">
-              <div className="text-xs text-gray-500 truncate">Thực nhận</div>
-              <div className="text-sm font-semibold font-mono tabular-nums text-green-600">
+              <div className="text-xs text-primary-400 truncate">Thực nhận</div>
+              <div className="text-sm font-semibold font-mono tabular-nums text-rise">
                 {formatCurrency(result.netIncome)}
               </div>
             </div>
@@ -320,15 +320,15 @@ function IncomeWaterfallChartComponent({ result, label }: IncomeWaterfallChartPr
             >
               <XAxis
                 dataKey="shortName"
-                tick={{ fontSize: 11, fill: '#6b7280' }}
+                tick={{ fontSize: 11, fill: '#5D7089' }}
                 interval={0}
                 height={30}
                 tickLine={false}
-                axisLine={{ stroke: '#e5e7eb' }}
+                axisLine={{ stroke: '#E7E5DE' }}
               />
               <YAxis
                 tickFormatter={formatYAxisTick}
-                tick={{ fontSize: 10, fill: '#9ca3af' }}
+                tick={{ fontSize: 10, fill: '#5D7089' }}
                 width={48}
                 tickLine={false}
                 axisLine={false}
@@ -337,7 +337,7 @@ function IncomeWaterfallChartComponent({ result, label }: IncomeWaterfallChartPr
                 content={<WaterfallTooltip />}
                 cursor={{ fill: 'rgba(0,0,0,0.03)' }}
               />
-              <ReferenceLine y={0} stroke="#e5e7eb" />
+              <ReferenceLine y={0} stroke="#E7E5DE" />
 
               <Bar dataKey="base" stackId="waterfall" fill="transparent" isAnimationActive={false} />
               <Bar

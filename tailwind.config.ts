@@ -32,76 +32,6 @@ const config: Config = {
         // Đỏ con dấu (mốc hiệu lực, giảm) & xanh tăng (chuẩn VN: xanh = tăng)
         seal: '#B42318',
         rise: '#067647',
-        // Secondary - Violet (#8b5cf6 base)
-        secondary: {
-          50: '#f5f3ff',
-          100: '#ede9fe',
-          200: '#ddd6fe',
-          300: '#c4b5fd',
-          400: '#a78bfa',
-          500: '#8b5cf6',
-          600: '#7c3aed',
-          700: '#6d28d9',
-          800: '#5b21b6',
-          900: '#4c1d95',
-          950: '#2e1065',
-        },
-        // Accent - Cyan (#06b6d4 base)
-        accent: {
-          50: '#ecfeff',
-          100: '#cffafe',
-          200: '#a5f3fc',
-          300: '#67e8f9',
-          400: '#22d3ee',
-          500: '#06b6d4',
-          600: '#0891b2',
-          700: '#0e7490',
-          800: '#155e75',
-          900: '#164e63',
-          950: '#083344',
-        },
-        // Success - Emerald (#10b981 base)
-        success: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#10b981',
-          600: '#059669',
-          700: '#047857',
-          800: '#065f46',
-          900: '#064e3b',
-          950: '#022c22',
-        },
-        // Warning - Amber (#f59e0b base)
-        warning: {
-          50: '#fffbeb',
-          100: '#fef3c7',
-          200: '#fde68a',
-          300: '#fcd34d',
-          400: '#fbbf24',
-          500: '#f59e0b',
-          600: '#d97706',
-          700: '#b45309',
-          800: '#92400e',
-          900: '#78350f',
-          950: '#451a03',
-        },
-        // Error - Red (#ef4444 base)
-        error: {
-          50: '#fef2f2',
-          100: '#fee2e2',
-          200: '#fecaca',
-          300: '#fca5a5',
-          400: '#f87171',
-          500: '#ef4444',
-          600: '#dc2626',
-          700: '#b91c1c',
-          800: '#991b1b',
-          900: '#7f1d1d',
-          950: '#450a0a',
-        },
       },
 
       // ============================================
@@ -199,33 +129,6 @@ const config: Config = {
         'primary': '0 4px 6px -1px rgb(34 51 73 / 0.18), 0 2px 4px -2px rgb(34 51 73 / 0.15)',
         'primary-lg': '0 10px 15px -3px rgb(34 51 73 / 0.2), 0 4px 6px -4px rgb(34 51 73 / 0.18)',
         'primary-xl': '0 20px 25px -5px rgb(34 51 73 / 0.2), 0 8px 10px -6px rgb(34 51 73 / 0.18)',
-
-        // Colored shadows for accent
-        'accent-sm': '0 1px 3px 0 rgb(6 182 212 / 0.2), 0 1px 2px -1px rgb(6 182 212 / 0.2)',
-        'accent': '0 4px 6px -1px rgb(6 182 212 / 0.25), 0 2px 4px -2px rgb(6 182 212 / 0.2)',
-        'accent-lg': '0 10px 15px -3px rgb(6 182 212 / 0.3), 0 4px 6px -4px rgb(6 182 212 / 0.25)',
-        'accent-xl': '0 20px 25px -5px rgb(6 182 212 / 0.3), 0 8px 10px -6px rgb(6 182 212 / 0.25)',
-
-        // Colored shadows for secondary
-        'secondary-sm': '0 1px 3px 0 rgb(139 92 246 / 0.2), 0 1px 2px -1px rgb(139 92 246 / 0.2)',
-        'secondary': '0 4px 6px -1px rgb(139 92 246 / 0.25), 0 2px 4px -2px rgb(139 92 246 / 0.2)',
-        'secondary-lg': '0 10px 15px -3px rgb(139 92 246 / 0.3), 0 4px 6px -4px rgb(139 92 246 / 0.25)',
-        'secondary-xl': '0 20px 25px -5px rgb(139 92 246 / 0.3), 0 8px 10px -6px rgb(139 92 246 / 0.25)',
-
-        // Colored shadows for success
-        'success-sm': '0 1px 3px 0 rgb(16 185 129 / 0.2), 0 1px 2px -1px rgb(16 185 129 / 0.2)',
-        'success': '0 4px 6px -1px rgb(16 185 129 / 0.25), 0 2px 4px -2px rgb(16 185 129 / 0.2)',
-        'success-lg': '0 10px 15px -3px rgb(16 185 129 / 0.3), 0 4px 6px -4px rgb(16 185 129 / 0.25)',
-
-        // Colored shadows for warning
-        'warning-sm': '0 1px 3px 0 rgb(245 158 11 / 0.2), 0 1px 2px -1px rgb(245 158 11 / 0.2)',
-        'warning': '0 4px 6px -1px rgb(245 158 11 / 0.25), 0 2px 4px -2px rgb(245 158 11 / 0.2)',
-        'warning-lg': '0 10px 15px -3px rgb(245 158 11 / 0.3), 0 4px 6px -4px rgb(245 158 11 / 0.25)',
-
-        // Colored shadows for error
-        'error-sm': '0 1px 3px 0 rgb(239 68 68 / 0.2), 0 1px 2px -1px rgb(239 68 68 / 0.2)',
-        'error': '0 4px 6px -1px rgb(239 68 68 / 0.25), 0 2px 4px -2px rgb(239 68 68 / 0.2)',
-        'error-lg': '0 10px 15px -3px rgb(239 68 68 / 0.3), 0 4px 6px -4px rgb(239 68 68 / 0.25)',
 
         // Elevation shadows (Material Design inspired)
         'elevation-1': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
@@ -576,11 +479,6 @@ const config: Config = {
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
         'shimmer': 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)',
         'gradient-primary': 'linear-gradient(135deg, #223349 0%, #182230 100%)',
-        'gradient-secondary': 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
-        'gradient-accent': 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)',
-        'gradient-success': 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-        'gradient-warning': 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-        'gradient-error': 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
       },
       backgroundSize: {
         '200%': '200% 200%',

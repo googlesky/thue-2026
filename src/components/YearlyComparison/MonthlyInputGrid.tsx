@@ -97,18 +97,18 @@ export default function MonthlyInputGrid({
     <div className="space-y-3">
       {/* Header với nút Fill All */}
       <div className="flex justify-between items-center">
-        <span className="text-xs text-gray-500">Lương hàng tháng</span>
+        <span className="text-xs text-primary-400">Lương hàng tháng</span>
         <button
           type="button"
           onClick={handleFillAll}
           disabled={disabled}
-          className="text-xs text-primary-600 hover:text-primary-700 disabled:text-gray-500 min-h-[44px] py-2 px-2"
+          className="text-xs text-primary-600 hover:text-primary-700 disabled:text-primary-400 min-h-[44px] py-2 px-2"
         >
           Điền giống T1
         </button>
       </div>
       {inputWarning && (
-        <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">
+        <div className="text-xs text-primary-700 bg-seal/5 border border-seal/20 rounded-lg px-2 py-1">
           {inputWarning}
         </div>
       )}
@@ -117,10 +117,10 @@ export default function MonthlyInputGrid({
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         {months.map((entry, index) => (
           <div key={entry.month} className="relative">
-            <label className="text-xs text-gray-500 flex items-center gap-1">
+            <label className="text-xs text-primary-400 flex items-center gap-1">
               {MONTH_NAMES[index]}
               {isNewLawMonth(index) && (
-                <span className="text-[10px] text-green-600" title="Luật mới">*</span>
+                <span className="text-[10px] text-rise" title="Luật mới">*</span>
               )}
             </label>
             <input
@@ -129,8 +129,8 @@ export default function MonthlyInputGrid({
               onChange={(e) => handleMonthChange(index, e.target.value)}
               placeholder="0"
               disabled={disabled}
-              className={`w-full px-2 py-1.5 text-sm border rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500 disabled:bg-gray-100 disabled:text-gray-500 ${
-                isNewLawMonth(index) ? 'border-green-200 bg-green-50/50' : 'border-gray-200'
+              className={`w-full px-2 py-1.5 text-sm border rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500 disabled:bg-primary-50 disabled:text-primary-400 ${
+                isNewLawMonth(index) ? 'border-rise/30 bg-rise/5' : 'border-line'
               }`}
             />
           </div>
@@ -139,21 +139,21 @@ export default function MonthlyInputGrid({
 
       {/* Chú thích luật */}
       {year >= 2026 && (
-        <div className="text-[10px] text-gray-500 flex items-center gap-1">
-          <span className="text-green-600">*</span>
+        <div className="text-[10px] text-primary-400 flex items-center gap-1">
+          <span className="text-rise">*</span>
           <span>Áp dụng luật mới từ 01/01/2026 (giảm trừ 15,5tr, 5 bậc thuế)</span>
         </div>
       )}
 
       {/* Thưởng */}
-      <div className="border-t pt-3 mt-3">
+      <div className="border-t border-line pt-3 mt-3">
         <div className="flex justify-between items-center mb-2">
-          <span className="text-xs text-gray-500">Thưởng</span>
+          <span className="text-xs text-primary-400">Thưởng</span>
           <button
             type="button"
             onClick={addBonus}
             disabled={disabled || bonusMonths.length >= 3}
-            className="text-xs text-primary-600 hover:text-primary-700 disabled:text-gray-500 flex items-center gap-1 min-h-[44px] py-2 px-2"
+            className="text-xs text-primary-600 hover:text-primary-700 disabled:text-primary-400 flex items-center gap-1 min-h-[44px] py-2 px-2"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -163,7 +163,7 @@ export default function MonthlyInputGrid({
         </div>
 
         {bonusMonths.length === 0 ? (
-          <div className="text-xs text-gray-500 text-center py-2">
+          <div className="text-xs text-primary-400 text-center py-2">
             Không có khoản thưởng
           </div>
         ) : (
@@ -171,14 +171,14 @@ export default function MonthlyInputGrid({
             {bonusMonths.map((bonus, index) => (
               <div key={`bonus-${bonus.month}`} className="flex items-center gap-2">
                 <div className="flex-1">
-                  <label className="text-xs text-gray-500">{bonus.label || `T${bonus.month}`}</label>
+                  <label className="text-xs text-primary-400">{bonus.label || `T${bonus.month}`}</label>
                   <input
                     type="text"
                     value={bonus.grossIncome > 0 ? formatNumber(bonus.grossIncome) : ''}
                     onChange={(e) => handleBonusChange(index, e.target.value)}
                     placeholder="0"
                     disabled={disabled}
-                    className="w-full px-2 py-1.5 text-sm border border-amber-200 bg-amber-50/50 rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500 disabled:bg-gray-100"
+                    className="w-full px-2 py-1.5 text-sm border border-seal/20 bg-seal/5 rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500 disabled:bg-primary-50"
                   />
                 </div>
                 <button
@@ -186,7 +186,7 @@ export default function MonthlyInputGrid({
                   onClick={() => removeBonus(index)}
                   disabled={disabled}
                   aria-label={`Xóa thưởng ${bonus.label || `T${bonus.month}`}`}
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 disabled:text-gray-300 rounded-lg mt-4"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center text-seal hover:bg-seal/5 disabled:text-primary-300 rounded-lg mt-4"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

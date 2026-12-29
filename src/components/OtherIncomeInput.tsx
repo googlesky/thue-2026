@@ -192,7 +192,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
         aria-expanded={isExpanded}
         className="w-full min-h-[44px] flex items-center justify-between text-left py-2"
       >
-        <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+        <h3 className="text-xl font-bold text-primary-700 flex items-center gap-2">
           <svg className="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
@@ -204,7 +204,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
           )}
         </h3>
         <svg
-          className={`w-5 h-5 text-gray-500 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+          className={`w-5 h-5 text-primary-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -217,7 +217,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
         <div className="mt-6 space-y-6">
           {/* Quick add buttons */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Chọn loại thu nhập
             </label>
             <div className="flex flex-wrap gap-2">
@@ -229,7 +229,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
                   className={`px-3 py-2.5 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
                     activeFields.has(field.key)
                       ? 'bg-primary-100 text-primary-700 border-2 border-primary-300'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border-2 border-transparent'
+                      : 'bg-primary-50 text-primary-500 hover:bg-primary-100 border-2 border-transparent'
                   }`}
                 >
                   <span>{field.label.split('/')[0].trim()}</span>
@@ -249,14 +249,14 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
               {incomeFields
                 .filter((field) => activeFields.has(field.key))
                 .map((field) => (
-                  <div key={field.key} className="bg-gray-50 rounded-lg p-4">
+                  <div key={field.key} className="bg-primary-50 rounded-lg p-4">
                     <div className="flex items-start justify-between mb-2">
-                      <label className="block text-sm font-medium text-gray-700">
+                      <label className="block text-sm font-medium text-primary-600">
                         {field.label}
                       </label>
                       <button
                         onClick={() => toggleField(field.key)}
-                        className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center text-primary-400 hover:text-seal hover:bg-seal/5 rounded-lg transition-colors"
                         aria-label={`Xóa ${field.label}`}
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -270,7 +270,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
                       className="input-field"
                       placeholder={field.placeholder}
                     />
-                    <p className="text-xs text-gray-500 mt-1">{field.description}</p>
+                    <p className="text-xs text-primary-400 mt-1">{field.description}</p>
                   </div>
                 ))}
             </div>
@@ -279,7 +279,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
           {/* Tax calculation result */}
           {hasAnyIncome && (
             <div className="border-t pt-4">
-              <h4 className="font-semibold text-gray-800 mb-3">Chi tiết thuế thu nhập khác</h4>
+              <h4 className="font-semibold text-primary-700 mb-3">Chi tiết thuế thu nhập khác</h4>
               <div className="space-y-2">
                 <TaxResultRow
                   label="Freelance / Dịch vụ (tạm khấu trừ)"
@@ -315,7 +315,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
                     <span className="font-medium">Tổng thu nhập khác:</span>
                     <span className="font-bold">{formatCurrency(taxResult.totalIncome)}</span>
                   </div>
-                  <div className="flex justify-between text-sm text-red-600">
+                  <div className="flex justify-between text-sm text-seal">
                     <span className="font-medium">
                       {taxResult.freelance.income > 0
                         ? 'Tổng thuế (gồm 10% tạm khấu trừ freelance):'
@@ -323,7 +323,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
                     </span>
                     <span className="font-bold">-{formatCurrency(taxResult.totalTax)}</span>
                   </div>
-                  <div className="flex justify-between text-sm text-green-600">
+                  <div className="flex justify-between text-sm text-rise">
                     <span className="font-medium">Thực nhận:</span>
                     <span className="font-bold">{formatCurrency(taxResult.totalNet)}</span>
                   </div>
@@ -336,7 +336,7 @@ export default function OtherIncomeInput({ otherIncome, onChange }: OtherIncomeI
           {activeFields.size > 0 && (
             <button
               onClick={resetAll}
-              className="text-sm text-gray-500 hover:text-red-600 min-h-[44px] py-2"
+              className="text-sm text-primary-400 hover:text-seal min-h-[44px] py-2"
             >
               Xóa tất cả thu nhập khác
             </button>
@@ -370,17 +370,17 @@ function TaxResultRow({
   return (
     <div className="flex justify-between items-start text-sm bg-white rounded p-2">
       <div>
-        <span className="text-gray-700">{label}</span>
-        <span className="text-xs text-gray-500 ml-2">({result.note})</span>
+        <span className="text-primary-600">{label}</span>
+        <span className="text-xs text-primary-400 ml-2">({result.note})</span>
         {isLottery && lotteryResult.taxableAmount < lotteryResult.income && (
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-primary-400">
             Phần chịu thuế: {formatCurrency(lotteryResult.taxableAmount)}
           </div>
         )}
       </div>
       <div className="text-right">
-        <div className="text-gray-700">{formatCurrency(result.income)}</div>
-        <div className="text-red-600 text-xs">
+        <div className="text-primary-600">{formatCurrency(result.income)}</div>
+        <div className="text-seal text-xs">
           -{formatCurrency(isRental ? rentalResult.totalTax : basicResult.tax)}
         </div>
       </div>

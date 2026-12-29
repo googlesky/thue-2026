@@ -14,8 +14,11 @@ import {
   ComparisonResult,
   createDefaultCompanyOffer,
   compareCompanyOffers,
+  EXAMPLE_OFFERS,
 } from '@/lib/salaryComparisonCalculator';
 import { SalaryComparisonTabState } from '@/lib/snapshotTypes';
+import { CompareBars, Verdict } from '@/components/ui/CompareBars';
+import DetailTable from '@/components/YearlyComparison/YearlySummary';
 
 // Component for decimal number input that allows typing "1.5", "2.5" etc.
 function DecimalInput({
@@ -176,72 +179,110 @@ export default function SalaryComparison({
     updateCompany(companyId, { [field]: parsed.value });
   };
 
-  const validCompanyCount = companies.filter(c => c.grossSalary > 0).length;
+  const fillExample = () => {
+    const example = EXAMPLE_OFFERS.map(c => ({ ...c }));
+    setCompanies(example);
+    onTabStateChange?.({ companies: example, useNewLaw: true });
+  };
+
+  // Verdict: the best annual take-home against the runner-up, all from numeric result fields
+  const ranked = result
+    ? result.companies.map((c, i) => ({ ...c, label: c.companyName || `Công ty ${i + 1}`, index: i }))
+        .sort((x, y) => y.annualNet - x.annualNet)
+    : [];
+  const [best, second] = ranked;
+  const gap = best && second ? best.annualNet - second.annualNet : 0;
+  const monthlyGap = best && second ? second.monthlyTotal - best.monthlyTotal : 0;
 
   return (
     <div className="card">
-      <h3 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-        <svg className="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-        So sánh lương giữa các công ty
-      </h3>
+      <h3 className="text-xl font-bold text-primary-700 mb-4">So sánh lương giữa các công ty</h3>
+
+      {best && second ? (
+        <Verdict
+          why={
+            monthlyGap > 0
+              ? 'Đừng chỉ nhìn lương tháng: thưởng quyết định thu nhập cả năm.'
+              : 'Tính cả lương, thưởng, phụ cấp, sau bảo hiểm bắt buộc và thuế cả năm.'
+          }
+        >
+          {gap === 0
+            ? `${best.label} và ${second.label} cho thực nhận cả năm bằng nhau: ${formatNumber(best.annualNet)} đ.`
+            : `${best.label} thực nhận cả năm nhiều hơn ${second.label} ${formatNumber(gap)} đ${
+                monthlyGap > 0
+                  ? `, dù lương tháng về tài khoản của ${second.label} cao hơn ${formatNumber(monthlyGap)} đ.`
+                  : '.'
+              }`}
+        </Verdict>
+      ) : (
+        <div className="rounded-[10px] border border-dashed border-primary-300 p-4 sm:p-6">
+          <p className="text-lg font-semibold text-primary-700">Nhập lương hai công ty, hoặc xem một ví dụ.</p>
+          <button
+            type="button"
+            onClick={fillExample}
+            className="mt-3 min-h-[44px] px-4 rounded-lg bg-primary-600 text-sm font-semibold text-white hover:bg-primary-700"
+          >
+            Điền ví dụ
+          </button>
+        </div>
+      )}
+
       {inputWarning && (
-        <div className="mb-4 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        <div className="mt-4 text-xs text-primary-700 bg-seal/5 border border-seal/20 rounded-lg px-3 py-2">
           {inputWarning}
         </div>
       )}
 
-      {/* Common Settings */}
-      <div className="flex flex-wrap gap-4 mb-6 pb-4 border-b border-gray-200">
-        <div className="flex items-center gap-2">
-          <label className="text-sm text-gray-600">Người phụ thuộc:</label>
-          <select
-            value={dependents}
-            onChange={(e) => {
-              const value = parseInt(e.target.value);
-              isLocalChange.current = true;
-              setDependents(value);
-              onStateChange?.({ dependents: value });
-            }}
-            className="px-3 py-1.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm"
-          >
-            {Array.from({ length: Math.max(10, dependents) + 1 }, (_, n) => (
-              <option key={n} value={n}>{n} người</option>
-            ))}
-          </select>
-        </div>
-
-        <button
-          onClick={addCompany}
-          disabled={companies.length >= 4}
-          className="ml-auto px-3 py-2.5 sm:py-1.5 text-sm bg-primary-500 text-white rounded-lg hover:bg-primary-600 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center gap-1"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          Thêm công ty
-        </button>
-      </div>
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-sm text-primary-500">
+              Người phụ thuộc:
+              <select
+                value={dependents}
+                onChange={(e) => {
+                  const value = parseInt(e.target.value);
+                  isLocalChange.current = true;
+                  setDependents(value);
+                  onStateChange?.({ dependents: value });
+                }}
+                className="min-h-[44px] px-3 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
+              >
+                {Array.from({ length: Math.max(10, dependents) + 1 }, (_, n) => (
+                  <option key={n} value={n}>{n} người</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={addCompany}
+              disabled={companies.length >= 4}
+              className="min-h-[44px] px-3 text-sm font-semibold rounded-lg border border-primary-600 text-primary-600 hover:bg-primary-50 disabled:border-line disabled:text-primary-300 disabled:cursor-not-allowed"
+            >
+              + Thêm công ty
+            </button>
+          </div>
 
       {/* Company Inputs */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1">
         {companies.map((company, index) => (
           <div
             key={company.id}
-            className="border border-gray-200 rounded-xl p-4 space-y-3"
+            className="min-w-0 border border-line rounded-[10px] p-4 space-y-3"
           >
             <div className="flex items-center justify-between">
               <input
                 type="text"
                 value={company.name}
                 onChange={(e) => updateCompany(company.id, { name: e.target.value })}
-                className="font-bold text-gray-800 bg-transparent border-b border-transparent hover:border-gray-300 focus:border-primary-500 focus:outline-none px-1"
+                aria-label="Tên công ty"
+                className="min-w-0 flex-1 min-h-[44px] font-bold text-primary-700 bg-transparent border-b border-line hover:border-primary-300 focus:border-primary-500 px-1"
               />
               {companies.length > 2 && (
                 <button
                   onClick={() => removeCompany(company.id)}
-                  className="text-red-400 hover:text-red-600 p-1"
+                  aria-label={`Xóa ${company.name}`}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center text-primary-400 hover:text-seal"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -250,24 +291,24 @@ export default function SalaryComparison({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Lương GROSS</label>
+                <label className="block text-xs text-primary-500 mb-1">Lương GROSS</label>
                 <input
                   type="text"
                   value={company.grossSalary > 0 ? formatNumber(company.grossSalary) : ''}
                   onChange={(e) => handleMoneyChange(company.id, 'grossSalary', e.target.value)}
                   placeholder="30.000.000"
-                  className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
+                  className="font-data w-full min-w-0 min-h-[44px] px-2 py-1.5 text-sm border border-line rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Vùng</label>
+                <label className="block text-xs text-primary-500 mb-1">Vùng</label>
                 <select
                   value={company.region}
                   onChange={(e) => updateCompany(company.id, { region: parseInt(e.target.value) as RegionType })}
-                  className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
+                  className="font-data w-full min-w-0 min-h-[44px] px-2 py-1.5 text-sm border border-line rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
                 >
                   {Object.entries(regionalMinimumWages).map(([key, info]) => (
                     <option key={key} value={Number(key)}>{info.name}</option>
@@ -276,234 +317,105 @@ export default function SalaryComparison({
               </div>
 
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Thưởng (tháng)</label>
+                <label className="block text-xs text-primary-500 mb-1">Thưởng (tháng)</label>
                 <DecimalInput
                   value={company.bonusMonths}
                   onChange={(value) => updateCompany(company.id, { bonusMonths: value })}
                   placeholder="0"
-                  className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
+                  className="font-data w-full min-w-0 min-h-[44px] px-2 py-1.5 text-sm border border-line rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-gray-500 mb-1">Phụ cấp/tháng</label>
+                <label className="block text-xs text-primary-500 mb-1">Phụ cấp/tháng</label>
                 <input
                   type="text"
                   value={company.otherBenefits > 0 ? formatNumber(company.otherBenefits) : ''}
                   onChange={(e) => handleMoneyChange(company.id, 'otherBenefits', e.target.value)}
                   placeholder="0"
-                  className="w-full px-2 py-1.5 text-sm border border-gray-200 rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
+                  className="font-data w-full min-w-0 min-h-[44px] px-2 py-1.5 text-sm border border-line rounded-lg focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
             </div>
 
-            <label className="flex items-center gap-2 cursor-pointer">
+            <label className="flex items-center gap-2 min-h-[44px] cursor-pointer">
               <input
                 type="checkbox"
                 checked={company.hasInsurance}
                 onChange={(e) => updateCompany(company.id, { hasInsurance: e.target.checked })}
-                className="w-4 h-4 text-primary-600 border-gray-300 rounded"
+                className="w-4 h-4 text-primary-600 border-line rounded"
               />
-              <span className="text-xs text-gray-600">Có đóng BHXH</span>
+              <span className="text-xs text-primary-500">Có đóng BHXH</span>
             </label>
           </div>
         ))}
       </div>
-
-      {/* Results */}
-      {result ? (
-        <div className="space-y-6">
-          {/* Best Offer Summary */}
-          <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-4 text-white">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                </svg>
-              </div>
-              <div>
-                <div className="text-sm opacity-90">Offer tốt nhất (theo NET năm)</div>
-                <div className="font-bold text-xl">
-                  {result.companies[result.bestOffer.byAnnualNet].companyName}
-                </div>
-                <div className="text-sm opacity-90">
-                  Hơn offer thấp nhất: {formatNumber(result.differences.maxAnnualDiff)} VND/năm
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Comparison Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-2 px-3 font-medium text-gray-600"></th>
-                  {result.companies.map((company, idx) => (
-                    <th
-                      key={company.companyId}
-                      className={`text-right py-2 px-3 font-bold ${
-                        idx === result.bestOffer.byAnnualNet
-                          ? 'text-green-600 bg-green-50'
-                          : 'text-gray-800'
-                      }`}
-                    >
-                      {company.companyName}
-                      {idx === result.bestOffer.byAnnualNet && (
-                        <span className="ml-2 text-xs bg-green-500 text-white px-1.5 py-0.5 rounded">
-                          Tối ưu
-                        </span>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <td className="py-2 px-3 text-gray-600" colSpan={result.companies.length + 1}>
-                    <strong>HÀNG THÁNG</strong>
-                  </td>
-                </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Lương GROSS</td>
-                  {result.companies.map(c => (
-                    <td key={c.companyId} className="text-right py-2 px-3">{formatNumber(c.monthlyGross)}</td>
-                  ))}
-                </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Bảo hiểm</td>
-                  {result.companies.map(c => (
-                    <td key={c.companyId} className="text-right py-2 px-3 text-red-600">-{formatNumber(c.monthlyInsurance)}</td>
-                  ))}
-                </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Thuế TNCN</td>
-                  {result.companies.map(c => (
-                    <td key={c.companyId} className="text-right py-2 px-3 text-red-600">-{formatNumber(c.monthlyTax)}</td>
-                  ))}
-                </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Phụ cấp</td>
-                  {result.companies.map(c => (
-                    <td key={c.companyId} className="text-right py-2 px-3 text-green-600">+{formatNumber(c.monthlyBenefits)}</td>
-                  ))}
-                </tr>
-                <tr className="border-b border-gray-200 bg-blue-50">
-                  <td className="py-2 px-3 font-bold text-gray-800">NET/tháng</td>
-                  {result.companies.map((c, idx) => (
-                    <td key={c.companyId} className={`text-right py-2 px-3 font-bold ${idx === result.bestOffer.byMonthlyNet ? 'text-green-600' : ''}`}>
-                      {formatNumber(c.monthlyTotal)}
-                    </td>
-                  ))}
-                </tr>
-
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <td className="py-2 px-3 text-gray-600" colSpan={result.companies.length + 1}>
-                    <strong>CẢ NĂM</strong>
-                  </td>
-                </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Tổng GROSS</td>
-                  {result.companies.map(c => (
-                    <td key={c.companyId} className="text-right py-2 px-3">{formatNumber(c.annualTotalGross)}</td>
-                  ))}
-                </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600 text-xs pl-6">- Lương 12 tháng</td>
-                  {result.companies.map(c => (
-                    <td key={c.companyId} className="text-right py-2 px-3 text-xs text-gray-500">{formatNumber(c.annualGross)}</td>
-                  ))}
-                </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600 text-xs pl-6">- Thưởng</td>
-                  {result.companies.map(c => (
-                    <td key={c.companyId} className="text-right py-2 px-3 text-xs text-gray-500">{formatNumber(c.annualBonus)}</td>
-                  ))}
-                </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Tổng thuế</td>
-                  {result.companies.map((c, idx) => (
-                    <td key={c.companyId} className={`text-right py-2 px-3 text-red-600 ${idx === result.bestOffer.byLowestTax ? 'font-bold' : ''}`}>
-                      -{formatNumber(c.annualTax)}
-                    </td>
-                  ))}
-                </tr>
-                <tr className="border-b border-gray-200 bg-green-50">
-                  <td className="py-2 px-3 font-bold text-gray-800">NET/năm</td>
-                  {result.companies.map((c, idx) => (
-                    <td key={c.companyId} className={`text-right py-2 px-3 font-bold text-lg ${idx === result.bestOffer.byAnnualNet ? 'text-green-600' : ''}`}>
-                      {formatNumber(c.annualNet)}
-                    </td>
-                  ))}
-                </tr>
-
-                <tr>
-                  <td className="py-2 px-3 text-gray-600">Thuế suất thực tế</td>
-                  {result.companies.map(c => (
-                    <td key={c.companyId} className="text-right py-2 px-3 text-gray-500">{c.effectiveRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%</td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Difference Chart - Simple Bar */}
-          <div className="bg-gray-50 rounded-xl p-4">
-            <div className="text-sm font-medium text-gray-700 mb-3">So sánh NET năm</div>
-            <div className="space-y-3">
-              {result.companies.map((company, idx) => {
-                const maxNet = Math.max(...result.companies.map(c => c.annualNet));
-                const percentage = maxNet > 0 ? (company.annualNet / maxNet) * 100 : 0;
-                const isBest = idx === result.bestOffer.byAnnualNet;
-
-                return (
-                  <div key={company.companyId}>
-                    <div className="flex justify-between text-sm mb-1">
-                      <span className={isBest ? 'font-bold text-green-600' : 'text-gray-600'}>
-                        {company.companyName}
-                      </span>
-                      <span className={isBest ? 'font-bold text-green-600' : 'text-gray-800'}>
-                        {formatNumber(company.annualNet)} VND
-                      </span>
-                    </div>
-                    <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all ${isBest ? 'bg-green-500' : 'bg-primary-400'}`}
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </div>
-      ) : (
-        <div className="text-center text-gray-500 py-8">
-          {validCompanyCount < 2 ? (
-            <>Nhập lương cho ít nhất 2 công ty để so sánh</>
+
+        <div className="min-w-0 space-y-6 lg:col-span-8">
+          {result ? (
+            <>
+              <CompareBars
+                caption="Thu nhập cả năm của từng công ty, chia thành thực nhận, bảo hiểm và thuế"
+                better="higher"
+                legend={[
+                  { key: 'net', label: 'Thực nhận' },
+                  { key: 'insurance', label: 'Bảo hiểm' },
+                  { key: 'tax', label: 'Thuế' },
+                ]}
+                rows={result.companies.map((c, i) => ({
+                  label: c.companyName || `Công ty ${i + 1}`,
+                  note: 'thực nhận cả năm',
+                  segments: [
+                    { key: 'net', value: Math.max(0, c.annualNet) },
+                    { key: 'insurance', value: c.annualInsurance },
+                    { key: 'tax', value: c.annualTax },
+                  ],
+                  value: c.annualNet,
+                  delta: i === 0 ? undefined : c.annualNet - result.companies[0].annualNet,
+                  emphasis: i === best.index,
+                }))}
+              />
+              <DetailTable
+                best={best.index}
+                columns={result.companies.map((c, i) => c.companyName || `Công ty ${i + 1}`)}
+                rows={([
+                  ['Lương GROSS/tháng', c => c.monthlyGross],
+                  ['Bảo hiểm/tháng', c => -c.monthlyInsurance],
+                  ['Thuế tạm tính/tháng', c => -c.monthlyTax],
+                  ['Phụ cấp/tháng', c => c.monthlyBenefits],
+                  ['Về tài khoản/tháng', c => c.monthlyTotal, true],
+                  ['Lương 12 tháng', c => c.annualGross],
+                  ['Thưởng', c => c.annualBonus],
+                  ['Tổng thu nhập năm', c => c.annualTotalGross],
+                  ['Bảo hiểm năm', c => -c.annualInsurance],
+                  ['Thuế cả năm', c => -c.annualTax],
+                  ['Thực nhận cả năm', c => c.annualNet, true],
+                ] as [string, (c: ComparisonResult['companies'][number]) => number, boolean?][]).map(([label, get, strong]) => ({
+                  label,
+                  strong,
+                  values: result.companies.map(c => formatNumber(get(c) || 0)),
+                })).concat({
+                  label: 'Thuế suất thực tế',
+                  strong: undefined,
+                  values: result.companies.map(c => `${c.effectiveRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`),
+                })}
+              />
+            </>
           ) : (
-            <>Đang tính toán...</>
+            <p className="text-sm text-primary-400">Nhập lương cho ít nhất 2 công ty để thấy hình so sánh.</p>
           )}
         </div>
-      )}
+      </div>
 
-      {/* Info Box */}
-      <div className="mt-6 bg-gray-50 border border-gray-200 rounded-xl p-4">
-        <div className="flex gap-3">
-          <svg className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div className="text-sm text-gray-600">
-            <div className="font-medium mb-1">Hướng dẫn</div>
-            <ul className="list-disc list-inside space-y-1 text-gray-500">
-              <li>Thuế cả năm tính theo quyết toán: thưởng gộp vào thu nhập năm. Tháng nhận thưởng công ty có thể khấu trừ tạm nhiều hơn, phần chênh được hoàn hoặc bù trừ khi quyết toán</li>
-              <li>Phụ cấp được giả định là <strong>không chịu thuế</strong> (phụ cấp công tác, xăng xe, ăn trưa...)</li>
-              <li>Nếu phụ cấp của bạn <strong>chịu thuế</strong>, hãy cộng vào lương GROSS thay vì nhập riêng</li>
-              <li>Vùng lương ảnh hưởng đến mức đóng BHTN tối đa</li>
-            </ul>
-          </div>
-        </div>
+      <div className="mt-6 bg-primary-50 border border-primary-200 rounded-[10px] p-4 text-sm text-primary-500">
+        <div className="font-medium mb-1 text-primary-700">Hướng dẫn</div>
+        <ul className="list-disc list-inside space-y-1">
+          <li>Thuế cả năm tính theo quyết toán: thưởng gộp vào thu nhập năm. Tháng nhận thưởng công ty có thể khấu trừ tạm nhiều hơn, phần chênh được hoàn hoặc bù trừ khi quyết toán.</li>
+          <li>Phụ cấp được giả định là <strong>không chịu thuế</strong> (công tác phí theo quy chế, ăn trưa đến 1,2 triệu/tháng...).</li>
+          <li>Nếu phụ cấp của bạn <strong>chịu thuế</strong>, hãy cộng vào lương GROSS thay vì nhập riêng.</li>
+          <li>Vùng lương ảnh hưởng đến mức đóng BHTN tối đa.</li>
+        </ul>
       </div>
     </div>
   );

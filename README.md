@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/icon.svg" alt="Thuế TNCN 2026" width="120" height="120">
+  <img src="public/icon.svg" alt="Thuế 2027" width="120" height="120">
 </p>
 
-<h1 align="center">Thuế TNCN 2026</h1>
+<h1 align="center">Thuế 2027</h1>
 
 <p align="center">
   <strong>Tính thuế, bảo hiểm và lương ở Việt Nam, so sánh mức đang áp dụng với mức từ 2027</strong>
@@ -39,11 +39,12 @@
 
 ## Giới thiệu
 
-**Thuế TNCN 2026** là web app tính thuế, bảo hiểm, lương cho người đi làm, hộ kinh doanh và doanh nghiệp nhỏ ở Việt Nam. Phép tính chạy ngay trên trình duyệt, không cần đăng ký. Mỗi mức thuế gắn với ngày hiệu lực, nên cùng một con số có thể xem theo quy định hôm nay hoặc theo quy định từ 2027 trở đi.
+**Thuế 2027** là web app tính thuế, bảo hiểm, lương cho người đi làm, hộ kinh doanh và doanh nghiệp nhỏ ở Việt Nam. Phép tính chạy ngay trên trình duyệt, không cần đăng ký. Mỗi mức thuế gắn với ngày hiệu lực, nên cùng một con số có thể xem theo quy định hôm nay hoặc theo quy định từ 2027 trở đi.
 
 ### Điểm nổi bật
 
-- Tab **Nay ⇄ 2027** liệt kê từng thay đổi về thuế, bảo hiểm: trước bao nhiêu, sau bao nhiêu, ai bị ảnh hưởng, kèm link tới công cụ tính tương ứng
+- Trang chủ là **phiếu chênh lệch 2027**: nhập lương, xăng, chi tiêu, thấy ngay cả năm 2027 ví hụt hay dư bao nhiêu, vì khoản nào
+- Tab **2026 ⇄ 2027** liệt kê từng thay đổi về thuế, bảo hiểm: trước bao nhiêu, sau bao nhiêu, ai bị ảnh hưởng, kèm link tới công cụ tính tương ứng
 - Thuế TNCN theo **biểu 5 bậc** và giảm trừ 15,5/6,2 triệu (từ kỳ 2026), so với **biểu 7 bậc** cũ
 - Có cả thuế TNDN, tiêu thụ đặc biệt, lệ phí trước bạ, đất phi nông nghiệp, nhập khẩu, bảo vệ môi trường, GTGT
 - Quy định còn ở dạng dự thảo chỉ hiển thị để biết, không đưa vào phép tính
@@ -92,10 +93,10 @@
 
 | Công cụ | Mô tả |
 |---------|-------|
-| **Nay ⇄ 2027** | Mọi thay đổi thuế, bảo hiểm theo mốc hiệu lực, lọc theo sắc thuế |
+| **2026 ⇄ 2027** | Tám khoản trước và sau bằng hình, rồi mọi thay đổi theo mốc hiệu lực, lọc theo sắc thuế |
 | **So sánh offers** | So sánh 2-4 job offers với lương, thưởng, phụ cấp |
 | **So sánh năm** | Thuế quyết toán hai năm liền nhau: 2025 → 2026 hoặc 2026 → 2027 |
-| **Freelancer vs Fulltime** | So sánh khấu trừ 10% (từ 5 triệu/lần, quyết toán lũy tiến) với lương lũy tiến + BHXH |
+| **Freelancer hay nhân viên** | So sánh khấu trừ 10% (từ 5 triệu/lần, quyết toán lũy tiến) với lương lũy tiến + BHXH |
 | **Chi phí NTD** | Tổng chi phí doanh nghiệp khi tuyển nhân viên |
 
 ### Công cụ tra cứu
@@ -111,6 +112,7 @@
 
 ### Tính năng kỹ thuật
 
+- **Mỗi công cụ một trang** - 48 địa chỉ riêng (`/tinh-thue/<tên>/`), link cũ dạng `/tinh-thue#<tab>` vẫn mở đúng
 - **Chia sẻ URL** - Lưu và chia sẻ kết quả với LZ compression
 - **QR Code** - Tạo mã QR để scan trên mobile
 - **Xuất PDF** - Tạo báo cáo PDF chuyên nghiệp
@@ -277,7 +279,8 @@ src/
 │   ├── layout.tsx              # Root layout với SEO metadata
 │   ├── page.tsx                # Trang chủ
 │   ├── tinh-thue/
-│   │   └── page.tsx            # Trang tính thuế, mỗi công cụ một tab
+│   │   ├── page.tsx            # Tính thuế TNCN từ lương
+│   │   └── [tool]/page.tsx     # 47 công cụ còn lại, mỗi công cụ một địa chỉ
 │   ├── robots.ts               # Robots.txt
 │   └── sitemap.ts              # Sitemap.xml
 ├── components/
@@ -296,7 +299,7 @@ src/
 │   ├── SalaryComparison/       # So sánh offers
 │   ├── SalarySlip/             # Phiếu lương
 │   ├── OtherTaxes/             # TNDN, TTĐB, trước bạ, đất, nhập khẩu, môi trường
-│   ├── TaxChangesOverview/     # Nay ⇄ 2027
+│   ├── TaxChangesOverview/     # 2026 ⇄ 2027
 │   ├── TaxCalendar/            # Lịch thuế
 │   ├── TaxLawHistory/          # Lịch sử luật
 │   ├── TaxOptimizationTips/    # Mẹo tối ưu thuế
@@ -306,7 +309,7 @@ src/
 │   └── TabNavigation.tsx       # Điều hướng tabs
 └── lib/
     ├── taxCalculator.ts        # Logic tính thuế chính, mức theo ngày hiệu lực
-    ├── lawChanges.ts           # Sổ thay đổi luật (trang chủ, lịch, Nay ⇄ 2027 dùng chung)
+    ├── lawChanges.ts           # Sổ thay đổi luật (trang chủ, lịch, 2026 ⇄ 2027 dùng chung)
     ├── bonusCalculator.ts      # Tính thuế thưởng
     ├── esopCalculator.ts       # Tính thuế ESOP
     ├── foreignerTaxCalculator.ts

@@ -48,20 +48,67 @@ export const ENVIRONMENT_TAX_DRAFT_NOTE =
 // Last day of the period the draft resolution covers
 export const ENVIRONMENT_TAX_DRAFT_UNTIL = new Date(2027, 2, 31);
 
+// ===== FUEL SCENARIOS =====
+// Draft rates are never used unless a scenario is asked for. The default is always the enacted law.
+
+export type FuelScenarioId = 'law' | 'pa1' | 'pa2';
+
+export interface FuelScenario {
+  id: FuelScenarioId;
+  label: string; // slip stamp and option label
+  note: string; // one sentence shown when selected
+  from?: Date; // override window
+  until?: Date; // exclusive
+  rates: Record<string, number>; // per-unit rate before fossilShare, by item id; empty for 'law'
+}
+
+const DRAFT_FROM = new Date(2027, 0, 1);
+const DRAFT_UNTIL = new Date(2027, 3, 1);
+const OIL_ZERO = { 'jet-fuel': 0, diesel: 0, kerosene: 0, 'fuel-oil': 0 };
+
+export const FUEL_SCENARIOS: FuelScenario[] = [
+  {
+    id: 'law',
+    label: 'Theo luật đã ban hành',
+    note: 'Thuế môi trường 4.000 đ/lít xăng từ 01/01/2027 (Nghị quyết 579/2018), áp dụng khi không có nghị quyết kéo dài mức giảm.',
+    rates: {},
+  },
+  {
+    id: 'pa1',
+    label: 'Dự thảo, phương án 1',
+    note: 'Giữ thuế môi trường 0 đ đến hết 31/3/2027 (phương án Bộ Tài chính chọn).',
+    from: DRAFT_FROM,
+    until: DRAFT_UNTIL,
+    rates: { petrol: 0, e5: 0, e10: 0, ...OIL_ZERO },
+  },
+  {
+    id: 'pa2',
+    label: 'Dự thảo, phương án 2',
+    note: 'Thuế môi trường xăng 1.000 đ/lít, dầu 0 đ đến hết 31/3/2027.',
+    from: DRAFT_FROM,
+    until: DRAFT_UNTIL,
+    rates: { petrol: 1_000, e5: 1_000, e10: 1_000, ...OIL_ZERO },
+  },
+];
+
 // ===== HÀM =====
 
-export function getEnvironmentTaxRate(id: string, date: Date): number {
+export function getEnvironmentTaxRate(id: string, date: Date, scenario: FuelScenarioId = 'law'): number {
   const item = ENVIRONMENT_ITEMS.find((i) => i.id === id);
   if (!item) return 0;
-  const rate = date < ENVIRONMENT_RATE_RESTORE_DATE ? item.rate2026 : item.rate2027;
+  const draft = FUEL_SCENARIOS.find((s) => s.id === scenario);
+  const inWindow = !!draft?.from && !!draft.until && date >= draft.from && date < draft.until;
+  const rate =
+    (inWindow ? draft.rates[id] : undefined) ?? (date < ENVIRONMENT_RATE_RESTORE_DATE ? item.rate2026 : item.rate2027);
   return Math.round(rate * (item.fossilShare ?? 1));
 }
 
-export function calculateEnvironmentTax({ itemId, quantity, date }: {
+export function calculateEnvironmentTax({ itemId, quantity, date, scenario }: {
   itemId: string;
   quantity: number;
   date: Date;
+  scenario?: FuelScenarioId;
 }): number {
   const qty = Number.isFinite(quantity) && quantity > 0 ? quantity : 0;
-  return Math.round(qty * getEnvironmentTaxRate(itemId, date));
+  return Math.round(qty * getEnvironmentTaxRate(itemId, date, scenario));
 }

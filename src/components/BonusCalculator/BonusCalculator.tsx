@@ -53,19 +53,19 @@ function ScenarioCard({
       className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all ${
         isSelected
           ? 'border-primary-500 bg-primary-50 shadow-lg'
-          : 'border-gray-200 hover:border-gray-300 hover:shadow-md'
+          : 'border-line hover:border-line hover:shadow-md'
       }`}
     >
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="min-w-0">
-          <h3 className="font-semibold text-gray-900">{scenario.name}</h3>
-          <p className="text-sm text-gray-500">{scenario.description}</p>
+          <h3 className="font-semibold text-primary-700">{scenario.name}</h3>
+          <p className="text-sm text-primary-400">{scenario.description}</p>
         </div>
         <span
           className={`text-xs px-2 py-1 rounded-full flex-shrink-0 whitespace-nowrap ${
             scenario.taxLaw === 'new'
               ? 'bg-primary-100 text-primary-700'
-              : 'bg-gray-100 text-gray-600'
+              : 'bg-primary-50 text-primary-500'
           }`}
         >
           {scenario.taxLaw === 'new' ? '5 bậc mới' : '7 bậc cũ'}
@@ -74,20 +74,20 @@ function ScenarioCard({
 
       <div className="space-y-2">
         <div className="flex justify-between gap-2 text-sm">
-          <span className="text-gray-500">Tạm khấu trừ:</span>
-          <span className="text-gray-600">{formatMoney(result.withholdingTax)} đ</span>
+          <span className="text-primary-400">Tạm khấu trừ:</span>
+          <span className="text-primary-500">{formatMoney(result.withholdingTax)} đ</span>
         </div>
         <div className="flex justify-between gap-2 text-sm">
-          <span className="text-gray-500">Thuế sau quyết toán:</span>
-          <span className="font-medium text-red-600">{formatMoney(result.finalTax)} đ</span>
+          <span className="text-primary-400">Thuế sau quyết toán:</span>
+          <span className="font-medium text-seal">{formatMoney(result.finalTax)} đ</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-gray-500">Thưởng thực nhận:</span>
-          <span className="font-semibold text-green-600">{formatMoney(result.netBonus)} đ</span>
+          <span className="text-primary-400">Thưởng thực nhận:</span>
+          <span className="font-semibold text-rise">{formatMoney(result.netBonus)} đ</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-gray-500">Thuế suất hiệu quả:</span>
-          <span className="font-medium text-gray-700">{formatPercent(result.effectiveTaxRate)}</span>
+          <span className="text-primary-400">Thuế suất hiệu quả:</span>
+          <span className="font-medium text-primary-600">{formatPercent(result.effectiveTaxRate)}</span>
         </div>
       </div>
 
@@ -203,26 +203,26 @@ export default function BonusCalculator({
       {/* Header */}
       <div className="card">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center shadow-lg">
+          <div className="w-12 h-12 rounded-xl bg-primary-700 flex items-center justify-center shadow-lg">
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Tính thuế Thưởng Tết</h2>
-            <p className="text-sm text-gray-500">
+            <h2 className="text-xl font-bold text-primary-700">Tính thuế Thưởng Tết</h2>
+            <p className="text-sm text-primary-400">
               Thuế tạm khấu trừ và thuế sau quyết toán năm trên khoản thưởng
             </p>
           </div>
         </div>
 
         {/* Tip box */}
-        <div className="bg-amber-50 rounded-xl p-4 mb-4">
+        <div className="bg-seal/5 rounded-xl p-4 mb-4">
           <div className="flex items-start gap-2">
-            <svg className="w-5 h-5 text-amber-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg className="w-5 h-5 text-primary-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            <p className="text-sm text-amber-800">
+            <p className="text-sm text-primary-700">
               Thưởng được cộng vào lương tháng nhận để tạm khấu trừ, rồi quyết toán cùng thu nhập cả năm
               (Luật 109/2025/QH15). Phần tạm khấu trừ thừa được hoàn hoặc bù trừ khi quyết toán.
               Nhận {result.scenarios[0].scenario.name.toLowerCase()} hay {result.scenarios[1].scenario.name.toLowerCase()} đều
@@ -235,14 +235,14 @@ export default function BonusCalculator({
 
       {/* Input Section */}
       <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-4">Thông tin thu nhập</h3>
+        <h3 className="font-semibold text-primary-700 mb-4">Thông tin thu nhập</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="bonus-monthly-salary" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+            <label htmlFor="bonus-monthly-salary" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
               Lương tháng (GROSS)
               <Tooltip content="Mức lương hàng tháng trước thuế">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -259,15 +259,15 @@ export default function BonusCalculator({
                 className="input-field pr-10"
                 placeholder="0"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
             </div>
           </div>
 
           <div>
-            <label htmlFor="bonus-thirteenth-month" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+            <label htmlFor="bonus-thirteenth-month" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
               Lương tháng 13
               <Tooltip content="Thường bằng 1 tháng lương cơ bản">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -284,15 +284,15 @@ export default function BonusCalculator({
                 className="input-field pr-10"
                 placeholder="0"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
             </div>
           </div>
 
           <div>
-            <label htmlFor="bonus-tet" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+            <label htmlFor="bonus-tet" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
               Thưởng Tết
               <Tooltip content="Khoản thưởng dịp Tết Nguyên đán">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -309,15 +309,15 @@ export default function BonusCalculator({
                 className="input-field pr-10"
                 placeholder="0"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
             </div>
           </div>
 
           <div>
-            <label htmlFor="bonus-other" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+            <label htmlFor="bonus-other" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
               Thưởng khác
               <Tooltip content="Thưởng dự án, thưởng hiệu suất, v.v.">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -334,16 +334,16 @@ export default function BonusCalculator({
                 className="input-field pr-10"
                 placeholder="0"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
             </div>
           </div>
         </div>
 
         {/* Summary */}
-        <div className="mt-4 p-4 bg-gray-50 rounded-xl">
+        <div className="mt-4 p-4 bg-primary-50 rounded-xl">
           <div className="flex justify-between items-center">
-            <span className="font-medium text-gray-700">Tổng thưởng:</span>
-            <span className="text-xl font-bold text-gray-900 font-mono tabular-nums">{formatMoney(totalBonus)} đ</span>
+            <span className="font-medium text-primary-600">Tổng thưởng:</span>
+            <span className="text-xl font-bold text-primary-700 font-mono tabular-nums">{formatMoney(totalBonus)} đ</span>
           </div>
         </div>
       </div>
@@ -351,7 +351,7 @@ export default function BonusCalculator({
       {/* Scenarios Comparison */}
       {totalBonus > 0 && (
         <div className="card">
-          <h3 className="font-semibold text-gray-900 mb-4">So sánh các phương án</h3>
+          <h3 className="font-semibold text-primary-700 mb-4">So sánh các phương án</h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {result.scenarios.map((scenarioResult) => (
@@ -366,19 +366,19 @@ export default function BonusCalculator({
 
           {/* Savings Summary */}
           {result.maxSavings > 0 && (
-            <div className="mt-6 p-4 bg-green-50 rounded-xl border border-green-200">
+            <div className="mt-6 p-4 bg-rise/5 rounded-xl border border-rise/30">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-full bg-rise flex items-center justify-center flex-shrink-0">
                   <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-green-800">Chênh lệch thuế sau quyết toán</h4>
-                  <p className="text-2xl font-bold text-green-600 mt-1 font-mono tabular-nums">
+                  <h4 className="font-semibold text-rise">Chênh lệch thuế sau quyết toán</h4>
+                  <p className="text-2xl font-bold text-rise mt-1 font-mono tabular-nums">
                     {formatMoney(result.maxSavings)} đ
                   </p>
-                  <p className="text-sm text-green-700 mt-1">{result.savingsDetails}</p>
+                  <p className="text-sm text-rise mt-1">{result.savingsDetails}</p>
                 </div>
               </div>
             </div>
@@ -389,55 +389,55 @@ export default function BonusCalculator({
       {/* Comparison Table */}
       {totalBonus > 0 && (
         <div className="card">
-          <h3 className="font-semibold text-gray-900 mb-4">Bảng so sánh chi tiết</h3>
+          <h3 className="font-semibold text-primary-700 mb-4">Bảng so sánh chi tiết</h3>
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-2 px-3 font-medium text-gray-500">Chỉ số</th>
+                <tr className="border-b border-line">
+                  <th className="text-left py-2 px-3 font-medium text-primary-400">Chỉ số</th>
                   {result.scenarios.map((s) => (
-                    <th key={s.scenario.id} className="text-right py-2 px-3 font-medium text-gray-500">
+                    <th key={s.scenario.id} className="text-right py-2 px-3 font-medium text-primary-400">
                       {s.scenario.name}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Tổng thưởng</td>
+                <tr className="border-b border-line">
+                  <td className="py-2 px-3 text-primary-500">Tổng thưởng</td>
                   {result.scenarios.map((s) => (
                     <td key={s.scenario.id} className="text-right py-2 px-3 font-medium">
                       {formatMoney(s.totalBonus)} đ
                     </td>
                   ))}
                 </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Tạm khấu trừ tháng nhận thưởng</td>
+                <tr className="border-b border-line">
+                  <td className="py-2 px-3 text-primary-500">Tạm khấu trừ tháng nhận thưởng</td>
                   {result.scenarios.map((s) => (
-                    <td key={s.scenario.id} className="text-right py-2 px-3 text-gray-600">
+                    <td key={s.scenario.id} className="text-right py-2 px-3 text-primary-500">
                       {formatMoney(s.withholdingTax)} đ
                     </td>
                   ))}
                 </tr>
-                <tr className="border-b border-gray-100">
-                  <td className="py-2 px-3 text-gray-600">Thuế sau quyết toán năm</td>
+                <tr className="border-b border-line">
+                  <td className="py-2 px-3 text-primary-500">Thuế sau quyết toán năm</td>
                   {result.scenarios.map((s) => (
-                    <td key={s.scenario.id} className="text-right py-2 px-3 font-medium text-red-600">
+                    <td key={s.scenario.id} className="text-right py-2 px-3 font-medium text-seal">
                       {formatMoney(s.finalTax)} đ
                     </td>
                   ))}
                 </tr>
-                <tr className="border-b border-gray-100 bg-gray-50">
-                  <td className="py-2 px-3 text-gray-900 font-medium">Thưởng thực nhận</td>
+                <tr className="border-b border-line bg-primary-50">
+                  <td className="py-2 px-3 text-primary-700 font-medium">Thưởng thực nhận</td>
                   {result.scenarios.map((s) => (
-                    <td key={s.scenario.id} className="text-right py-2 px-3 font-bold text-gray-900">
+                    <td key={s.scenario.id} className="text-right py-2 px-3 font-bold text-primary-700">
                       {formatMoney(s.netBonus)} đ
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2 px-3 text-gray-600">Thuế suất hiệu quả</td>
+                  <td className="py-2 px-3 text-primary-500">Thuế suất hiệu quả</td>
                   {result.scenarios.map((s) => (
                     <td key={s.scenario.id} className="text-right py-2 px-3">
                       {formatPercent(s.effectiveTaxRate)}
@@ -453,7 +453,7 @@ export default function BonusCalculator({
       {/* Empty State */}
       {totalBonus === 0 && (
         <div className="card text-center py-12">
-          <div className="w-16 h-16 mx-auto mb-4 text-gray-300">
+          <div className="w-16 h-16 mx-auto mb-4 text-primary-300">
             <svg className="w-full h-full" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
@@ -463,10 +463,10 @@ export default function BonusCalculator({
               />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <h3 className="text-lg font-semibold text-primary-700 mb-2">
             Nhập thông tin thưởng
           </h3>
-          <p className="text-gray-500">
+          <p className="text-primary-400">
             Điền các khoản thưởng để xem so sánh các phương án tối ưu thuế
           </p>
         </div>

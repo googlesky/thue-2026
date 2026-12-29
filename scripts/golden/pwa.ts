@@ -88,6 +88,23 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
   assert.ok(/request\.mode !== 'navigate'/.test(src), 'chỉ điều hướng mới nhận HTML dự phòng');
   assert.ok(/thue-2026-static-\$\{VERSION\}/.test(src) && /VERSION = 'v\d+'/.test(src), 'tên cache có version');
   assert.ok(!/\p{Extended_Pictographic}/u.test(src), 'trang offline không emoji');
+  assert.ok(src.includes("VERSION = 'v3'"));
+  assert.equal(assets.length, 6, 'tool pages are not precached');
+
+  // 7) Offline navigation: exact page, then the tool shell for /tinh-thue/*, then home, then the offline page
+  const cached = new Map<string, string>();
+  const run = new Function('self', 'caches', 'fetch', `${src}; return networkFirst;`)(
+    { addEventListener() {}, location: { origin: 'https://x' } },
+    { match: async (r: string | { url: string }) => cached.get(typeof r === 'string' ? r : new URL(r.url).pathname) },
+    async () => { throw new Error('offline'); },
+  ) as (r: { url: string; mode: string }) => Promise<unknown>;
+  const go = (path: string) => run({ url: `https://x${path}`, mode: 'navigate' });
+  cached.set('/', 'home').set('/tinh-thue/', 'shell').set('/tinh-thue/thue-gtgt/', 'vat');
+  assert.equal(await go('/tinh-thue/thue-gtgt/'), 'vat');
+  assert.equal(await go('/tinh-thue/luong-huu/'), 'shell');
+  assert.equal(await go('/khac/'), 'home');
+  cached.clear();
+  assert.match(await ((await go('/tinh-thue/luong-huu/')) as Response).text(), /<title>Không có mạng - Thuế 2027<\/title>/);
 
   console.log('PWA OK');
 })().catch((e) => { console.error(e); process.exit(1); });

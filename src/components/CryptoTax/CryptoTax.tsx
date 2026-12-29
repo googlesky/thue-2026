@@ -97,7 +97,7 @@ export default function CryptoTax() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-orange-500 to-amber-600 rounded-xl p-6 text-white">
+      <div className="bg-primary-700 rounded-xl p-6 text-white">
         <h2 className="text-2xl font-bold mb-2">Thuế tài sản số</h2>
         <p className="opacity-90">
           Tính thuế chuyển nhượng Bitcoin, Ethereum, NFT và các tài sản số khác – 0,1% giá chuyển nhượng từ 01/7/2026
@@ -106,7 +106,7 @@ export default function CryptoTax() {
 
       {/* Tax Rate Info */}
       <div className="bg-white rounded-xl p-4 shadow-sm">
-        <h3 className="font-semibold text-gray-900 mb-3">
+        <h3 className="font-semibold text-primary-700 mb-3">
           Thuế suất áp dụng
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -115,20 +115,20 @@ export default function CryptoTax() {
               key={key}
               className={`p-3 rounded-lg ${
                 key === 'crypto'
-                  ? 'bg-orange-50 border-2 border-orange-300'
-                  : 'bg-gray-50'
+                  ? 'bg-seal/5 border-2 border-seal/20'
+                  : 'bg-primary-50'
               }`}
             >
-              <p className="text-sm text-gray-500">{config.name}</p>
+              <p className="text-sm text-primary-400">{config.name}</p>
               <p className={`text-xl font-bold ${
-                key === 'crypto' ? 'text-orange-600' : 'text-gray-900'
+                key === 'crypto' ? 'text-primary-700' : 'text-primary-700'
               }`}>
                 {formatPercent(config.rate)}
               </p>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-sm text-gray-500">
+        <p className="mt-3 text-sm text-primary-400">
           Thuế tài sản số = 0,1% × giá chuyển nhượng từng lần (bán, hoán đổi) từ 01/7/2026, không phân
           biệt lãi/lỗ – Luật Thuế TNCN số 109/2025/QH15 Điều 19 khoản 2. Vàng miếng: luật định 0,1% nhưng
           hiện chưa thu.
@@ -136,13 +136,13 @@ export default function CryptoTax() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200">
+      <div className="flex border-b border-line">
         <button
           onClick={() => setActiveTab('transactions')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === 'transactions'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
+              ? 'border-primary-600 text-primary-700'
+              : 'border-transparent text-primary-400 hover:text-primary-600'
           }`}
         >
           Giao dịch ({transactions.length})
@@ -152,8 +152,8 @@ export default function CryptoTax() {
           disabled={!result}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === 'result'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700 disabled:opacity-50'
+              ? 'border-primary-600 text-primary-700'
+              : 'border-transparent text-primary-400 hover:text-primary-600 disabled:opacity-50'
           }`}
         >
           Kết quả tính thuế
@@ -166,7 +166,7 @@ export default function CryptoTax() {
           {!showAddForm && (
             <button
               onClick={() => setShowAddForm(true)}
-              className="w-full py-3 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-orange-500 hover:text-orange-500 transition-colors"
+              className="w-full py-3 border-2 border-dashed border-line rounded-xl text-primary-400 hover:border-primary-500 hover:text-primary-700 transition-colors"
             >
               + Thêm giao dịch
             </button>
@@ -175,14 +175,14 @@ export default function CryptoTax() {
           {/* Add Transaction Form */}
           {showAddForm && (
             <div className="bg-white rounded-xl p-4 shadow-sm">
-              <h3 className="font-semibold text-gray-900 mb-4">
+              <h3 className="font-semibold text-primary-700 mb-4">
                 Thêm giao dịch mới
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Transaction Type */}
                 <div>
-                  <label className="block text-sm text-gray-500 mb-1">
+                  <label className="block text-sm text-primary-400 mb-1">
                     Loại giao dịch
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -192,8 +192,8 @@ export default function CryptoTax() {
                         onClick={() => setFormData(prev => ({ ...prev, type: t.value }))}
                         className={`p-2 min-h-[44px] rounded-lg text-center text-sm transition-colors ${
                           formData.type === t.value
-                            ? 'bg-orange-100 border-2 border-orange-500'
-                            : 'bg-gray-100 border-2 border-transparent'
+                            ? 'bg-primary-100 border-2 border-primary-600'
+                            : 'bg-primary-50 border-2 border-transparent'
                         }`}
                       >
                         {t.label}
@@ -204,7 +204,7 @@ export default function CryptoTax() {
 
                 {/* Asset Type */}
                 <div>
-                  <label className="block text-sm text-gray-500 mb-1">
+                  <label className="block text-sm text-primary-400 mb-1">
                     Loại tài sản
                   </label>
                   <select
@@ -217,7 +217,7 @@ export default function CryptoTax() {
                         assetName: asset?.name || e.target.value,
                       }));
                     }}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                    className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                   >
                     {CRYPTO_ASSETS.map(asset => (
                       <option key={asset.id} value={asset.id}>
@@ -229,20 +229,20 @@ export default function CryptoTax() {
 
                 {/* Date */}
                 <div>
-                  <label className="block text-sm text-gray-500 mb-1">
+                  <label className="block text-sm text-primary-400 mb-1">
                     Ngày giao dịch
                   </label>
                   <input
                     type="date"
                     value={formData.date}
                     onChange={e => setFormData(prev => ({ ...prev, date: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                    className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                   />
                 </div>
 
                 {/* Quantity */}
                 <div>
-                  <label className="block text-sm text-gray-500 mb-1">
+                  <label className="block text-sm text-primary-400 mb-1">
                     Số lượng
                   </label>
                   <input
@@ -251,13 +251,13 @@ export default function CryptoTax() {
                     value={formData.quantity || ''}
                     onChange={e => setFormData(prev => ({ ...prev, quantity: Number(e.target.value) || 0 }))}
                     placeholder="0.00"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                    className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                   />
                 </div>
 
                 {/* Price per unit */}
                 <div>
-                  <label className="block text-sm text-gray-500 mb-1">
+                  <label className="block text-sm text-primary-400 mb-1">
                     Giá mỗi đơn vị (VND)
                   </label>
                   <input
@@ -265,13 +265,13 @@ export default function CryptoTax() {
                     value={formData.pricePerUnit || ''}
                     onChange={e => setFormData(prev => ({ ...prev, pricePerUnit: Number(e.target.value) || 0 }))}
                     placeholder="0"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                    className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                   />
                 </div>
 
                 {/* Fee */}
                 <div>
-                  <label className="block text-sm text-gray-500 mb-1">
+                  <label className="block text-sm text-primary-400 mb-1">
                     Phí giao dịch (VND)
                   </label>
                   <input
@@ -279,13 +279,13 @@ export default function CryptoTax() {
                     value={formData.fee || ''}
                     onChange={e => setFormData(prev => ({ ...prev, fee: Number(e.target.value) || 0 }))}
                     placeholder="0"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                    className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                   />
                 </div>
 
                 {/* Notes */}
                 <div className="md:col-span-2">
-                  <label className="block text-sm text-gray-500 mb-1">
+                  <label className="block text-sm text-primary-400 mb-1">
                     Ghi chú (tùy chọn)
                   </label>
                   <input
@@ -293,29 +293,29 @@ export default function CryptoTax() {
                     value={formData.notes}
                     onChange={e => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                     placeholder="VD: Bán lấy lãi, chuyển sàn..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                    className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                   />
                 </div>
               </div>
 
               {/* Total Value */}
               {formData.quantity > 0 && formData.pricePerUnit > 0 && (
-                <div className="mt-4 p-3 bg-orange-50 rounded-lg">
+                <div className="mt-4 p-3 bg-seal/5 rounded-lg">
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-700">Giá trị giao dịch:</span>
-                    <span className="text-xl font-bold text-orange-600">
+                    <span className="text-primary-600">Giá trị giao dịch:</span>
+                    <span className="text-xl font-bold text-primary-700">
                       {formatCurrency(formData.quantity * formData.pricePerUnit)}
                     </span>
                   </div>
                   {preview.isTaxable ? (
-                    <div className="flex justify-between items-center mt-2 pt-2 border-t border-orange-200">
-                      <span className="text-gray-700">Thuế dự kiến (0,1%):</span>
-                      <span className="font-bold text-red-600">
+                    <div className="flex justify-between items-center mt-2 pt-2 border-t border-seal/20">
+                      <span className="text-primary-600">Thuế dự kiến (0,1%):</span>
+                      <span className="font-bold text-seal">
                         {formatCurrency(preview.taxAmount)}
                       </span>
                     </div>
                   ) : (
-                    <p className="mt-2 pt-2 border-t border-orange-200 text-sm text-gray-600">{preview.taxNote}</p>
+                    <p className="mt-2 pt-2 border-t border-seal/20 text-sm text-primary-500">{preview.taxNote}</p>
                   )}
                 </div>
               )}
@@ -325,13 +325,13 @@ export default function CryptoTax() {
                 <button
                   onClick={addTransaction}
                   disabled={formData.quantity <= 0 || formData.pricePerUnit <= 0}
-                  className="flex-1 py-2 bg-orange-600 hover:bg-orange-700 disabled:bg-gray-300 text-white rounded-lg font-medium transition-colors"
+                  className="flex-1 py-2 bg-primary-600 hover:bg-primary-700 disabled:bg-primary-100 text-white rounded-lg font-medium transition-colors"
                 >
                   Thêm giao dịch
                 </button>
                 <button
                   onClick={() => setShowAddForm(false)}
-                  className="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg font-medium transition-colors"
+                  className="px-4 py-2 bg-primary-100 hover:bg-primary-100 text-primary-600 rounded-lg font-medium transition-colors"
                 >
                   Hủy
                 </button>
@@ -342,12 +342,12 @@ export default function CryptoTax() {
           {/* Transaction List */}
           {transactions.length > 0 && (
             <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-gray-200">
-                <h3 className="font-semibold text-gray-900">
+              <div className="p-4 border-b border-line">
+                <h3 className="font-semibold text-primary-700">
                   Danh sách giao dịch
                 </h3>
               </div>
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-line">
                 {(result?.transactionsWithTax ?? []).map(tx => {
                   return (
                     <div key={tx.id} className="p-4 flex items-center justify-between gap-3">
@@ -355,18 +355,18 @@ export default function CryptoTax() {
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`text-xs px-2 py-0.5 rounded ${
-                              tx.type === 'buy' ? 'bg-green-100 text-green-700' :
-                              tx.type === 'sell' ? 'bg-red-100 text-red-700' :
-                              tx.type === 'swap' ? 'bg-blue-100 text-blue-700' :
-                              'bg-gray-100 text-gray-700'
+                              tx.type === 'buy' ? 'bg-rise/10 text-rise' :
+                              tx.type === 'sell' ? 'bg-seal/10 text-seal' :
+                              tx.type === 'swap' ? 'bg-primary-100 text-primary-700' :
+                              'bg-primary-50 text-primary-600'
                             }`}>
                               {getTransactionTypeLabel(tx.type)}
                             </span>
-                            <span className="font-medium text-gray-900">
+                            <span className="font-medium text-primary-700">
                               {tx.quantity} {tx.assetName}
                             </span>
                           </div>
-                          <p className="text-sm text-gray-500">
+                          <p className="text-sm text-primary-400">
                             {tx.date.toLocaleDateString('vi-VN')} • {formatCurrency(tx.totalValue)}
                           </p>
                         </div>
@@ -374,13 +374,13 @@ export default function CryptoTax() {
                       <div className="flex items-center gap-4">
                         {tx.isTaxable && (
                           <div className="text-right">
-                            <p className="text-xs text-gray-500">Thuế</p>
-                            <p className="font-medium text-red-600">{formatCurrency(tx.taxAmount)}</p>
+                            <p className="text-xs text-primary-400">Thuế</p>
+                            <p className="font-medium text-seal">{formatCurrency(tx.taxAmount)}</p>
                           </div>
                         )}
                         <button
                           onClick={() => removeTransaction(tx.id)}
-                          className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                          className="p-2 text-primary-400 hover:text-seal transition-colors"
                           title="Xóa"
                           aria-label="Xóa giao dịch"
                         >
@@ -396,36 +396,36 @@ export default function CryptoTax() {
 
           {/* Quick Summary */}
           {result && (
-            <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl p-4">
+            <div className="bg-seal/5 rounded-xl p-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-sm text-gray-500">Tổng mua</p>
-                  <p className="text-lg font-bold text-green-600">
+                  <p className="text-sm text-primary-400">Tổng mua</p>
+                  <p className="text-lg font-bold text-rise">
                     {formatCurrency(result.totalBuyValue)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Tổng bán/swap</p>
-                  <p className="text-lg font-bold text-red-600">
+                  <p className="text-sm text-primary-400">Tổng bán/swap</p>
+                  <p className="text-lg font-bold text-seal">
                     {formatCurrency(result.totalSellValue + result.totalSwapValue)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">GD chịu thuế</p>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-sm text-primary-400">GD chịu thuế</p>
+                  <p className="text-lg font-bold text-primary-700">
                     {result.totalTaxableTransactions}/{result.totalTransactions}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Tổng thuế</p>
-                  <p className="text-lg font-bold text-orange-600">
+                  <p className="text-sm text-primary-400">Tổng thuế</p>
+                  <p className="text-lg font-bold text-primary-700">
                     {formatCurrency(result.totalTax)}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setActiveTab('result')}
-                className="mt-4 w-full py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium transition-colors"
+                className="mt-4 w-full py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors"
               >
                 Xem chi tiết kết quả
               </button>
@@ -438,26 +438,26 @@ export default function CryptoTax() {
         <>
           {/* Result Summary */}
           <div className="bg-white rounded-xl p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 mb-4">
+            <h3 className="font-semibold text-primary-700 mb-4">
               Kết quả tính thuế
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="text-center p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-500">Giá trị chịu thuế</p>
-                <p className="text-2xl font-bold text-gray-900">
+              <div className="text-center p-4 bg-primary-50 rounded-lg">
+                <p className="text-sm text-primary-400">Giá trị chịu thuế</p>
+                <p className="text-2xl font-bold text-primary-700">
                   {formatCurrency(result.totalTaxableValue)}
                 </p>
               </div>
-              <div className="text-center p-4 bg-orange-50 rounded-lg">
-                <p className="text-sm text-gray-500">Tổng thuế phải nộp</p>
-                <p className="text-2xl font-bold text-orange-600">
+              <div className="text-center p-4 bg-seal/5 rounded-lg">
+                <p className="text-sm text-primary-400">Tổng thuế phải nộp</p>
+                <p className="text-2xl font-bold text-primary-700">
                   {formatCurrency(result.totalTax)}
                 </p>
               </div>
-              <div className="text-center p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-500">Thuế / giá chuyển nhượng</p>
-                <p className="text-2xl font-bold text-gray-900">
+              <div className="text-center p-4 bg-primary-50 rounded-lg">
+                <p className="text-sm text-primary-400">Thuế / giá chuyển nhượng</p>
+                <p className="text-2xl font-bold text-primary-700">
                   {formatPercent(result.effectiveTaxRate / 100)}
                 </p>
               </div>
@@ -467,22 +467,22 @@ export default function CryptoTax() {
           {/* Tax by Asset */}
           {result.taxByAsset.length > 0 && (
             <div className="bg-white rounded-xl p-6 shadow-sm">
-              <h3 className="font-semibold text-gray-900 mb-4">
+              <h3 className="font-semibold text-primary-700 mb-4">
                 Thuế theo loại tài sản
               </h3>
               <div className="space-y-3">
                 {result.taxByAsset.map(item => {
                   return (
-                    <div key={item.assetType} className="flex items-center justify-between gap-3 p-3 bg-gray-50 rounded-lg">
+                    <div key={item.assetType} className="flex items-center justify-between gap-3 p-3 bg-primary-50 rounded-lg">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="min-w-0">
-                          <p className="font-medium text-gray-900">{item.assetName}</p>
-                          <p className="text-sm text-gray-500">
+                          <p className="font-medium text-primary-700">{item.assetName}</p>
+                          <p className="text-sm text-primary-400">
                             {item.transactionCount} giao dịch • {formatCurrency(item.totalValue)}
                           </p>
                         </div>
                       </div>
-                      <p className="font-bold text-orange-600">{formatCurrency(item.taxAmount)}</p>
+                      <p className="font-bold text-primary-700">{formatCurrency(item.taxAmount)}</p>
                     </div>
                   );
                 })}
@@ -492,30 +492,30 @@ export default function CryptoTax() {
 
           {/* Tax Comparison */}
           <div className="bg-white rounded-xl p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 mb-4">
+            <h3 className="font-semibold text-primary-700 mb-4">
               So sánh với các loại tài sản khác
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-2 text-gray-500">Loại tài sản</th>
-                    <th className="text-right py-2 text-gray-500">Thuế suất</th>
-                    <th className="text-right py-2 text-gray-500">Số thuế</th>
+                  <tr className="border-b border-line">
+                    <th className="text-left py-2 text-primary-400">Loại tài sản</th>
+                    <th className="text-right py-2 text-primary-400">Thuế suất</th>
+                    <th className="text-right py-2 text-primary-400">Số thuế</th>
                   </tr>
                 </thead>
                 <tbody>
                   {result.taxComparison.map(item => (
-                    <tr key={item.asset} className={`border-b border-gray-100 ${
-                      item.asset === 'Tài sản số' ? 'bg-orange-50' : ''
+                    <tr key={item.asset} className={`border-b border-line ${
+                      item.asset === 'Tài sản số' ? 'bg-seal/5' : ''
                     }`}>
-                      <td className="py-3 font-medium text-gray-900">
+                      <td className="py-3 font-medium text-primary-700">
                         {item.asset}
                       </td>
-                      <td className="py-3 text-right text-gray-700">
+                      <td className="py-3 text-right text-primary-600">
                         {formatPercent(item.rate)}
                       </td>
-                      <td className="py-3 text-right font-medium text-gray-900">
+                      <td className="py-3 text-right font-medium text-primary-700">
                         {formatCurrency(item.taxAmount)}
                       </td>
                     </tr>
@@ -526,8 +526,8 @@ export default function CryptoTax() {
           </div>
 
           {/* Legal Reference */}
-          <div className="bg-gray-50 rounded-xl p-4 text-sm text-gray-600">
-            <h4 className="font-medium text-gray-900 mb-2">Căn cứ pháp lý</h4>
+          <div className="bg-primary-50 rounded-xl p-4 text-sm text-primary-500">
+            <h4 className="font-medium text-primary-700 mb-2">Căn cứ pháp lý</h4>
             <ul className="list-disc list-inside space-y-1">
               <li>
                 Luật Thuế TNCN số 109/2025/QH15: Điều 3 khoản 10 điểm d; Điều 19 khoản 2 (cá nhân cư trú),

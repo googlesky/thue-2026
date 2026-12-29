@@ -172,19 +172,19 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
 
   const getDTIColorClasses = (dti: number) => {
     if (dti <= 35) return {
-      bg: 'bg-green-500',
-      badge: 'bg-green-100 text-green-800',
-      text: 'text-green-700',
+      bg: 'bg-rise',
+      badge: 'bg-rise/10 text-rise',
+      text: 'text-rise',
     };
     if (dti <= 50) return {
-      bg: 'bg-yellow-500',
-      badge: 'bg-yellow-100 text-yellow-800',
-      text: 'text-yellow-700',
+      bg: 'bg-primary-600',
+      badge: 'bg-seal/10 text-primary-700',
+      text: 'text-primary-700',
     };
     return {
-      bg: 'bg-red-500',
-      badge: 'bg-red-100 text-red-800',
-      text: 'text-red-700',
+      bg: 'bg-seal',
+      badge: 'bg-seal/10 text-seal',
+      text: 'text-seal',
     };
   };
 
@@ -192,24 +192,24 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
     <div className="space-y-6">
       {/* ===== HEADER ===== */}
       <div className="card">
-        <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1">
+        <h2 className="text-xl sm:text-2xl font-bold text-primary-700 mb-1">
           Vay mua nhà
         </h2>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-primary-400">
           Tính trả góp, phí mua nhà, đánh giá khả năng tài chính
         </p>
       </div>
 
       {/* ===== INPUTS ===== */}
       <div className="card">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        <h3 className="text-lg font-semibold text-primary-700 mb-4">
           Thông tin khoản vay
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Giá nhà */}
           <div>
-            <label htmlFor="mortgage-price" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="mortgage-price" className="block text-sm font-medium text-primary-600 mb-1">
               Giá nhà
             </label>
             <div className="relative">
@@ -223,12 +223,12 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                 className="input-field w-full pr-12"
                 placeholder="3.000.000.000"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-400">
                 VNĐ
               </span>
             </div>
             {propertyPrice > 0 && (
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-primary-400 mt-1">
                 {formatCurrencyFull(propertyPrice)}
               </p>
             )}
@@ -236,11 +236,11 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
 
           {/* Tiền trả trước */}
           <div>
-            <label htmlFor="mortgage-down-payment" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="mortgage-down-payment" className="block text-sm font-medium text-primary-600 mb-1">
               Tiền trả trước
             </label>
             <div className="flex gap-2">
-              <div role="group" aria-label="Đơn vị tiền trả trước" className="flex rounded-lg border border-gray-300 overflow-hidden flex-shrink-0">
+              <div role="group" aria-label="Đơn vị tiền trả trước" className="flex rounded-lg border border-line overflow-hidden flex-shrink-0">
                 <button
                   type="button"
                   aria-pressed={downPaymentMode === 'percent'}
@@ -253,7 +253,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                   className={`px-3 py-2 text-sm font-medium transition-colors ${
                     downPaymentMode === 'percent'
                       ? 'bg-primary-500 text-white'
-                      : 'bg-white text-gray-600 hover:bg-gray-50'
+                      : 'bg-white text-primary-500 hover:bg-primary-50'
                   }`}
                 >
                   %
@@ -266,10 +266,10 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                     setDownPaymentMode('amount');
                     setDownPaymentAmountInput(Math.round(downPayment).toString());
                   }}
-                  className={`px-3 py-2 text-sm font-medium transition-colors border-l border-gray-300 ${
+                  className={`px-3 py-2 text-sm font-medium transition-colors border-l border-line ${
                     downPaymentMode === 'amount'
                       ? 'bg-primary-500 text-white'
-                      : 'bg-white text-gray-600 hover:bg-gray-50'
+                      : 'bg-white text-primary-500 hover:bg-primary-50'
                   }`}
                 >
                   VNĐ
@@ -290,7 +290,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                     }}
                     className="input-field w-full pr-8"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">%</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-400">%</span>
                 </div>
               ) : (
                 <div className="relative flex-1">
@@ -307,7 +307,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                 </div>
               )}
             </div>
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-xs text-primary-400 mt-1">
               {downPaymentMode === 'percent'
                 ? `= ${formatCurrency(Math.round(downPayment))}`
                 : `= ${formatDecimal(effectiveDownPaymentPercent)}%`
@@ -317,7 +317,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
 
           {/* Thời hạn vay */}
           <div>
-            <label htmlFor="mortgage-term" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="mortgage-term" className="block text-sm font-medium text-primary-600 mb-1">
               Thời hạn vay: <span className="font-bold text-primary-600">{loanTermYears} năm</span>
             </label>
             <input
@@ -331,7 +331,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
               aria-valuetext={`${loanTermYears} năm`}
               className="w-full accent-primary-500"
             />
-            <div className="flex justify-between text-xs text-gray-400 mt-1">
+            <div className="flex justify-between text-xs text-primary-400 mt-1">
               <span>1 năm</span>
               <span>15 năm</span>
               <span>30 năm</span>
@@ -340,7 +340,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
 
           {/* Lãi suất ưu đãi */}
           <div>
-            <label htmlFor="mortgage-pref-rate" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="mortgage-pref-rate" className="block text-sm font-medium text-primary-600 mb-1">
               Lãi suất ưu đãi
             </label>
             <div className="relative">
@@ -354,13 +354,13 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                 onChange={(e) => setPreferentialRate(e.target.value)}
                 className="input-field w-full pr-14"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">%/năm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-400">%/năm</span>
             </div>
           </div>
 
           {/* Thời gian ưu đãi */}
           <div>
-            <label htmlFor="mortgage-pref-months" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="mortgage-pref-months" className="block text-sm font-medium text-primary-600 mb-1">
               Thời gian ưu đãi
             </label>
             <select
@@ -379,7 +379,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
 
           {/* Lãi suất thả nổi */}
           <div>
-            <label htmlFor="mortgage-float-rate" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="mortgage-float-rate" className="block text-sm font-medium text-primary-600 mb-1">
               Lãi suất thả nổi (sau ưu đãi)
             </label>
             <div className="relative">
@@ -393,19 +393,19 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                 onChange={(e) => setFloatingRate(e.target.value)}
                 className="input-field w-full pr-14"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">%/năm</span>
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-400">%/năm</span>
             </div>
           </div>
         </div>
 
         {/* Advanced options */}
-        <div className="mt-4 border-t border-gray-100 pt-4">
+        <div className="mt-4 border-t border-line pt-4">
           <button
             type="button"
             aria-expanded={showAdvanced}
             aria-controls="mortgage-advanced"
             onClick={() => setShowAdvanced(!showAdvanced)}
-            className="flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+            className="flex items-center gap-2 text-sm font-medium text-primary-500 hover:text-primary-700 transition-colors"
           >
             <svg
               className={`w-4 h-4 transition-transform ${showAdvanced ? 'rotate-180' : ''}`}
@@ -423,7 +423,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
             <div id="mortgage-advanced" className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
               {/* Thu nhập hàng tháng */}
               <div>
-                <label htmlFor="mortgage-income" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="mortgage-income" className="block text-sm font-medium text-primary-600 mb-1">
                   Thu nhập hàng tháng
                 </label>
                 <div className="relative">
@@ -437,13 +437,13 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                     className="input-field w-full pr-12"
                     placeholder="30.000.000"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">VNĐ</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-400">VNĐ</span>
                 </div>
               </div>
 
               {/* Chi trả nợ khác */}
               <div>
-                <label htmlFor="mortgage-other-debt" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="mortgage-other-debt" className="block text-sm font-medium text-primary-600 mb-1">
                   Chi trả nợ khác/tháng
                 </label>
                 <div className="relative">
@@ -457,13 +457,13 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                     className="input-field w-full pr-12"
                     placeholder="0"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">VNĐ</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-400">VNĐ</span>
                 </div>
               </div>
 
               {/* Ân hạn vốn gốc */}
               <div>
-                <label htmlFor="mortgage-grace" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="mortgage-grace" className="block text-sm font-medium text-primary-600 mb-1">
                   Ân hạn vốn gốc
                 </label>
                 <div className="relative">
@@ -480,16 +480,16 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                     aria-describedby="mortgage-grace-hint"
                     className="input-field w-full pr-14"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">tháng</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-primary-400">tháng</span>
                 </div>
-                <p id="mortgage-grace-hint" className="text-xs text-gray-400 mt-1">
+                <p id="mortgage-grace-hint" className="text-xs text-primary-400 mt-1">
                   Chỉ trả lãi, không trả gốc (tối đa 60 tháng, trước giai đoạn ưu đãi)
                 </p>
               </div>
 
               {/* Loại nhà */}
               <div>
-                <label htmlFor="mortgage-property-type" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="mortgage-property-type" className="block text-sm font-medium text-primary-600 mb-1">
                   Loại nhà
                 </label>
                 <select
@@ -505,7 +505,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
 
               {/* Phương thức trả nợ */}
               <div className="sm:col-span-2">
-                <p id="mortgage-method-label" className="block text-sm font-medium text-gray-700 mb-1">
+                <p id="mortgage-method-label" className="block text-sm font-medium text-primary-600 mb-1">
                   Phương thức trả nợ
                 </p>
                 <div role="group" aria-labelledby="mortgage-method-label" className="flex gap-2">
@@ -516,7 +516,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                     className={`flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors border ${
                       repaymentMethod === 'annuity'
                         ? 'bg-primary-500 text-white border-primary-500'
-                        : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+                        : 'bg-white text-primary-500 border-line hover:bg-primary-50'
                     }`}
                   >
                     Trả đều (annuity)
@@ -528,13 +528,13 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                     className={`flex-1 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors border ${
                       repaymentMethod === 'straight_line'
                         ? 'bg-primary-500 text-white border-primary-500'
-                        : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+                        : 'bg-white text-primary-500 border-line hover:bg-primary-50'
                     }`}
                   >
                     Gốc đều (straight-line)
                   </button>
                 </div>
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-primary-400 mt-1">
                   {repaymentMethod === 'annuity'
                     ? 'Tổng tiền trả mỗi tháng không đổi trong cùng giai đoạn lãi suất'
                     : 'Gốc trả đều mỗi tháng, lãi giảm dần theo dư nợ còn lại'
@@ -549,27 +549,27 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
       {/* ===== SUMMARY CARDS ===== */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Trả góp ưu đãi */}
-        <div className="card bg-gradient-to-br from-green-50 to-green-100/50 border-green-200/50">
-          <p className="text-xs sm:text-sm text-green-600 font-medium mb-1">
+        <div className="card bg-rise/5 border-rise/30">
+          <p className="text-xs sm:text-sm text-rise font-medium mb-1">
             Trả góp ưu đãi
           </p>
-          <p className="text-lg sm:text-2xl font-bold text-green-700 font-mono tabular-nums">
+          <p className="text-lg sm:text-2xl font-bold text-rise font-mono tabular-nums">
             {formatCurrency(result.preferentialPayment)}
           </p>
-          <p className="text-xs text-green-500 mt-1">
+          <p className="text-xs text-rise mt-1">
             /tháng ({result.amortizationSchedule.filter((r) => r.phase === 'preferential').length || preferentialMonths} tháng)
           </p>
         </div>
 
         {/* Trả góp sau ưu đãi */}
-        <div className="card bg-gradient-to-br from-orange-50 to-orange-100/50 border-orange-200/50">
-          <p className="text-xs sm:text-sm text-orange-600 font-medium mb-1">
+        <div className="card bg-seal/5 border-seal/20">
+          <p className="text-xs sm:text-sm text-primary-700 font-medium mb-1">
             Trả góp sau ưu đãi
           </p>
-          <p className="text-lg sm:text-2xl font-bold text-orange-700 font-mono tabular-nums">
+          <p className="text-lg sm:text-2xl font-bold text-primary-700 font-mono tabular-nums">
             {result.floatingPayment > 0 ? formatCurrency(result.floatingPayment) : '—'}
           </p>
-          <p className="text-xs text-orange-500 mt-1">
+          <p className="text-xs text-primary-400 mt-1">
             {result.floatingPayment === 0 && result.amortizationSchedule.length > 0
               ? 'Ưu đãi phủ hết thời hạn'
               : '/tháng (còn lại)'}
@@ -577,27 +577,27 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
         </div>
 
         {/* Tổng lãi */}
-        <div className="card bg-gradient-to-br from-red-50 to-red-100/50 border-red-200/50">
-          <p className="text-xs sm:text-sm text-red-600 font-medium mb-1">
+        <div className="card bg-seal/5 border-seal/30">
+          <p className="text-xs sm:text-sm text-seal font-medium mb-1">
             Tổng lãi phải trả
           </p>
-          <p className="text-lg sm:text-2xl font-bold text-red-700 font-mono tabular-nums">
+          <p className="text-lg sm:text-2xl font-bold text-seal font-mono tabular-nums">
             {formatCurrency(result.totalInterest)}
           </p>
-          <p className="text-xs text-red-500 mt-1">
+          <p className="text-xs text-seal mt-1">
             = {propertyPrice > 0 ? formatDecimal((result.totalInterest / propertyPrice) * 100, 0) : 0}% giá nhà
           </p>
         </div>
 
         {/* Tổng phải trả */}
-        <div className="card bg-gradient-to-br from-blue-50 to-blue-100/50 border-blue-200/50">
-          <p className="text-xs sm:text-sm text-blue-600 font-medium mb-1">
+        <div className="card bg-primary-50 border-primary-200/50">
+          <p className="text-xs sm:text-sm text-primary-600 font-medium mb-1">
             Tổng phải trả
           </p>
-          <p className="text-lg sm:text-2xl font-bold text-blue-700 font-mono tabular-nums">
+          <p className="text-lg sm:text-2xl font-bold text-primary-700 font-mono tabular-nums">
             {formatCurrency(result.totalPayment)}
           </p>
-          <p className="text-xs text-blue-500 mt-1">
+          <p className="text-xs text-primary-600 mt-1">
             Gốc + lãi toàn bộ
           </p>
         </div>
@@ -608,31 +608,31 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
         {/* DTI Card */}
         {monthlyIncome > 0 && (
           <div className="card">
-            <h3 className="text-lg font-semibold text-gray-800 mb-3">
+            <h3 className="text-lg font-semibold text-primary-700 mb-3">
               Khả năng tài chính (DTI)
             </h3>
 
             {/* Progress bar */}
             <div className="relative mb-3 mt-8">
-              <div className="w-full h-4 bg-gray-100 rounded-full overflow-hidden flex">
-                <div className="h-full bg-green-400" style={{ width: '35%' }} />
-                <div className="h-full bg-yellow-400" style={{ width: '15%' }} />
-                <div className="h-full bg-red-400" style={{ width: '50%' }} />
+              <div className="w-full h-4 bg-primary-50 rounded-full overflow-hidden flex">
+                <div className="h-full bg-rise" style={{ width: '35%' }} />
+                <div className="h-full bg-primary-600" style={{ width: '15%' }} />
+                <div className="h-full bg-seal" style={{ width: '50%' }} />
               </div>
               {/* DTI marker */}
               <div
-                className="absolute top-0 h-4 w-0.5 bg-gray-800"
+                className="absolute top-0 h-4 w-0.5 bg-primary-700"
                 style={{ left: `${Math.min(result.dtiRatio, 100)}%` }}
               />
               <div
-                className="absolute -top-6 -translate-x-1/2 text-xs font-bold text-gray-800 bg-white px-1.5 py-0.5 rounded border border-gray-200 shadow-sm whitespace-nowrap"
+                className="absolute -top-6 -translate-x-1/2 text-xs font-bold text-primary-700 bg-white px-1.5 py-0.5 rounded border border-line shadow-sm whitespace-nowrap"
                 style={{ left: `${Math.min(Math.max(result.dtiRatio, 8), 92)}%` }}
               >
                 {formatDecimal(result.dtiRatio)}%
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
+            <div className="flex items-center justify-between text-xs text-primary-400 mb-4">
               <span>0%</span>
               <span>35%</span>
               <span>50%</span>
@@ -644,21 +644,21 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
               <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getDTIColorClasses(result.dtiRatio).badge}`}>
                 {getDTILabel(result.dtiRatio)}
               </span>
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-primary-400">
                 Nợ vay / thu nhập = {formatDecimal(result.dtiRatio)}%
               </span>
             </div>
 
             {/* Max loan */}
-            <div className="bg-gray-50 rounded-lg p-3">
-              <p className="text-sm text-gray-600">
+            <div className="bg-primary-50 rounded-lg p-3">
+              <p className="text-sm text-primary-500">
                 Khả năng vay tối đa (DTI 50%)
               </p>
-              <p className="text-xl font-bold text-gray-800 font-mono tabular-nums">
+              <p className="text-xl font-bold text-primary-700 font-mono tabular-nums">
                 {formatCurrencyFull(result.maxLoanByIncome)}
               </p>
               {result.loanAmount > result.maxLoanByIncome && (
-                <p className="text-xs text-red-500 mt-1">
+                <p className="text-xs text-seal mt-1">
                   Vượt {formatCurrency(result.loanAmount - result.maxLoanByIncome)} so với khả năng vay
                 </p>
               )}
@@ -668,47 +668,47 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
 
         {/* Fees Card */}
         <div className="card">
-          <h3 className="text-lg font-semibold text-gray-800 mb-3">
+          <h3 className="text-lg font-semibold text-primary-700 mb-3">
             Phí mua nhà
           </h3>
 
           <div className="space-y-2">
-            <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Lệ phí trước bạ (0,5%)</span>
+            <div className="flex justify-between items-center py-1.5 border-b border-line">
+              <span className="text-sm text-primary-500">Lệ phí trước bạ (0,5%)</span>
               <span className="text-sm font-medium font-mono tabular-nums">
                 {formatNumber(Math.round(result.fees.registrationFee))}
               </span>
             </div>
-            <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Phí công chứng</span>
+            <div className="flex justify-between items-center py-1.5 border-b border-line">
+              <span className="text-sm text-primary-500">Phí công chứng</span>
               <span className="text-sm font-medium font-mono tabular-nums">
                 {formatNumber(Math.round(result.fees.notaryFee))}
               </span>
             </div>
-            <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Phí thẩm định (0,15%)</span>
+            <div className="flex justify-between items-center py-1.5 border-b border-line">
+              <span className="text-sm text-primary-500">Phí thẩm định (0,15%)</span>
               <span className="text-sm font-medium font-mono tabular-nums">
                 {formatNumber(Math.round(result.fees.appraisalFee))}
               </span>
             </div>
             {result.fees.maintenanceFee > 0 && (
-              <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
-                <span className="text-sm text-gray-600">Phí bảo trì chung cư (2%)</span>
+              <div className="flex justify-between items-center py-1.5 border-b border-line">
+                <span className="text-sm text-primary-500">Phí bảo trì chung cư (2%)</span>
                 <span className="text-sm font-medium font-mono tabular-nums">
                   {formatNumber(Math.round(result.fees.maintenanceFee))}
                 </span>
               </div>
             )}
             {result.fees.vat > 0 && (
-              <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
-                <span className="text-sm text-gray-600">VAT 10% (~70% phần xây dựng)</span>
+              <div className="flex justify-between items-center py-1.5 border-b border-line">
+                <span className="text-sm text-primary-500">VAT 10% (~70% phần xây dựng)</span>
                 <span className="text-sm font-medium font-mono tabular-nums">
                   {formatNumber(Math.round(result.fees.vat))}
                 </span>
               </div>
             )}
-            <div className="flex justify-between items-center py-2 border-t-2 border-gray-200 font-bold">
-              <span className="text-sm text-gray-800">Tổng phí</span>
+            <div className="flex justify-between items-center py-2 border-t-2 border-line font-bold">
+              <span className="text-sm text-primary-700">Tổng phí</span>
               <span className="text-sm text-primary-600 font-mono tabular-nums">
                 {formatNumber(Math.round(result.fees.total))}
               </span>
@@ -716,19 +716,19 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
           </div>
 
           {propertyType === 'primary_developer' && (
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-primary-400 mt-2">
               Mua từ chủ đầu tư là tổ chức: hợp đồng có thể không bắt buộc công chứng (Luật Nhà ở 2023), khi đó không phát sinh phí công chứng. Phí bảo trì 2% chỉ áp dụng với căn hộ chung cư.
             </p>
           )}
 
-          <div className="mt-3 bg-blue-50 rounded-lg p-3">
-            <p className="text-sm text-blue-800 font-medium">
+          <div className="mt-3 bg-primary-50 rounded-lg p-3">
+            <p className="text-sm text-primary-700 font-medium">
               Tổng chi phí ban đầu
             </p>
-            <p className="text-xl font-bold text-blue-700 font-mono tabular-nums">
+            <p className="text-xl font-bold text-primary-700 font-mono tabular-nums">
               {formatCurrencyFull(result.totalUpfrontCost)}
             </p>
-            <p className="text-xs text-blue-500 mt-1">
+            <p className="text-xs text-primary-600 mt-1">
               Trả trước + phí
             </p>
           </div>
@@ -738,12 +738,12 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
       {/* ===== AMORTIZATION CHART ===== */}
       {result.yearlyAmortization.length > 0 && (
         <div className="card">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
+          <h3 className="text-lg font-semibold text-primary-700 mb-4">
             Biểu đồ gốc và lãi theo năm
           </h3>
           <Suspense fallback={
-            <div className="h-64 bg-gray-50 rounded-lg animate-pulse flex items-center justify-center">
-              <span className="text-gray-400 text-sm">Đang tải biểu đồ...</span>
+            <div className="h-64 bg-primary-50 rounded-lg animate-pulse flex items-center justify-center">
+              <span className="text-primary-400 text-sm">Đang tải biểu đồ...</span>
             </div>
           }>
             <LazyChart
@@ -758,10 +758,10 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
       {result.amortizationSchedule.length > 0 && (
         <div className="card">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">
+            <h3 className="text-lg font-semibold text-primary-700">
               Bảng khấu hao
             </h3>
-            <div className="flex rounded-lg border border-gray-300 overflow-hidden">
+            <div className="flex rounded-lg border border-line overflow-hidden">
               <button
                 type="button"
                 aria-pressed={tableView === 'yearly'}
@@ -769,7 +769,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                 className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                   tableView === 'yearly'
                     ? 'bg-primary-500 text-white'
-                    : 'bg-white text-gray-600 hover:bg-gray-50'
+                    : 'bg-white text-primary-500 hover:bg-primary-50'
                 }`}
               >
                 Theo năm
@@ -778,10 +778,10 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                 type="button"
                 aria-pressed={tableView === 'monthly'}
                 onClick={() => { setTableView('monthly'); setShowAllMonths(false); }}
-                className={`px-3 py-1.5 text-xs font-medium transition-colors border-l border-gray-300 ${
+                className={`px-3 py-1.5 text-xs font-medium transition-colors border-l border-line ${
                   tableView === 'monthly'
                     ? 'bg-primary-500 text-white'
-                    : 'bg-white text-gray-600 hover:bg-gray-50'
+                    : 'bg-white text-primary-500 hover:bg-primary-50'
                 }`}
               >
                 Theo tháng
@@ -806,16 +806,16 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
       {/* ===== SENSITIVITY ANALYSIS ===== */}
       {result.sensitivity.length > 0 && (
         <div className="card">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
+          <h3 className="text-lg font-semibold text-primary-700 mb-4">
             Phân tích độ nhạy lãi suất
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {result.sensitivity.map((scenario, idx) => {
               const colors = [
-                { border: 'border-blue-200', bg: 'bg-blue-50', text: 'text-blue-700', badge: 'bg-blue-100 text-blue-700' },
-                { border: 'border-orange-200', bg: 'bg-orange-50', text: 'text-orange-700', badge: 'bg-orange-100 text-orange-700' },
-                { border: 'border-red-200', bg: 'bg-red-50', text: 'text-red-700', badge: 'bg-red-100 text-red-700' },
+                { border: 'border-primary-200', bg: 'bg-primary-50', text: 'text-primary-700', badge: 'bg-primary-100 text-primary-700' },
+                { border: 'border-seal/20', bg: 'bg-seal/5', text: 'text-primary-700', badge: 'bg-seal/10 text-primary-700' },
+                { border: 'border-seal/30', bg: 'bg-seal/5', text: 'text-seal', badge: 'bg-seal/10 text-seal' },
               ][idx];
 
               return (
@@ -824,7 +824,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${colors.badge}`}>
                       {scenario.label}
                     </span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-primary-400">
                       {formatDecimal(scenario.rate, 2)}%/năm
                     </span>
                   </div>
@@ -832,15 +832,15 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
                   <p className={`text-xl font-bold font-mono tabular-nums ${colors.text}`}>
                     {formatCurrency(scenario.monthlyPayment)}
                   </p>
-                  <p className="text-xs text-gray-500 mb-2">/tháng</p>
+                  <p className="text-xs text-primary-400 mb-2">/tháng</p>
 
                   {scenario.differenceFromBase > 0 && (
-                    <p className="text-sm text-red-600 font-medium">
+                    <p className="text-sm text-seal font-medium">
                       +{formatCurrency(scenario.differenceFromBase)}/tháng
                     </p>
                   )}
 
-                  <p className="text-xs text-gray-500 mt-2">
+                  <p className="text-xs text-primary-400 mt-2">
                     Tổng lãi: {formatCurrency(scenario.totalInterest)}
                   </p>
                 </div>
@@ -848,7 +848,7 @@ export function MortgageCalculator({ tabState, onTabStateChange }: MortgageCalcu
             })}
           </div>
 
-          <p className="text-xs text-gray-400 mt-3 italic">
+          <p className="text-xs text-primary-400 mt-3 italic">
             Lãi suất thả nổi có thể thay đổi theo thị trường. Nên dự phòng khả năng lãi suất tăng 1–2% so với hiện tại.
           </p>
         </div>
@@ -863,31 +863,31 @@ function YearlyTable({ data }: { data: YearlyAmortization[] }) {
   return (
     <table className="w-full text-sm min-w-[500px]">
       <thead>
-        <tr className="border-b-2 border-gray-200">
-          <th className="text-left py-2 px-2 text-gray-600 font-semibold">Năm</th>
-          <th className="text-right py-2 px-2 text-gray-600 font-semibold">Gốc trả</th>
-          <th className="text-right py-2 px-2 text-gray-600 font-semibold">Lãi trả</th>
-          <th className="text-right py-2 px-2 text-gray-600 font-semibold">Tổng trả</th>
-          <th className="text-right py-2 px-2 text-gray-600 font-semibold">Dư nợ</th>
+        <tr className="border-b-2 border-line">
+          <th className="text-left py-2 px-2 text-primary-500 font-semibold">Năm</th>
+          <th className="text-right py-2 px-2 text-primary-500 font-semibold">Gốc trả</th>
+          <th className="text-right py-2 px-2 text-primary-500 font-semibold">Lãi trả</th>
+          <th className="text-right py-2 px-2 text-primary-500 font-semibold">Tổng trả</th>
+          <th className="text-right py-2 px-2 text-primary-500 font-semibold">Dư nợ</th>
         </tr>
       </thead>
       <tbody>
         {data.map((row, idx) => (
           <tr
             key={row.year}
-            className={`border-b border-gray-100 ${idx % 2 === 1 ? 'bg-gray-50/50' : ''}`}
+            className={`border-b border-line ${idx % 2 === 1 ? 'bg-primary-50/50' : ''}`}
           >
-            <td className="py-2 px-2 font-medium text-gray-800">Năm {row.year}</td>
-            <td className="py-2 px-2 text-right font-mono tabular-nums text-blue-600">
+            <td className="py-2 px-2 font-medium text-primary-700">Năm {row.year}</td>
+            <td className="py-2 px-2 text-right font-mono tabular-nums text-primary-600">
               {formatNumber(Math.round(row.totalPrincipal))}
             </td>
-            <td className="py-2 px-2 text-right font-mono tabular-nums text-red-600">
+            <td className="py-2 px-2 text-right font-mono tabular-nums text-seal">
               {formatNumber(Math.round(row.totalInterest))}
             </td>
             <td className="py-2 px-2 text-right font-mono tabular-nums font-medium">
               {formatNumber(Math.round(row.totalPayment))}
             </td>
-            <td className="py-2 px-2 text-right font-mono tabular-nums text-gray-500">
+            <td className="py-2 px-2 text-right font-mono tabular-nums text-primary-400">
               {formatNumber(Math.round(row.endingBalance))}
             </td>
           </tr>
@@ -914,46 +914,46 @@ function MonthlyTable({
     <>
       <table className="w-full text-sm min-w-[500px]">
         <thead>
-          <tr className="border-b-2 border-gray-200">
-            <th className="text-left py-2 px-2 text-gray-600 font-semibold">Kỳ</th>
-            <th className="text-right py-2 px-2 text-gray-600 font-semibold">Gốc trả</th>
-            <th className="text-right py-2 px-2 text-gray-600 font-semibold">Lãi trả</th>
-            <th className="text-right py-2 px-2 text-gray-600 font-semibold">Tổng trả</th>
-            <th className="text-right py-2 px-2 text-gray-600 font-semibold">Dư nợ</th>
+          <tr className="border-b-2 border-line">
+            <th className="text-left py-2 px-2 text-primary-500 font-semibold">Kỳ</th>
+            <th className="text-right py-2 px-2 text-primary-500 font-semibold">Gốc trả</th>
+            <th className="text-right py-2 px-2 text-primary-500 font-semibold">Lãi trả</th>
+            <th className="text-right py-2 px-2 text-primary-500 font-semibold">Tổng trả</th>
+            <th className="text-right py-2 px-2 text-primary-500 font-semibold">Dư nợ</th>
           </tr>
         </thead>
         <tbody>
           {displayData.map((row, idx) => {
-            const bgColor = row.phase === 'grace' ? 'bg-purple-50/50' : idx % 2 === 1 ? 'bg-gray-50/50' : '';
+            const bgColor = row.phase === 'grace' ? 'bg-primary-100/60' : idx % 2 === 1 ? 'bg-primary-50/50' : '';
 
             return (
               <tr
                 key={row.month}
-                className={`border-b border-gray-100 ${bgColor}`}
+                className={`border-b border-line ${bgColor}`}
               >
-                <td className="py-1.5 px-2 text-gray-800">
+                <td className="py-1.5 px-2 text-primary-700">
                   <span className="font-medium">T{row.month}</span>
                   {row.phase === 'grace' && (
-                    <span className="ml-1.5 text-[10px] px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded-full">
+                    <span className="ml-1.5 text-[10px] px-1.5 py-0.5 bg-primary-100 text-primary-700 rounded-full">
                       ân hạn
                     </span>
                   )}
                   {row.month === firstFloatingMonth && (
-                    <span className="ml-1.5 text-[10px] px-1.5 py-0.5 bg-orange-100 text-orange-700 rounded-full">
+                    <span className="ml-1.5 text-[10px] px-1.5 py-0.5 bg-seal/10 text-primary-700 rounded-full">
                       thả nổi
                     </span>
                   )}
                 </td>
-                <td className="py-1.5 px-2 text-right font-mono tabular-nums text-blue-600">
+                <td className="py-1.5 px-2 text-right font-mono tabular-nums text-primary-600">
                   {formatNumber(row.principal)}
                 </td>
-                <td className="py-1.5 px-2 text-right font-mono tabular-nums text-red-600">
+                <td className="py-1.5 px-2 text-right font-mono tabular-nums text-seal">
                   {formatNumber(row.interest)}
                 </td>
                 <td className="py-1.5 px-2 text-right font-mono tabular-nums font-medium">
                   {formatNumber(row.totalPayment)}
                 </td>
-                <td className="py-1.5 px-2 text-right font-mono tabular-nums text-gray-500">
+                <td className="py-1.5 px-2 text-right font-mono tabular-nums text-primary-400">
                   {formatNumber(row.remainingBalance)}
                 </td>
               </tr>

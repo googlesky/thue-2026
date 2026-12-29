@@ -40,24 +40,24 @@ function ChartTooltip({
   const d = payload[0].payload;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl shadow-xl p-3 max-w-[220px]">
-      <p className="font-semibold text-sm text-gray-800 mb-2">Năm {d.year}</p>
+    <div className="bg-white border border-line rounded-xl shadow-xl p-3 max-w-[220px]">
+      <p className="font-semibold text-sm text-primary-700 mb-2">Năm {d.year}</p>
       <div className="space-y-1 text-xs">
         <div className="flex justify-between gap-4">
-          <span className="text-blue-600">Gốc trả</span>
+          <span className="text-primary-600">Gốc trả</span>
           <span className="font-mono tabular-nums font-medium">{formatNumber(Math.round(d.totalPrincipal))}</span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-red-500">Lãi trả</span>
+          <span className="text-seal">Lãi trả</span>
           <span className="font-mono tabular-nums font-medium">{formatNumber(Math.round(d.totalInterest))}</span>
         </div>
-        <div className="pt-1 border-t border-gray-100 flex justify-between gap-4">
-          <span className="text-gray-600 font-medium">Tổng trả</span>
+        <div className="pt-1 border-t border-line flex justify-between gap-4">
+          <span className="text-primary-500 font-medium">Tổng trả</span>
           <span className="font-mono tabular-nums font-bold">{formatNumber(Math.round(d.totalPayment))}</span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-gray-400">Dư nợ</span>
-          <span className="font-mono tabular-nums text-gray-500">{formatNumber(Math.round(d.endingBalance))}</span>
+          <span className="text-primary-400">Dư nợ</span>
+          <span className="font-mono tabular-nums text-primary-400">{formatNumber(Math.round(d.endingBalance))}</span>
         </div>
       </div>
     </div>
@@ -77,35 +77,35 @@ export function MortgageAmortizationChart({ data, preferentialEndMonth }: Mortga
             data={data}
             margin={{ top: 10, right: 10, left: 0, bottom: 5 }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E7E5DE" />
             <XAxis
               dataKey="year"
               tickFormatter={(v) => `${v}`}
-              tick={{ fontSize: 11, fill: '#9ca3af' }}
-              axisLine={{ stroke: '#e5e7eb' }}
+              tick={{ fontSize: 11, fill: '#5D7089' }}
+              axisLine={{ stroke: '#E7E5DE' }}
             />
             <YAxis
               tickFormatter={formatMillions}
-              tick={{ fontSize: 11, fill: '#9ca3af' }}
-              axisLine={{ stroke: '#e5e7eb' }}
+              tick={{ fontSize: 11, fill: '#5D7089' }}
+              axisLine={{ stroke: '#E7E5DE' }}
               width={50}
             />
             <Tooltip content={<ChartTooltip />} />
             <Legend
               formatter={(value) => (
-                <span className="text-xs text-gray-600">{value}</span>
+                <span className="text-xs text-primary-500">{value}</span>
               )}
             />
             {preferentialEndMonth > 0 && preferentialYear <= data.length && (
               <ReferenceLine
                 x={preferentialYear}
                 position={linePosition}
-                stroke="#f97316"
+                stroke="#5D7089"
                 strokeDasharray="5 5"
                 label={{
                   value: 'Hết ưu đãi',
                   position: 'top',
-                  fill: '#f97316',
+                  fill: '#5D7089',
                   fontSize: 11,
                 }}
               />
@@ -114,14 +114,14 @@ export function MortgageAmortizationChart({ data, preferentialEndMonth }: Mortga
               dataKey="totalPrincipal"
               name="Gốc"
               stackId="a"
-              fill="#3b82f6"
+              fill="#223349"
               radius={[0, 0, 0, 0]}
             />
             <Bar
               dataKey="totalInterest"
               name="Lãi"
               stackId="a"
-              fill="#ef4444"
+              fill="#B42318"
               radius={[4, 4, 0, 0]}
             />
           </BarChart>

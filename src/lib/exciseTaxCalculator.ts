@@ -8,7 +8,7 @@
  * Công thức: TTĐB = giá tính thuế (chưa TTĐB, chưa GTGT, chưa BVMT) × thuế suất + số lượng × mức tuyệt đối.
  */
 
-import { calculateEnvironmentTax, getEnvironmentTaxRate } from '@/lib/environmentTaxCalculator';
+import { calculateEnvironmentTax, getEnvironmentTaxRate, type FuelScenarioId } from '@/lib/environmentTaxCalculator';
 import { VAT_RATES, VAT_REDUCTION_DATES } from '@/lib/vatCalculator';
 
 // ===== TYPES =====
@@ -62,6 +62,7 @@ export interface ExciseInput {
   quantity: number;
   date: Date;
   powertrain?: CarPowertrain;
+  fuelScenario?: FuelScenarioId; // draft fuel resolution; default is the enacted law
 }
 
 export interface ExciseResult {
@@ -183,7 +184,7 @@ export function getExciseRate(
   return { rate: Math.round(step.rate * factor * 1e4) / 1e4, absolute: step.absolute ?? 0 };
 }
 
-export function calculateExcise({ itemId, unitPrice, quantity, date, powertrain }: ExciseInput): ExciseResult {
+export function calculateExcise({ itemId, unitPrice, quantity, date, powertrain, fuelScenario }: ExciseInput): ExciseResult {
   const { rate, absolute } = getExciseRate(itemId, date, powertrain);
   const qty = money(quantity);
   const base = Math.round(money(unitPrice) * qty);
@@ -191,7 +192,7 @@ export function calculateExcise({ itemId, unitPrice, quantity, date, powertrain 
   const absoluteTax = Math.round(qty * absolute);
   const excise = adValorem + absoluteTax;
   // Mã xăng trùng mã ở biểu thuế bảo vệ môi trường; mặt hàng khác trả 0
-  const environment = calculateEnvironmentTax({ itemId, quantity: qty, date });
+  const environment = calculateEnvironmentTax({ itemId, quantity: qty, date, scenario: fuelScenario });
   const vatRate = vatRateOf(itemId, date);
   const beforeVat = base + excise + environment;
   const vat = Math.round(beforeVat * vatRate);

@@ -109,10 +109,10 @@ export default function TaxDeadlineManager() {
   // Status badge component
   const StatusBadge = ({ status }: { status: DeadlineStatus }) => {
     const colorClass = {
-      overdue: 'bg-red-100 text-red-700 border-red-200',
-      due_soon: 'bg-orange-100 text-orange-700 border-orange-200',
-      upcoming: 'bg-blue-100 text-blue-700 border-blue-200',
-      completed: 'bg-green-100 text-green-700 border-green-200',
+      overdue: 'bg-seal/10 text-seal border-seal/30',
+      due_soon: 'bg-seal/10 text-primary-700 border-seal/20',
+      upcoming: 'bg-primary-100 text-primary-700 border-primary-200',
+      completed: 'bg-rise/10 text-rise border-rise/30',
     }[status];
 
     return (
@@ -132,12 +132,12 @@ export default function TaxDeadlineManager() {
       <div
         className={`p-4 rounded-xl border transition-all ${
           isCompleted
-            ? 'bg-gray-50 border-gray-200 opacity-70'
+            ? 'bg-primary-50 border-line opacity-70'
             : deadline.status === 'overdue'
-            ? 'bg-red-50 border-red-200'
+            ? 'bg-seal/5 border-seal/30'
             : deadline.status === 'due_soon'
-            ? 'bg-orange-50 border-orange-200'
-            : 'bg-white border-gray-200 hover:border-primary-300 hover:shadow-md'
+            ? 'bg-seal/5 border-seal/20'
+            : 'bg-white border-line hover:border-primary-300 hover:shadow-md'
         }`}
       >
         <div className="flex items-start gap-3">
@@ -146,8 +146,8 @@ export default function TaxDeadlineManager() {
             onClick={() => toggleComplete(deadline.id)}
             className={`mt-1 w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-colors ${
               isCompleted
-                ? 'bg-green-500 border-green-500 text-white'
-                : 'border-gray-300 hover:border-primary-500'
+                ? 'bg-rise border-rise text-white'
+                : 'border-line hover:border-primary-500'
             }`}
           >
             {isCompleted && (
@@ -160,44 +160,44 @@ export default function TaxDeadlineManager() {
           {/* Content */}
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h4 className={`font-semibold ${isCompleted ? 'line-through text-gray-500' : 'text-gray-900'}`}>
+              <h4 className={`font-semibold ${isCompleted ? 'line-through text-primary-400' : 'text-primary-700'}`}>
                 {deadline.name}
               </h4>
               {deadline.isCustom && (
-                <span className="px-1.5 py-0.5 text-xs bg-purple-100 text-purple-700 rounded">
+                <span className="px-1.5 py-0.5 text-xs bg-primary-100 text-primary-700 rounded">
                   Tùy chỉnh
                 </span>
               )}
             </div>
 
             {deadline.description && (
-              <p className="text-sm text-gray-600 mb-2">{deadline.description}</p>
+              <p className="text-sm text-primary-500 mb-2">{deadline.description}</p>
             )}
 
             {config.legalBasis && (
-              <p className="text-xs text-gray-500 mb-2">
+              <p className="text-xs text-primary-500 mb-2">
                 Căn cứ: {config.legalBasis}. Hậu quả nếu trễ: {config.penalty}.
               </p>
             )}
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <StatusBadge status={deadline.status} />
-              <span className="text-gray-500">•</span>
+              <span className="text-primary-500">•</span>
               <span className={`font-medium ${
-                daysUntil < 0 ? 'text-red-600' :
-                daysUntil <= 3 ? 'text-orange-600' :
-                daysUntil <= 7 ? 'text-yellow-600' :
-                'text-gray-600'
+                daysUntil < 0 ? 'text-seal' :
+                daysUntil <= 3 ? 'text-primary-700' :
+                daysUntil <= 7 ? 'text-primary-700' :
+                'text-primary-500'
               }`}>
                 {getDaysText(daysUntil)}
               </span>
-              <span className="text-gray-500">•</span>
-              <span className="text-gray-500">{formatShortDate(deadline.dueDate)}{!deadline.isCustom && tentativeNote(deadline.dueDate)}</span>
+              <span className="text-primary-500">•</span>
+              <span className="text-primary-500">{formatShortDate(deadline.dueDate)}{!deadline.isCustom && tentativeNote(deadline.dueDate)}</span>
             </div>
 
             {deadline.amount && deadline.amount > 0 && (
               <p className="mt-2 text-sm">
-                <span className="text-gray-500">Số tiền dự kiến:</span>{' '}
+                <span className="text-primary-400">Số tiền dự kiến:</span>{' '}
                 <span className="font-semibold text-primary-600">
                   {deadline.amount.toLocaleString('vi-VN')} đ
                 </span>
@@ -205,7 +205,7 @@ export default function TaxDeadlineManager() {
             )}
 
             {deadline.notes && (
-              <p className="mt-2 text-sm text-gray-500 italic">
+              <p className="mt-2 text-sm text-primary-400 italic">
                 Ghi chú: {deadline.notes}
               </p>
             )}
@@ -215,7 +215,7 @@ export default function TaxDeadlineManager() {
           {deadline.isCustom && (
             <button
               onClick={() => removeCustomDeadline(deadline.id)}
-              className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+              className="p-1.5 text-primary-400 hover:text-seal hover:bg-seal/5 rounded-lg transition-colors"
               title="Xóa"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -231,20 +231,20 @@ export default function TaxDeadlineManager() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-6 text-white">
+      <div className="bg-primary-700 rounded-2xl p-6 text-white">
         <h2 className="text-2xl font-bold mb-2">Quản lý Deadline Thuế</h2>
-        <p className="text-indigo-100">
+        <p className="text-primary-100">
           Theo dõi và nhắc nhở các mốc nộp thuế quan trọng. Hạn trùng thứ Bảy, Chủ nhật, ngày nghỉ lễ đã được dời sang ngày làm việc tiếp theo.
         </p>
       </div>
 
       {/* Controls */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
+      <div className="bg-white rounded-xl border border-line p-4">
         <div className="flex flex-wrap items-center gap-4">
           {/* Year selector */}
           <div className="flex items-center gap-2">
-            <label className="text-sm font-medium text-gray-700">Năm:</label>
-            <div className="flex rounded-lg border border-gray-200 overflow-hidden">
+            <label className="text-sm font-medium text-primary-600">Năm:</label>
+            <div className="flex rounded-lg border border-line overflow-hidden">
               {AVAILABLE_YEARS.map(y => (
                 <button
                   key={y}
@@ -252,7 +252,7 @@ export default function TaxDeadlineManager() {
                   className={`px-4 py-2 text-sm font-medium transition-colors ${
                     year === y
                       ? 'bg-primary-500 text-white'
-                      : 'bg-white text-gray-700 hover:bg-gray-50'
+                      : 'bg-white text-primary-600 hover:bg-primary-50'
                   }`}
                 >
                   {y}
@@ -268,18 +268,18 @@ export default function TaxDeadlineManager() {
                 type="checkbox"
                 checked={includePersonal}
                 onChange={(e) => setIncludePersonal(e.target.checked)}
-                className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500"
+                className="w-4 h-4 text-primary-600 rounded border-line focus:ring-primary-500"
               />
-              <span className="text-sm text-gray-700">Cá nhân</span>
+              <span className="text-sm text-primary-600">Cá nhân</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={includeBusiness}
                 onChange={(e) => setIncludeBusiness(e.target.checked)}
-                className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500"
+                className="w-4 h-4 text-primary-600 rounded border-line focus:ring-primary-500"
               />
-              <span className="text-sm text-gray-700">Doanh nghiệp</span>
+              <span className="text-sm text-primary-600">Doanh nghiệp</span>
             </label>
           </div>
 
@@ -298,38 +298,38 @@ export default function TaxDeadlineManager() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-4 text-center">
-          <p className="text-3xl font-bold text-gray-900">{result.summary.total}</p>
-          <p className="text-sm text-gray-500">Tổng cộng</p>
+        <div className="bg-white rounded-xl border border-line p-4 text-center">
+          <p className="text-3xl font-bold text-primary-700">{result.summary.total}</p>
+          <p className="text-sm text-primary-400">Tổng cộng</p>
         </div>
-        <div className="bg-red-50 rounded-xl border border-red-200 p-4 text-center">
-          <p className="text-3xl font-bold text-red-600">{result.summary.overdue}</p>
-          <p className="text-sm text-red-500">Quá hạn</p>
+        <div className="bg-seal/5 rounded-xl border border-seal/30 p-4 text-center">
+          <p className="text-3xl font-bold text-seal">{result.summary.overdue}</p>
+          <p className="text-sm text-seal">Quá hạn</p>
         </div>
-        <div className="bg-orange-50 rounded-xl border border-orange-200 p-4 text-center">
-          <p className="text-3xl font-bold text-orange-600">{result.summary.dueSoon}</p>
-          <p className="text-sm text-orange-500">Sắp đến hạn</p>
+        <div className="bg-seal/5 rounded-xl border border-seal/20 p-4 text-center">
+          <p className="text-3xl font-bold text-primary-700">{result.summary.dueSoon}</p>
+          <p className="text-sm text-primary-700">Sắp đến hạn</p>
         </div>
-        <div className="bg-blue-50 rounded-xl border border-blue-200 p-4 text-center">
-          <p className="text-3xl font-bold text-blue-600">{result.summary.upcoming}</p>
-          <p className="text-sm text-blue-500">Sắp tới</p>
+        <div className="bg-primary-50 rounded-xl border border-primary-200 p-4 text-center">
+          <p className="text-3xl font-bold text-primary-600">{result.summary.upcoming}</p>
+          <p className="text-sm text-primary-600">Sắp tới</p>
         </div>
-        <div className="bg-green-50 rounded-xl border border-green-200 p-4 text-center">
-          <p className="text-3xl font-bold text-green-600">{result.summary.completed}</p>
-          <p className="text-sm text-green-500">Hoàn thành</p>
+        <div className="bg-rise/5 rounded-xl border border-rise/30 p-4 text-center">
+          <p className="text-3xl font-bold text-rise">{result.summary.completed}</p>
+          <p className="text-sm text-rise">Hoàn thành</p>
         </div>
       </div>
 
       {/* Next Deadline Highlight */}
       {result.nextDeadline && (
-        <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-orange-200 p-5">
-          <h3 className="text-lg font-bold text-orange-800 mb-3">Deadline tiếp theo</h3>
+        <div className="bg-seal/5 rounded-xl border border-seal/20 p-5">
+          <h3 className="text-lg font-bold text-primary-700 mb-3">Deadline tiếp theo</h3>
           <DeadlineCard deadline={result.nextDeadline} />
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-gray-200">
+      <div className="flex gap-2 border-b border-line">
         {[
           { id: 'overview', label: 'Tổng quan' },
           { id: 'list', label: 'Danh sách' },
@@ -340,7 +340,7 @@ export default function TaxDeadlineManager() {
             className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
               activeTab === tab.id
                 ? 'border-primary-500 text-primary-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-primary-400 hover:text-primary-600'
             }`}
           >
             {tab.label}
@@ -354,7 +354,7 @@ export default function TaxDeadlineManager() {
           {/* Overdue */}
           {result.overdueDeadlines.length > 0 && (
             <div>
-              <h3 className="text-lg font-bold text-red-600 mb-3">
+              <h3 className="text-lg font-bold text-seal mb-3">
                 Quá hạn ({result.overdueDeadlines.length})
               </h3>
               <div className="space-y-3">
@@ -368,7 +368,7 @@ export default function TaxDeadlineManager() {
           {/* Due Soon */}
           {result.dueSoonDeadlines.length > 0 && (
             <div>
-              <h3 className="text-lg font-bold text-orange-600 mb-3">
+              <h3 className="text-lg font-bold text-primary-700 mb-3">
                 Sắp đến hạn ({result.dueSoonDeadlines.length})
               </h3>
               <div className="space-y-3">
@@ -382,7 +382,7 @@ export default function TaxDeadlineManager() {
           {/* Upcoming (show first 5) */}
           {result.upcomingDeadlines.length > 0 && (
             <div>
-              <h3 className="text-lg font-bold text-blue-600 mb-3">
+              <h3 className="text-lg font-bold text-primary-600 mb-3">
                 Sắp tới ({result.upcomingDeadlines.length})
               </h3>
               <div className="space-y-3">
@@ -404,8 +404,8 @@ export default function TaxDeadlineManager() {
           {/* Empty state */}
           {result.allDeadlines.length === 0 && (
             <div className="text-center py-12">
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">Chưa có deadline nào</h3>
-              <p className="text-gray-500">
+              <h3 className="text-lg font-semibold text-primary-600 mb-2">Chưa có deadline nào</h3>
+              <p className="text-primary-400">
                 Bật &quot;Cá nhân&quot; hoặc &quot;Doanh nghiệp&quot; để xem các deadline tiêu chuẩn
               </p>
             </div>
@@ -430,7 +430,7 @@ export default function TaxDeadlineManager() {
                 className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                   filterStatus === filter.value
                     ? 'bg-primary-500 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    : 'bg-primary-50 text-primary-600 hover:bg-primary-100'
                 }`}
               >
                 {filter.label}
@@ -444,7 +444,7 @@ export default function TaxDeadlineManager() {
               <DeadlineCard key={deadline.id} deadline={deadline} />
             ))}
             {filteredDeadlines.length === 0 && (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-primary-400">
                 Không có deadline nào phù hợp với bộ lọc
               </div>
             )}
@@ -460,7 +460,7 @@ export default function TaxDeadlineManager() {
               <h3 className="text-lg font-bold">Thêm deadline mới</h3>
               <button
                 onClick={() => setShowAddForm(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-primary-50 rounded-lg transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -470,13 +470,13 @@ export default function TaxDeadlineManager() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Loại deadline
                 </label>
                 <select
                   value={formData.type}
                   onChange={(e) => setFormData({ ...formData, type: e.target.value as DeadlineType })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 >
                   {Object.entries(DEADLINE_CONFIGS).map(([key, config]) => (
                     <option key={key} value={key}>
@@ -487,7 +487,7 @@ export default function TaxDeadlineManager() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Tên deadline *
                 </label>
                 <input
@@ -495,24 +495,24 @@ export default function TaxDeadlineManager() {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="VD: Nộp thuế Q1/2026"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Ngày hết hạn *
                 </label>
                 <input
                   type="date"
                   value={formData.dueDate}
                   onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Số tiền dự kiến (VNĐ)
                 </label>
                 <input
@@ -520,12 +520,12 @@ export default function TaxDeadlineManager() {
                   value={formData.amount || ''}
                   onChange={(e) => setFormData({ ...formData, amount: Number(e.target.value) })}
                   placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Ghi chú
                 </label>
                 <textarea
@@ -533,14 +533,14 @@ export default function TaxDeadlineManager() {
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   placeholder="Thêm ghi chú..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 />
               </div>
 
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={() => setShowAddForm(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="flex-1 px-4 py-2 border border-line text-primary-600 rounded-lg hover:bg-primary-50 transition-colors"
                 >
                   Hủy
                 </button>
@@ -558,9 +558,9 @@ export default function TaxDeadlineManager() {
       )}
 
       {/* Legal Note */}
-      <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-        <h4 className="font-semibold text-blue-800 mb-2">Căn cứ pháp lý</h4>
-        <ul className="text-sm text-blue-700 space-y-1">
+      <div className="bg-primary-50 rounded-xl p-4 border border-primary-200">
+        <h4 className="font-semibold text-primary-700 mb-2">Căn cứ pháp lý</h4>
+        <ul className="text-sm text-primary-700 space-y-1">
           <li>• Luật Quản lý thuế 108/2025/QH15 (hiệu lực 01/7/2026)</li>
           <li>• Nghị định 252/2026/NĐ-CP: Điều 10 thời hạn nộp hồ sơ khai thuế; Điều 3.7 hạn trùng ngày nghỉ được dời sang ngày làm việc liền kề sau</li>
           <li>• Thông tư 89/2026/TT-BTC: tổ chức trả thu nhập khai TNCN đã khấu trừ theo quý</li>

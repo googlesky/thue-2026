@@ -3,7 +3,9 @@
  * Uses lz-string for compression and compact key mapping to minimize URL length
  */
 import * as LZString from 'lz-string';
-import { CalculatorSnapshot, isValidSnapshot, mergeSnapshotWithDefaults, DEFAULT_YEARLY_COMPARISON_STATE, DEFAULT_TAB_STATES } from './snapshotTypes';
+import { CalculatorSnapshot, isValidSnapshot, mergeSnapshotWithDefaults, DEFAULT_SNAPSHOT, DEFAULT_YEARLY_COMPARISON_STATE, DEFAULT_TAB_STATES } from './snapshotTypes';
+import { toolHref } from './toolPages';
+import type { TabType } from './tabCatalog';
 import { DEFAULT_INCOME_SUMMARY_INPUT } from './incomeSummaryCalculator';
 import { SharedTaxState, RegionType } from './taxCalculator';
 
@@ -396,24 +398,13 @@ export function decodeSnapshot(encoded: string): CalculatorSnapshot | null {
 
 /**
  * Generate full share URL with encoded snapshot
- * Format: https://example.com/#<tab>~<encoded> or https://example.com/#<tab>
- * The tab is stored separately from the encoded state for cleaner URLs
+ * Format: https://example.com/tinh-thue/<slug>/#~<encoded>, no hash for the default state
  */
 export function generateShareURL(snapshot: CalculatorSnapshot): string {
   const encoded = encodeSnapshot(snapshot);
-  const tab = snapshot.activeTab || 'calculator';
-
-  const baseURL = typeof window !== 'undefined'
-    ? window.location.origin + window.location.pathname
-    : '';
-
-  // If encoded is empty or very short (just version), only include tab
-  if (!encoded || encoded.length < 10) {
-    return tab === 'calculator' ? baseURL : `${baseURL}#${tab}`;
-  }
-
-  // Include both tab and encoded state
-  return `${baseURL}#${tab}~${encoded}`;
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const isDefault = !encoded || encoded === encodeSnapshot(DEFAULT_SNAPSHOT);
+  return origin + toolHref((snapshot.activeTab || 'calculator') as TabType) + (isDefault ? '' : `#~${encoded}`);
 }
 
 /**

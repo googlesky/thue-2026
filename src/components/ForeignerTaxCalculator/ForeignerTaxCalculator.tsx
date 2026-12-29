@@ -120,24 +120,24 @@ export default function ForeignerTaxCalculator({
       {/* Header Card */}
       <div className="card">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
+          <div className="w-12 h-12 rounded-xl bg-primary-700 flex items-center justify-center shadow-lg">
             <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Thuế TNCN cho người nước ngoài</h2>
-            <p className="text-sm text-gray-500">
-              Tính thuế thu nhập cá nhân cho người nước ngoài tại Việt Nam (Expatriate Tax)
+            <h2 className="text-xl font-bold text-primary-700">Thuế TNCN cho người nước ngoài</h2>
+            <p className="text-sm text-primary-400">
+              Tính thuế thu nhập cá nhân cho người nước ngoài tại Việt Nam
             </p>
           </div>
         </div>
 
         {/* Info Box */}
-        <div className="bg-indigo-50 rounded-xl p-4">
-          <div className="text-sm text-indigo-800">
+        <div className="bg-primary-50 rounded-xl p-4">
+          <div className="text-sm text-primary-700">
             <p className="font-medium mb-1">Quy tắc xác định cư trú thuế (NĐ 253/2026/NĐ-CP Điều 4):</p>
-            <ul className="list-disc list-inside space-y-1 text-indigo-700">
+            <ul className="list-disc list-inside space-y-1 text-primary-700">
               <li><strong>Cư trú:</strong> có mặt tại Việt Nam từ 183 ngày trong năm dương lịch hoặc trong 12 tháng liên tục kể từ ngày đầu tiên có mặt, hoặc có nơi ở thường xuyên tại Việt Nam → thuế lũy tiến 5–35%</li>
               <li><strong>Không cư trú:</strong> không đáp ứng các điều kiện trên → thuế 20% trên thu nhập làm việc tại Việt Nam</li>
               <li>Ngày đến và ngày đi mỗi ngày tính là 1 ngày; nhập cảnh và xuất cảnh trong cùng một ngày tính chung là 1 ngày</li>
@@ -151,17 +151,17 @@ export default function ForeignerTaxCalculator({
         <div className="space-y-6">
           {/* Residency Status */}
           <div className="card">
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <span className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">1</span>
+            <h3 className="font-semibold text-primary-700 mb-4 flex items-center gap-2">
+              <span className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center text-primary-600">1</span>
               Thông tin cư trú
             </h3>
 
             {/* Nationality */}
             <div className="mb-4">
-              <label htmlFor="nationality" className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-1">
+              <label htmlFor="nationality" className="block text-sm font-medium text-primary-600 mb-2 flex items-center gap-1">
                 Quốc tịch
                 <Tooltip content="Chọn quốc tịch để kiểm tra Hiệp định tránh đánh thuế hai lần">
-                  <span className="text-gray-400 hover:text-gray-600 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-500 cursor-help">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -180,8 +180,8 @@ export default function ForeignerTaxCalculator({
                       onClick={() => onTabStateChange({ ...tabState, nationality: code })}
                       className={`px-3 py-1.5 text-xs rounded-full border transition-all ${
                         tabState.nationality === code
-                          ? 'bg-indigo-500 text-white border-indigo-500'
-                          : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300'
+                          ? 'bg-primary-600 text-white border-primary-500'
+                          : 'bg-white text-primary-500 border-line hover:border-primary-200'
                       }`}
                     >
                       {country.name.replace(/ \(.*\)$/, '')}
@@ -208,12 +208,12 @@ export default function ForeignerTaxCalculator({
 
               {selectedCountry && (
                 selectedCountry.pending ? (
-                  <div className="mt-2 p-3 bg-amber-50 rounded-lg border border-amber-200 text-sm text-amber-800">
+                  <div className="mt-2 p-3 bg-seal/5 rounded-lg border border-seal/20 text-sm text-primary-700">
                     Hiệp định giữa Việt Nam và <strong>{selectedCountry.name}</strong> ký năm {selectedCountry.year} nhưng chưa có hiệu lực: chưa được áp dụng ưu đãi hiệp định.
                   </div>
                 ) : (
-                  <div className="mt-2 p-3 bg-green-50 rounded-lg border border-green-200">
-                    <div className="flex items-center gap-2 text-green-700 text-sm">
+                  <div className="mt-2 p-3 bg-rise/5 rounded-lg border border-rise/30">
+                    <div className="flex items-center gap-2 text-rise text-sm">
                       <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
@@ -228,10 +228,10 @@ export default function ForeignerTaxCalculator({
 
             {/* Days in Vietnam */}
             <div className="mb-4">
-              <label htmlFor="days-in-vietnam" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+              <label htmlFor="days-in-vietnam" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                 Số ngày có mặt tại Việt Nam
                 <Tooltip content="Trong năm dương lịch hoặc 12 tháng liên tục kể từ ngày đầu tiên có mặt. Ngày đến, ngày đi mỗi ngày tính 1 ngày (theo dấu xuất nhập cảnh trên hộ chiếu).">
-                  <span className="text-gray-400 hover:text-gray-600 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-500 cursor-help">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -248,23 +248,23 @@ export default function ForeignerTaxCalculator({
                   onChange={(e) => onTabStateChange({ ...tabState, daysInVietnam: parseInt(e.target.value) || 0 })}
                   className="input-field pr-16"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">ngày</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">ngày</span>
               </div>
               <div className="mt-2 flex items-center gap-2">
                 <div className={`h-2 flex-1 rounded-full ${
                   (tabState.daysInVietnam || 0) >= RESIDENCY_DAYS_THRESHOLD
-                    ? 'bg-green-500'
-                    : 'bg-gray-200'
+                    ? 'bg-rise'
+                    : 'bg-primary-100'
                 }`}>
                   <div
-                    className="h-full bg-indigo-500 rounded-full transition-all"
+                    className="h-full bg-primary-600 rounded-full transition-all"
                     style={{ width: `${Math.min(100, ((tabState.daysInVietnam || 0) / 365) * 100)}%` }}
                   />
                 </div>
                 <span className={`text-xs font-medium ${
                   (tabState.daysInVietnam || 0) >= RESIDENCY_DAYS_THRESHOLD
-                    ? 'text-green-600'
-                    : 'text-gray-500'
+                    ? 'text-rise'
+                    : 'text-primary-400'
                 }`}>
                   {tabState.daysInVietnam || 0}/{RESIDENCY_DAYS_THRESHOLD}
                 </span>
@@ -278,13 +278,13 @@ export default function ForeignerTaxCalculator({
                   type="checkbox"
                   checked={tabState.hasPermanentResidence || false}
                   onChange={(e) => onTabStateChange({ ...tabState, hasPermanentResidence: e.target.checked })}
-                  className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                  className="w-5 h-5 rounded border-line text-primary-600 focus:ring-primary-500"
                 />
-                <span className="text-sm font-medium text-gray-700">
+                <span className="text-sm font-medium text-primary-600">
                   Có nơi ở thường xuyên tại Việt Nam
                 </span>
               </label>
-              <p className="text-xs text-gray-500 mt-1 ml-8">
+              <p className="text-xs text-primary-400 mt-1 ml-8">
                 Nơi thường trú/tạm trú ghi trên thẻ thường trú, thẻ tạm trú; hoặc thuê nhà để ở (kể cả khách sạn, nhà do công ty thuê) tổng từ 183 ngày trong năm tính thuế
               </p>
             </div>
@@ -292,18 +292,18 @@ export default function ForeignerTaxCalculator({
             {/* Residency Status Display */}
             <div className={`p-4 rounded-xl border-2 ${
               result.residencyStatus === 'resident'
-                ? 'bg-green-50 border-green-200'
-                : 'bg-amber-50 border-amber-200'
+                ? 'bg-rise/5 border-rise/30'
+                : 'bg-seal/5 border-seal/20'
             }`}>
               <div className="flex items-center gap-3">
                 <div>
                   <p className={`font-semibold ${
-                    result.residencyStatus === 'resident' ? 'text-green-800' : 'text-amber-800'
+                    result.residencyStatus === 'resident' ? 'text-rise' : 'text-primary-700'
                   }`}>
                     {result.residencyStatus === 'resident' ? 'Cư trú thuế' : 'Không cư trú thuế'}
                   </p>
                   <p className={`text-sm ${
-                    result.residencyStatus === 'resident' ? 'text-green-600' : 'text-amber-600'
+                    result.residencyStatus === 'resident' ? 'text-rise' : 'text-primary-700'
                   }`}>
                     {result.residencyStatus === 'resident'
                       ? 'Áp dụng thuế lũy tiến 5% - 35%'
@@ -316,14 +316,14 @@ export default function ForeignerTaxCalculator({
 
           {/* Income Section */}
           <div className="card">
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <span className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600">2</span>
+            <h3 className="font-semibold text-primary-700 mb-4 flex items-center gap-2">
+              <span className="w-8 h-8 rounded-lg bg-rise/10 flex items-center justify-center text-rise">2</span>
               Thu nhập
             </h3>
 
             <div className="space-y-4">
               <div>
-                <label htmlFor="gross-income" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="gross-income" className="block text-sm font-medium text-primary-600 mb-1">
                   Thu nhập từ Việt Nam (GROSS/tháng)
                 </label>
                 <div className="relative">
@@ -336,16 +336,16 @@ export default function ForeignerTaxCalculator({
                     className="input-field pr-10"
                     placeholder="0"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
                 </div>
               </div>
 
               {result.residencyStatus === 'resident' && (
                 <div>
-                  <label htmlFor="foreign-income" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                  <label htmlFor="foreign-income" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                     Thu nhập từ nước ngoài (nếu có)
                     <Tooltip content="Người cư trú phải kê khai thu nhập phát sinh ngoài Việt Nam">
-                      <span className="text-gray-400 hover:text-gray-600 cursor-help">
+                      <span className="text-primary-400 hover:text-primary-500 cursor-help">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -362,7 +362,7 @@ export default function ForeignerTaxCalculator({
                       className="input-field pr-10"
                       placeholder="0"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
                   </div>
                 </div>
               )}
@@ -371,17 +371,17 @@ export default function ForeignerTaxCalculator({
 
           {/* Allowances Section */}
           <div className="card">
-            <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <span className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600">3</span>
+            <h3 className="font-semibold text-primary-700 mb-4 flex items-center gap-2">
+              <span className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center text-primary-600">3</span>
               Phụ cấp người nước ngoài
             </h3>
 
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="housing" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                  <label htmlFor="housing" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                     Tiền nhà công ty trả thay
-                    <span className="px-1.5 py-0.5 text-xs bg-amber-100 text-amber-700 rounded">Tối đa 15%</span>
+                    <span className="px-1.5 py-0.5 text-xs bg-seal/10 text-primary-700 rounded">Tối đa 15%</span>
                   </label>
                   <div className="relative">
                     <input
@@ -393,17 +393,17 @@ export default function ForeignerTaxCalculator({
                       className="input-field pr-10"
                       placeholder="0"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-primary-400 mt-1">
                     Tính vào thu nhập chịu thuế tối đa 15% tổng thu nhập chịu thuế tại đơn vị (chưa gồm tiền nhà) — NĐ 253/2026/NĐ-CP Điều 8.2.h
                   </p>
                 </div>
 
                 <div>
-                  <label htmlFor="schoolFees" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                  <label htmlFor="schoolFees" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                     Học phí cho con (mầm non – THPT)
-                    <span className="px-1.5 py-0.5 text-xs bg-green-100 text-green-600 rounded">Không tính</span>
+                    <span className="px-1.5 py-0.5 text-xs bg-rise/10 text-rise rounded">Không tính</span>
                   </label>
                   <div className="relative">
                     <input
@@ -415,14 +415,14 @@ export default function ForeignerTaxCalculator({
                       className="input-field pr-10"
                       placeholder="0"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="homeLeaveFare" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                  <label htmlFor="homeLeaveFare" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                     Vé máy bay về phép (1 lần/năm)
-                    <span className="px-1.5 py-0.5 text-xs bg-green-100 text-green-600 rounded">Không tính</span>
+                    <span className="px-1.5 py-0.5 text-xs bg-rise/10 text-rise rounded">Không tính</span>
                   </label>
                   <div className="relative">
                     <input
@@ -434,14 +434,14 @@ export default function ForeignerTaxCalculator({
                       className="input-field pr-10"
                       placeholder="0"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="relocation" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                  <label htmlFor="relocation" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                     Trợ cấp chuyển vùng (1 lần)
-                    <span className="px-1.5 py-0.5 text-xs bg-green-100 text-green-600 rounded">Không tính</span>
+                    <span className="px-1.5 py-0.5 text-xs bg-rise/10 text-rise rounded">Không tính</span>
                   </label>
                   <div className="relative">
                     <input
@@ -453,17 +453,17 @@ export default function ForeignerTaxCalculator({
                       className="input-field pr-10"
                       placeholder="0"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="languageTraining" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                  <label htmlFor="languageTraining" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                     Đào tạo ngôn ngữ
                     {tabState.languageTrainingJobRelated ? (
-                      <span className="px-1.5 py-0.5 text-xs bg-green-100 text-green-600 rounded">Không tính</span>
+                      <span className="px-1.5 py-0.5 text-xs bg-rise/10 text-rise rounded">Không tính</span>
                     ) : (
-                      <span className="px-1.5 py-0.5 text-xs bg-red-100 text-red-600 rounded">Chịu thuế</span>
+                      <span className="px-1.5 py-0.5 text-xs bg-seal/10 text-seal rounded">Chịu thuế</span>
                     )}
                   </label>
                   <div className="relative">
@@ -476,23 +476,23 @@ export default function ForeignerTaxCalculator({
                       className="input-field pr-10"
                       placeholder="0"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
                   </div>
-                  <label className="mt-2 flex items-start gap-2 text-xs text-gray-600 cursor-pointer">
+                  <label className="mt-2 flex items-start gap-2 text-xs text-primary-500 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tabState.languageTrainingJobRelated ?? false}
                       onChange={(e) => onTabStateChange({ ...tabState, languageTrainingJobRelated: e.target.checked })}
-                      className="mt-0.5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                      className="mt-0.5 rounded border-line text-primary-600 focus:ring-primary-500"
                     />
                     <span>Phù hợp công việc chuyên môn hoặc theo kế hoạch của công ty: không tính vào thu nhập chịu thuế (NĐ 253/2026/NĐ-CP Điều 8.4.i)</span>
                   </label>
                 </div>
 
                 <div>
-                  <label htmlFor="other-allowances" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+                  <label htmlFor="other-allowances" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                     Phụ cấp khác
-                    <span className="px-1.5 py-0.5 text-xs bg-red-100 text-red-600 rounded">Chịu thuế</span>
+                    <span className="px-1.5 py-0.5 text-xs bg-seal/10 text-seal rounded">Chịu thuế</span>
                   </label>
                   <div className="relative">
                     <input
@@ -504,24 +504,24 @@ export default function ForeignerTaxCalculator({
                       className="input-field pr-10"
                       placeholder="0"
                     />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">đ</span>
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">đ</span>
                   </div>
                 </div>
               </div>
 
               {/* Allowances summary */}
-              <div className="mt-4 p-4 bg-gray-50 rounded-xl space-y-2">
+              <div className="mt-4 p-4 bg-primary-50 rounded-xl space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Tổng phụ cấp:</span>
+                  <span className="text-primary-400">Tổng phụ cấp:</span>
                   <span className="font-medium">{formatMoney(result.totalAllowances)} đ</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-green-600">Không tính vào thu nhập chịu thuế:</span>
-                  <span className="font-medium text-green-600">{formatMoney(result.exemptAllowances)} đ</span>
+                  <span className="text-rise">Không tính vào thu nhập chịu thuế:</span>
+                  <span className="font-medium text-rise">{formatMoney(result.exemptAllowances)} đ</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-red-600">Phụ cấp chịu thuế:</span>
-                  <span className="font-medium text-red-600">{formatMoney(result.taxableAllowances)} đ</span>
+                  <span className="text-seal">Phụ cấp chịu thuế:</span>
+                  <span className="font-medium text-seal">{formatMoney(result.taxableAllowances)} đ</span>
                 </div>
               </div>
             </div>
@@ -530,15 +530,15 @@ export default function ForeignerTaxCalculator({
           {/* Additional Options */}
           {result.residencyStatus === 'resident' && (
             <div className="card">
-              <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600">4</span>
+              <h3 className="font-semibold text-primary-700 mb-4 flex items-center gap-2">
+                <span className="w-8 h-8 rounded-lg bg-seal/10 flex items-center justify-center text-primary-700">4</span>
                 Tùy chọn khác
               </h3>
 
               <div className="space-y-4">
                 {/* Dependents */}
                 <div>
-                  <label htmlFor="dependents" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="dependents" className="block text-sm font-medium text-primary-600 mb-1">
                     Số người phụ thuộc
                   </label>
                   <input
@@ -559,9 +559,9 @@ export default function ForeignerTaxCalculator({
                       type="checkbox"
                       checked={tabState.hasVietnameseInsurance || false}
                       onChange={(e) => onTabStateChange({ ...tabState, hasVietnameseInsurance: e.target.checked })}
-                      className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                      className="w-5 h-5 rounded border-line text-primary-600 focus:ring-primary-500"
                     />
-                    <span className="text-sm font-medium text-gray-700">
+                    <span className="text-sm font-medium text-primary-600">
                       Tham gia BHXH, BHYT, BHTN Việt Nam
                     </span>
                   </label>
@@ -569,7 +569,7 @@ export default function ForeignerTaxCalculator({
 
                 {/* Tax Year */}
                 <div>
-                  <label htmlFor="tax-year" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="tax-year" className="block text-sm font-medium text-primary-600 mb-1">
                     Năm tính thuế
                   </label>
                   <select
@@ -586,7 +586,7 @@ export default function ForeignerTaxCalculator({
                     <option value={2027}>2027 (Luật mới - 5 bậc)</option>
                   </select>
                   {(tabState.taxYear || 2026) >= 2026 && (
-                    <p className="text-xs text-green-600 mt-1">
+                    <p className="text-xs text-rise mt-1">
                       Luật mới áp dụng cho toàn bộ năm {tabState.taxYear || 2026} đối với thu nhập tiền lương, tiền công.
                     </p>
                   )}
@@ -599,13 +599,13 @@ export default function ForeignerTaxCalculator({
         {/* Right Column - Results */}
         <div className="space-y-6">
           {/* Main Result Card */}
-          <div className="card bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
+          <div className="card bg-primary-700 text-white">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold">Kết quả tính thuế</h3>
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                 result.residencyStatus === 'resident'
                   ? 'bg-white/20 text-white'
-                  : 'bg-amber-400 text-amber-900'
+                  : 'bg-seal text-white'
               }`}>
                 {result.residencyStatus === 'resident' ? 'Cư trú' : 'Không cư trú'}
               </span>
@@ -655,7 +655,7 @@ export default function ForeignerTaxCalculator({
               {/* Net Income */}
               <div className="flex justify-between items-center py-2">
                 <span className="text-white/80">Thu nhập thực nhận:</span>
-                <span className="text-xl font-bold text-emerald-300">{formatMoney(result.netIncome)} đ</span>
+                <span className="text-xl font-bold text-primary-100">{formatMoney(result.netIncome)} đ</span>
               </div>
 
               {/* Effective Tax Rate */}
@@ -669,29 +669,29 @@ export default function ForeignerTaxCalculator({
           {/* Tax Breakdown (for residents) */}
           {result.residencyStatus === 'resident' && result.taxBreakdown && result.taxBreakdown.length > 0 && (
             <div className="card">
-              <h3 className="font-semibold text-gray-900 mb-4">Chi tiết thuế theo bậc</h3>
+              <h3 className="font-semibold text-primary-700 mb-4">Chi tiết thuế theo bậc</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="text-left py-2 px-2 font-medium text-gray-500">Bậc</th>
-                      <th className="text-right py-2 px-2 font-medium text-gray-500">Thu nhập</th>
-                      <th className="text-right py-2 px-2 font-medium text-gray-500">Thuế suất</th>
-                      <th className="text-right py-2 px-2 font-medium text-gray-500">Thuế</th>
+                    <tr className="border-b border-line">
+                      <th className="text-left py-2 px-2 font-medium text-primary-400">Bậc</th>
+                      <th className="text-right py-2 px-2 font-medium text-primary-400">Thu nhập</th>
+                      <th className="text-right py-2 px-2 font-medium text-primary-400">Thuế suất</th>
+                      <th className="text-right py-2 px-2 font-medium text-primary-400">Thuế</th>
                     </tr>
                   </thead>
                   <tbody>
                     {result.taxBreakdown.map((bracket) => (
-                      <tr key={bracket.bracket} className="border-b border-gray-100">
-                        <td className="py-2 px-2 text-gray-600">Bậc {bracket.bracket}</td>
+                      <tr key={bracket.bracket} className="border-b border-line">
+                        <td className="py-2 px-2 text-primary-500">Bậc {bracket.bracket}</td>
                         <td className="text-right py-2 px-2">{formatMoney(bracket.taxableAmount)} đ</td>
                         <td className="text-right py-2 px-2">{(bracket.rate * 100)}%</td>
-                        <td className="text-right py-2 px-2 font-medium text-red-600">{formatMoney(bracket.taxAmount)} đ</td>
+                        <td className="text-right py-2 px-2 font-medium text-seal">{formatMoney(bracket.taxAmount)} đ</td>
                       </tr>
                     ))}
-                    <tr className="bg-gray-50">
-                      <td colSpan={3} className="py-2 px-2 font-medium text-gray-900">Tổng thuế</td>
-                      <td className="text-right py-2 px-2 font-bold text-red-600">{formatMoney(result.taxAmount)} đ</td>
+                    <tr className="bg-primary-50">
+                      <td colSpan={3} className="py-2 px-2 font-medium text-primary-700">Tổng thuế</td>
+                      <td className="text-right py-2 px-2 font-bold text-seal">{formatMoney(result.taxAmount)} đ</td>
                     </tr>
                   </tbody>
                 </table>
@@ -701,12 +701,12 @@ export default function ForeignerTaxCalculator({
 
           {/* So sánh luật cũ, luật mới (từ 2026) */}
           {result.savings !== undefined && result.savings > 0 && (
-            <div className="card bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200">
+            <div className="card bg-rise/5 border border-rise/30">
               <div className="flex items-start gap-3">
                 <div>
-                  <h4 className="font-semibold text-green-800">Tiết kiệm với luật mới (từ 2026)</h4>
-                  <p className="text-2xl font-bold text-green-600 mt-1">{formatMoney(result.savings)} đ/tháng</p>
-                  <div className="mt-2 text-sm text-green-700 space-y-1">
+                  <h4 className="font-semibold text-rise">Tiết kiệm với luật mới (từ 2026)</h4>
+                  <p className="text-2xl font-bold text-rise mt-1">{formatMoney(result.savings)} đ/tháng</p>
+                  <div className="mt-2 text-sm text-rise space-y-1">
                     <p>Thuế theo luật cũ: {formatMoney(result.taxUnderOldLaw || 0)} đ</p>
                     <p>Thuế theo luật mới: {formatMoney(result.taxUnderNewLaw || 0)} đ</p>
                   </div>
@@ -718,13 +718,13 @@ export default function ForeignerTaxCalculator({
           {/* Notes */}
           {result.notes.length > 0 && (
             <div className="card">
-              <h3 className="font-semibold text-gray-900 mb-4">
+              <h3 className="font-semibold text-primary-700 mb-4">
                 Lưu ý
               </h3>
               <ul className="space-y-2">
                 {result.notes.map((note, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm text-gray-600">
-                    <span className="text-indigo-500 mt-1">•</span>
+                  <li key={index} className="flex items-start gap-2 text-sm text-primary-500">
+                    <span className="text-primary-600 mt-1">•</span>
                     <span>{note}</span>
                   </li>
                 ))}
@@ -734,9 +734,9 @@ export default function ForeignerTaxCalculator({
 
           {/* Treaty Info */}
           {result.hasTreatyWithCountry && result.treatyInfo && (
-            <div className="card bg-blue-50 border border-blue-200">
-              <h4 className="font-semibold text-blue-800">Hiệp định tránh đánh thuế hai lần</h4>
-              <p className="text-sm text-blue-700 mt-1">
+            <div className="card bg-primary-50 border border-primary-200">
+              <h4 className="font-semibold text-primary-700">Hiệp định tránh đánh thuế hai lần</h4>
+              <p className="text-sm text-primary-700 mt-1">
                 Hiệp định giữa Việt Nam và {result.treatyInfo.name} có hiệu lực từ năm {result.treatyInfo.year}.{' '}
                 {result.residencyStatus === 'resident'
                   ? 'Thuế đã nộp ở nước ngoài đối với thu nhập phát sinh ở nước ngoài được trừ vào số thuế phải nộp tại Việt Nam.'

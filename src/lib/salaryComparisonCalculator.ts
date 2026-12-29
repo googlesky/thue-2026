@@ -75,6 +75,12 @@ export function createDefaultCompanyOffer(id: string, name: string): CompanyOffe
   };
 }
 
+// "Fill example" offers: B pays more each month, A pays more over the year (3 bonus months)
+export const EXAMPLE_OFFERS: CompanyOffer[] = [
+  { ...createDefaultCompanyOffer('company-1', 'Công ty A'), grossSalary: 30_000_000, bonusMonths: 3 },
+  { ...createDefaultCompanyOffer('company-2', 'Công ty B'), grossSalary: 34_000_000, bonusMonths: 1 },
+];
+
 // Tính kết quả cho một công ty
 export function calculateCompanyOffer(
   offer: CompanyOffer,

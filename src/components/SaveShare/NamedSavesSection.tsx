@@ -71,15 +71,15 @@ export default function NamedSavesSection({
 
       {/* Đủ giới hạn: báo rõ thay vì âm thầm xóa bản cũ nhất */}
       {isFull && (
-        <p id="saves-full-warning" role="status" className="p-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg">
+        <p id="saves-full-warning" role="status" className="p-3 text-sm text-primary-700 bg-seal/5 border border-seal/20 rounded-lg">
           Đã đủ {MAX_SAVES} bản lưu. Hãy xóa bớt bản cũ (hoặc xuất file ở mục Xuất/Nhập để sao lưu) trước khi lưu thêm.
         </p>
       )}
 
       {/* Saves list */}
       {saves.length === 0 ? (
-        <div className="py-12 text-center text-gray-500">
-          <svg className="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div className="py-12 text-center text-primary-400">
+          <svg className="w-12 h-12 mx-auto mb-3 text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -95,22 +95,22 @@ export default function NamedSavesSection({
           {saves.map((save) => (
             <div
               key={save.id}
-              className="p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors group"
+              className="p-3 border border-line rounded-lg hover:bg-primary-50 transition-colors group"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0 cursor-pointer" onClick={() => handleLoad(save)}>
-                  <div className="font-medium text-gray-800 truncate mb-1">
+                  <div className="font-medium text-primary-700 truncate mb-1">
                     {save.label}
                   </div>
                   {save.description && (
-                    <div className="text-sm text-gray-500 truncate mb-1">
+                    <div className="text-sm text-primary-400 truncate mb-1">
                       {save.description}
                     </div>
                   )}
                   <div className="text-sm text-primary-600 font-medium font-data">
                     {formatCurrency(save.snapshot.sharedState?.grossIncome ?? save.snapshot.state?.grossIncome ?? 0)}
                   </div>
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-xs text-primary-400 mt-1">
                     {formatTimestamp(save.createdAt)}
                   </div>
                 </div>
@@ -136,14 +136,14 @@ export default function NamedSavesSection({
                       <button
                         type="button"
                         onClick={() => handleDelete(save.id)}
-                        className="px-3 py-2 min-h-[44px] text-xs bg-red-600 hover:bg-red-700 text-white rounded transition-colors"
+                        className="px-3 py-2 min-h-[44px] text-xs bg-seal hover:opacity-90 text-white rounded transition-colors"
                       >
                         Xác nhận
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleteConfirmId(null)}
-                        className="px-3 py-2 min-h-[44px] text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded transition-colors"
+                        className="px-3 py-2 min-h-[44px] text-xs bg-primary-100 hover:bg-primary-100 text-primary-600 rounded transition-colors"
                       >
                         Hủy
                       </button>
@@ -152,7 +152,7 @@ export default function NamedSavesSection({
                     <button
                       type="button"
                       onClick={() => setDeleteConfirmId(save.id)}
-                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center text-primary-400 hover:text-seal hover:bg-seal/5 rounded transition-colors"
                       aria-label={`Xóa "${save.label}"`}
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

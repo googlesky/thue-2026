@@ -50,7 +50,7 @@ export default function ShareSection({ snapshot }: ShareSectionProps) {
     <div className="p-4 space-y-4">
       {/* URL Input with Copy Button */}
       <div>
-        <label htmlFor="share-url" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="share-url" className="block text-sm font-medium text-primary-600 mb-2">
           Link chia sẻ
         </label>
         <div className="flex gap-2">
@@ -59,7 +59,7 @@ export default function ShareSection({ snapshot }: ShareSectionProps) {
             type="text"
             value={shareURL}
             readOnly
-            className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="flex-1 min-w-0 px-3 py-2 border border-line rounded-lg text-sm bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
             onClick={(e) => (e.target as HTMLInputElement).select()}
           />
           <button
@@ -85,18 +85,18 @@ export default function ShareSection({ snapshot }: ShareSectionProps) {
 
       {/* QR Code Preview */}
       <div>
-        <p className="block text-sm font-medium text-gray-700 mb-2">
+        <p className="block text-sm font-medium text-primary-600 mb-2">
           Mã QR
         </p>
         <div className="flex items-center gap-4">
-          <div className="p-2 bg-white border border-gray-200 rounded-lg">
+          <div className="p-2 bg-white border border-line rounded-lg">
             <QRCodeSVG value={shareURL} size={120} level="M" title="Mã QR của link chia sẻ" />
           </div>
           <div className="flex-1 space-y-2">
             <button
               type="button"
               onClick={() => setShowQRModal(true)}
-              className="w-full px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
+              className="w-full px-4 py-2 bg-primary-50 hover:bg-primary-100 text-primary-600 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -130,7 +130,7 @@ export default function ShareSection({ snapshot }: ShareSectionProps) {
       </div>
 
       {/* Info text */}
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-primary-400">
         Quét mã QR hoặc chia sẻ link này để người khác xem kết quả tính thuế của bạn.
       </p>
 

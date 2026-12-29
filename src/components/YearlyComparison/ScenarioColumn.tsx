@@ -1,9 +1,8 @@
 'use client';
 
-import { YearScenario, calculateYearlyTax, MonthlyEntry } from '@/lib/yearlyTaxCalculator';
+import { YearScenario, MonthlyEntry } from '@/lib/yearlyTaxCalculator';
 import MonthlyInputGrid from './MonthlyInputGrid';
-import YearlySummary from './YearlySummary';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
 interface ScenarioColumnProps {
   scenario: YearScenario;
@@ -23,10 +22,6 @@ export default function ScenarioColumn({
     setIsExpanded(showDetails);
   }, [showDetails]);
 
-  // Tính toán kết quả - dùng useMemo thay vì useState+useEffect
-  // để tránh flash of empty content
-  const result = useMemo(() => calculateYearlyTax(scenario), [scenario]);
-
   const handleMonthsChange = (months: MonthlyEntry[], bonusMonths: MonthlyEntry[]) => {
     onChange({
       ...scenario,
@@ -35,16 +30,13 @@ export default function ScenarioColumn({
     });
   };
 
-  const yearColor = scenario.year === 2025 ? 'border-gray-300' : 'border-primary-300';
-  const headerBg = scenario.year === 2025 ? 'bg-gray-100' : 'bg-primary-50';
-
   return (
-    <div className={`border-2 rounded-xl overflow-hidden ${yearColor}`}>
+    <div className="min-w-0 border border-line rounded-[10px] overflow-hidden">
       {/* Header */}
-      <div className={`${headerBg} px-4 py-3 flex items-center justify-between`}>
+      <div className="bg-primary-50 px-4 py-3 flex items-center justify-between">
         <div>
           <h3 className="font-bold text-lg">{scenario.name}</h3>
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-primary-500">
             {scenario.year === 2025
               ? 'Luật cũ (7 bậc)'
               : scenario.year === 2027
@@ -58,7 +50,7 @@ export default function ScenarioColumn({
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 flex items-center justify-center gap-1 border-b"
+        className="w-full min-h-[44px] px-4 py-2 text-sm text-primary-500 hover:bg-primary-50 flex items-center justify-center gap-1 border-t border-line"
       >
         {isExpanded ? (
           <>
@@ -79,7 +71,7 @@ export default function ScenarioColumn({
 
       {/* Monthly Input Grid */}
       {isExpanded && (
-        <div className="p-4 border-b bg-white">
+        <div className="p-4 border-t border-line bg-white">
           <MonthlyInputGrid
             months={scenario.months}
             bonusMonths={scenario.bonusMonths}
@@ -89,11 +81,6 @@ export default function ScenarioColumn({
           />
         </div>
       )}
-
-      {/* Summary */}
-      <div className="p-4">
-        <YearlySummary result={result} />
-      </div>
     </div>
   );
 }

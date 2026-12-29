@@ -72,4 +72,9 @@ eq(basePriceFromRetail({ itemId: 'cigarette', retailPrice: 100, date: y2031 }), 
 eq(projectExcise({ itemId: 'beer', retailPrice: NaN, quantity: 1, fromDate: y2026, years: -1 }), [], 'số năm âm');
 eq(new Set(EXCISE_ITEMS.map((i) => i.id)).size, EXCISE_ITEMS.length, 'mã không trùng');
 
+// 2027 fuel scenario reaches the environment tax; VAT stays 10%. 15,000 + 0 or 900, then x 1.1.
+const scen = (fuelScenario: 'pa1' | 'pa2') => calculateExcise({ itemId: 'e10', unitPrice: 15_000, quantity: 1, date: d(2027, 2, 15), fuelScenario });
+eq([scen('pa1').environment, scen('pa1').total], [0, 16_500], 'E10 pa1');
+eq([scen('pa2').environment, scen('pa2').total], [900, 17_490], 'E10 pa2');
+
 console.log(`excise-tax: ${n} ca đạt`);

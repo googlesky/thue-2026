@@ -35,11 +35,11 @@ export default function QRCodeModal({ url, onClose }: QRCodeModalProps) {
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <h3 id="qr-modal-title" className="text-xl font-bold text-gray-800">Mã QR</h3>
+          <h3 id="qr-modal-title" className="text-xl font-bold text-primary-700">Mã QR</h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="text-primary-400 hover:text-primary-600 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
             title="Đóng"
             aria-label="Đóng"
           >
@@ -51,15 +51,15 @@ export default function QRCodeModal({ url, onClose }: QRCodeModalProps) {
 
         {/* QR Code */}
         <div className="flex justify-center mb-6">
-          <div className="p-4 bg-white border-2 border-gray-200 rounded-xl max-w-full">
+          <div className="p-4 bg-white border-2 border-line rounded-xl max-w-full">
             <QRCodeSVG value={url} size={240} level="M" title="Mã QR của link chia sẻ" className="max-w-full h-auto" />
           </div>
         </div>
 
         {/* URL */}
         <div className="text-center">
-          <p className="text-sm text-gray-600 mb-2">Quét mã để truy cập</p>
-          <p className="text-xs text-gray-500 break-all font-mono bg-gray-50 p-3 rounded-lg">
+          <p className="text-sm text-primary-500 mb-2">Quét mã để truy cập</p>
+          <p className="text-xs text-primary-400 break-all font-mono bg-primary-50 p-3 rounded-lg">
             {url}
           </p>
         </div>

@@ -39,7 +39,7 @@ export function OfflineIndicator() {
   return (
     <div
       className={`fixed top-0 left-0 right-0 z-[9999] px-4 py-3 text-center text-sm font-medium text-white ${
-        online ? 'bg-rise' : 'bg-amber-700'
+        online ? 'bg-rise' : 'bg-primary-600'
       }`}
       role="alert"
     >

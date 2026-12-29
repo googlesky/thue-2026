@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   YearScenario,
   TwoYearResult,
@@ -12,13 +12,14 @@ import {
   createUniformMonths,
   calculateTwoYearStrategy,
   compareStrategies,
-  StrategyComparison as StrategyComparisonType,
 } from '@/lib/yearlyTaxCalculator';
 import { RegionType, SharedTaxState, formatNumber } from '@/lib/taxCalculator';
 import { CurrencyInputIssues, MAX_MONTHLY_INCOME, parseCurrencyInput } from '@/utils/inputSanitizers';
 import ScenarioPresets, { PresetDescription } from './ScenarioPresets';
 import ScenarioColumn from './ScenarioColumn';
-import StrategyComparison from './StrategyComparison';
+import StrategyComparison, { strategyVerdict } from './StrategyComparison';
+import DetailTable from './YearlySummary';
+import { CompareBars, Verdict } from '@/components/ui/CompareBars';
 import { YearlyComparisonTabState } from '@/lib/snapshotTypes';
 import Tooltip from '@/components/ui/Tooltip';
 
@@ -60,10 +61,6 @@ export default function YearlyComparison({
   const [customFirst, setCustomFirst] = useState<YearScenario | null>(null);
   const [customSecond, setCustomSecond] = useState<YearScenario | null>(null);
 
-  // All strategies for comparison
-  const [allStrategies, setAllStrategies] = useState<TwoYearResult[]>([]);
-  const [comparison, setComparison] = useState<StrategyComparisonType | null>(null);
-
   // Sync from shared state
   useEffect(() => {
     if (sharedState) {
@@ -104,45 +101,23 @@ export default function YearlyComparison({
     }
   }, [selectedPresetId, customFirst, fromYear, monthlySalary, dependents, hasInsurance, region]);
 
-  // Calculate all preset strategies
-  const calculateAllStrategies = useCallback(() => {
-    const strategies: TwoYearResult[] = [];
-    const names: string[] = [];
-
-    // Calculate all presets
-    for (const preset of PRESETS) {
-      const { first, second } = preset.create(
-        monthlySalary,
-        dependents,
-        hasInsurance,
-        region,
-        bonusAmount,
-        fromYear
-      );
-      const result = calculateTwoYearStrategy(first, second);
-      strategies.push(result);
-      names.push(preset.name(fromYear));
-    }
-
-    // If custom mode, add custom strategy
+  // All presets, plus the custom one. Computed during render so the static HTML already has the answer.
+  const comparison = useMemo(() => {
+    const strategies = PRESETS.map((preset) => {
+      const { first, second } = preset.create(monthlySalary, dependents, hasInsurance, region, bonusAmount, fromYear);
+      return calculateTwoYearStrategy(first, second);
+    });
     if (selectedPresetId === null && customFirst && customSecond) {
       // Update custom scenarios with current common params
-      const result = calculateTwoYearStrategy(
+      strategies.push(calculateTwoYearStrategy(
         { ...customFirst, dependents, hasInsurance, region },
         { ...customSecond, dependents, hasInsurance, region }
-      );
-      strategies.push(result);
-      names.push('Tùy chỉnh');
+      ));
     }
-
-    setAllStrategies(strategies);
-    setComparison(compareStrategies(strategies));
+    return compareStrategies(strategies);
   }, [monthlySalary, bonusAmount, dependents, hasInsurance, region, fromYear, selectedPresetId, customFirst, customSecond]);
-
-  // Recalculate when params change
-  useEffect(() => {
-    calculateAllStrategies();
-  }, [calculateAllStrategies]);
+  const allStrategies = comparison.strategies;
+  const strategyNames = [...PRESETS.map((p) => p.name(fromYear)), 'Tùy chỉnh'];
 
   // Lưu state của tab; cặp 2025 → 2026 không ghi fromYear để link giữ nguyên như cũ
   const saveTabState = (patch: Partial<YearlyComparisonTabState>) => {
@@ -199,25 +174,29 @@ export default function YearlyComparison({
   const currentResult = getCurrentResult();
   const selectedPreset = PRESETS.find(p => p.id === selectedPresetId) || null;
 
+  // Year against year, in money. Totals are only called "same income" when they really are.
+  const yearSentence = ({ first, second }: TwoYearResult) => {
+    const diff = second.totalTax - first.totalTax;
+    const grossGap = second.totalGross - first.totalGross;
+    const change = diff === 0
+      ? `thuế năm ${second.year} và năm ${first.year} bằng nhau: ${formatNumber(second.totalTax)}\u00a0đ`
+      : `thuế năm ${second.year} ${diff < 0 ? 'thấp' : 'cao'} hơn năm ${first.year} ${formatNumber(Math.abs(diff))}\u00a0đ`;
+    return Math.abs(grossGap) < 1
+      ? `Cùng thu nhập, ${change}.`
+      : `${change.charAt(0).toUpperCase()}${change.slice(1)}, ${diff !== 0 && (diff > 0) === (grossGap > 0) ? 'vì' : 'dù'} thu nhập năm ${second.year} ${grossGap > 0 ? 'nhiều' : 'ít'} hơn ${formatNumber(Math.abs(grossGap))}\u00a0đ.`;
+  };
+  const years = currentResult ? [currentResult.first, currentResult.second] : [];
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="card">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg">
-            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">So sánh thuế theo năm</h2>
-            <p className="text-sm text-gray-500">
-              {fromYear === 2025
-                ? 'Thuế sau quyết toán năm 2025 (luật cũ) và 2026 (luật mới)'
-                : 'Thuế sau quyết toán năm 2026 và 2027 (cùng biểu thuế)'}
-            </p>
-          </div>
-        </div>
+        <h2 className="text-xl font-bold text-primary-700">So sánh thuế theo năm</h2>
+        <p className="text-sm text-primary-400 mb-4">
+          {fromYear === 2025
+            ? 'Thuế sau quyết toán năm 2025 (luật cũ) và 2026 (luật mới)'
+            : 'Thuế sau quyết toán năm 2026 và 2027 (cùng biểu thuế)'}
+        </p>
         <div className="grid grid-cols-2 gap-2 sm:flex" role="group" aria-label="Cặp năm so sánh">
           {([2025, 2026] as const).map((from) => (
             <button
@@ -241,29 +220,30 @@ export default function YearlyComparison({
           </p>
         )}
       </div>
+
+      {currentResult && (
+        <Verdict why={strategyVerdict(comparison, strategyNames)}>
+          {yearSentence(currentResult)}
+        </Verdict>
+      )}
+
       {inputWarning && (
-        <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        <div className="text-xs text-primary-700 bg-seal/5 border border-seal/20 rounded-lg px-3 py-2">
           {inputWarning}
         </div>
       )}
 
-      {/* Common Parameters */}
-      <div className="card">
-        <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          Thông số chung
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12 lg:items-start">
+        {/* Inputs */}
+        <div className="card min-w-0 space-y-4 lg:col-span-4">
+          <h3 className="font-bold text-primary-700">Thông số chung</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
           {/* Monthly Salary */}
           <div>
-            <label className="block text-sm text-gray-600 mb-1 flex items-center gap-1">
+            <label className="flex items-center gap-1 text-sm text-primary-500 mb-1">
               Lương tháng (GROSS)
               <Tooltip content="Thu nhập gộp hàng tháng trước khi trừ BHXH và thuế">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-700 cursor-help">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -282,16 +262,16 @@ export default function YearlyComparison({
                 onStateChange?.({ grossIncome: value });
               }}
               placeholder="30.000.000"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="font-data w-full min-w-0 min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             />
           </div>
 
           {/* Bonus Amount */}
           <div>
-            <label className="block text-sm text-gray-600 mb-1 flex items-center gap-1">
+            <label className="flex items-center gap-1 text-sm text-primary-500 mb-1">
               Thưởng T13
               <Tooltip content="Tiền thưởng tháng 13 hoặc Tết (thường bằng 1 tháng lương)">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-700 cursor-help">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -307,16 +287,16 @@ export default function YearlyComparison({
                 saveTabState({ bonusAmount: value });
               }}
               placeholder="= Lương tháng"
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="font-data w-full min-w-0 min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             />
           </div>
 
           {/* Dependents */}
           <div>
-            <label className="block text-sm text-gray-600 mb-1 flex items-center gap-1">
+            <label className="flex items-center gap-1 text-sm text-primary-500 mb-1">
               Người phụ thuộc
               <Tooltip content="Số người được đăng ký giảm trừ gia cảnh (con nhỏ, cha mẹ...)">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-700 cursor-help">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -330,7 +310,7 @@ export default function YearlyComparison({
                 setDependents(value);
                 onStateChange?.({ dependents: value });
               }}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="font-data w-full min-w-0 min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             >
               {Array.from({ length: Math.max(11, dependents + 1) }, (_, n) => n).map(n => (
                 <option key={n} value={n}>{n} người</option>
@@ -340,17 +320,17 @@ export default function YearlyComparison({
 
           {/* Insurance */}
           <div>
-            <label className="block text-sm text-gray-600 mb-1 flex items-center gap-1">
+            <label className="flex items-center gap-1 text-sm text-primary-500 mb-1">
               Bảo hiểm
               <Tooltip content="BHXH, BHYT, BHTN bắt buộc 10,5% trên tiền lương (không tính trên thưởng)">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-700 cursor-help">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </span>
               </Tooltip>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer py-2">
+            <label className="flex items-center gap-2 cursor-pointer min-h-[44px] py-2">
               <input
                 type="checkbox"
                 checked={hasInsurance}
@@ -360,101 +340,102 @@ export default function YearlyComparison({
                   // Tab chính tính BH theo insuranceOptions -> cập nhật cả hai cho đồng bộ
                   onStateChange?.({ hasInsurance: checked, insuranceOptions: { bhxh: checked, bhyt: checked, bhtn: checked } });
                 }}
-                className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
+                className="w-4 h-4 text-primary-600 border-line rounded focus:ring-primary-500"
               />
-              <span className="text-sm text-gray-700">Đóng BHXH (10,5%)</span>
+              <span className="text-sm text-primary-600">Đóng BHXH (10,5%)</span>
             </label>
           </div>
         </div>
-      </div>
 
-      {/* Preset Selection */}
-      <div className="card">
-        <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-          </svg>
-          Chọn kịch bản
-        </h3>
-
-        <ScenarioPresets
-          selectedPreset={selectedPresetId}
-          onSelect={handlePresetSelect}
-          from={fromYear}
-        />
-
-        <div className="mt-3">
-          <PresetDescription preset={selectedPreset} from={fromYear} />
-        </div>
-      </div>
-
-      {/* Scenario Details (for current selection) */}
-      {currentResult && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {([
-            [customFirst, currentResult.first, setCustomFirst],
-            [customSecond, currentResult.second, setCustomSecond],
-          ] as const).map(([custom, result, setCustom]) => (
-            <ScenarioColumn
-              key={result.year}
-              scenario={
-                selectedPresetId === null && custom
-                  ? custom
-                  : {
-                      id: `${selectedPresetId}-${result.year}`,
-                      name: result.scenarioName,
-                      year: result.year,
-                      months: createUniformMonths(monthlySalary),
-                      bonusMonths: result.monthlyBreakdown
-                        .filter(m => m.isBonus)
-                        .map(m => ({
-                          month: m.month,
-                          grossIncome: m.grossIncome,
-                          isBonus: true,
-                          label: m.label,
-                        })),
-                      dependents,
-                      hasInsurance,
-                      region,
-                    }
-              }
-              onChange={(scenario) => {
-                if (selectedPresetId === null) {
-                  setCustom(scenario);
-                }
-              }}
-              showDetails={selectedPresetId === null}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Strategy Comparison */}
-      {comparison && allStrategies.length > 1 && (
-        <div className="card">
-          <StrategyComparison
-            comparison={comparison}
-            strategyNames={[...PRESETS.map(p => p.name(fromYear)), ...(selectedPresetId === null ? ['Tùy chỉnh'] : [])]}
-          />
-        </div>
-      )}
-
-      {/* Info Box */}
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-        <div className="flex gap-3">
-          <svg className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
-          <div className="text-sm text-amber-800">
-            <div className="font-medium mb-1">Lưu ý</div>
-            <ul className="list-disc list-inside space-y-1 text-amber-700">
-              <li><strong>Kỳ tính thuế {fromYear === 2025 ? '2026' : '2026 và 2027'}:</strong> áp dụng luật mới cho cả năm (5 bậc, giảm trừ 15,5tr/6,2tr) theo Luật 109/2025/QH15, NĐ 253/2026/NĐ-CP</li>
-              <li>Thuế tiền lương tính theo năm và quyết toán: thưởng cộng vào thu nhập của năm nhận, nhận vào tháng nào trong cùng năm cũng không đổi thuế năm (chỉ đổi số tạm khấu trừ)</li>
-              <li>Bảo hiểm bắt buộc chỉ tính trên tiền lương, không tính trên thưởng</li>
-              <li>Các kịch bản so sánh trên cùng tổng thu nhập 2 năm; năm {toYear === 2026 ? '2026 là số ước tính đến hết năm' : '2027 là số dự tính theo quy định đã ban hành'}</li>
-            </ul>
+          <div className="border-t border-line pt-4">
+            <h3 className="font-bold text-primary-700 mb-3">Chọn kịch bản</h3>
+            <ScenarioPresets selectedPreset={selectedPresetId} onSelect={handlePresetSelect} from={fromYear} />
+            <div className="mt-3">
+              <PresetDescription preset={selectedPreset} from={fromYear} />
+            </div>
           </div>
         </div>
+
+        {/* Month by month editors (custom mode only) */}
+        {selectedPresetId === null && customFirst && customSecond && (
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 lg:col-span-8">
+            {([
+              [customFirst, setCustomFirst],
+              [customSecond, setCustomSecond],
+            ] as const).map(([scenario, setScenario]) => (
+              <ScenarioColumn key={scenario.year} scenario={scenario} onChange={setScenario} showDetails />
+            ))}
+          </div>
+        )}
+
+        {/* Figure, then numbers */}
+        <div className={`min-w-0 space-y-6 ${selectedPresetId === null ? 'lg:col-span-12' : 'lg:col-span-8'}`}>
+          {currentResult && (
+            <div className="card min-w-0 space-y-6">
+              <div>
+                <p className="text-sm text-primary-500 mb-3">Cả thanh là thu nhập cả năm, số bên phải là thuế.</p>
+                <CompareBars
+                  caption="Thu nhập từng năm, chia thành thực nhận, bảo hiểm và thuế"
+                  better="lower"
+                  legend={[
+                    { key: 'net', label: 'Thực nhận' },
+                    { key: 'insurance', label: 'Bảo hiểm' },
+                    { key: 'tax', label: 'Thuế' },
+                  ]}
+                  rows={years.map((y, i) => ({
+                    label: `Năm ${y.year}`,
+                    note: 'thuế cả năm',
+                    segments: [
+                      { key: 'net', value: Math.max(0, y.totalNet) },
+                      { key: 'insurance', value: y.totalInsurance },
+                      { key: 'tax', value: y.totalTax },
+                    ],
+                    value: y.totalTax,
+                    delta: i === 0 ? undefined : y.totalTax - years[0].totalTax,
+                    emphasis: i === 1,
+                  }))}
+                />
+              </div>
+              <DetailTable
+                columns={years.map((y) => (
+                  <span key={y.year}>
+                    {y.year}
+                    <span className="block text-xs font-normal text-primary-400">{y.year === 2025 ? 'luật cũ, 7 bậc' : 'luật mới, 5 bậc'}</span>
+                  </span>
+                ))}
+                rows={([
+                  ['Tổng thu nhập', (y) => formatNumber(y.totalGross)],
+                  ['Bảo hiểm', (y) => formatNumber(-y.totalInsurance || 0)],
+                  ['Thu nhập tính thuế', (y) => formatNumber(y.taxableIncome)],
+                  ['Thuế TNCN (quyết toán)', (y) => formatNumber(-y.totalTax || 0), true],
+                  ['Thực nhận', (y) => formatNumber(y.totalNet), true],
+                  ['Thuế suất thực tế', (y) => `${y.effectiveRate.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}%`],
+                ] as [string, (y: TwoYearResult['first']) => string, boolean?][]).map(([label, get, strong]) => ({
+                  label,
+                  strong,
+                  values: years.map(get),
+                }))}
+              />
+            </div>
+          )}
+
+          {allStrategies.length > 1 && (
+            <div className="card min-w-0">
+              <StrategyComparison comparison={comparison} strategyNames={strategyNames} />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Info Box */}
+      <div className="bg-seal/5 border border-seal/20 rounded-[10px] p-4 text-sm text-primary-700">
+        <div className="font-medium mb-1">Lưu ý</div>
+        <ul className="list-disc list-inside space-y-1 text-primary-500">
+          <li><strong>Kỳ tính thuế {fromYear === 2025 ? '2026' : '2026 và 2027'}:</strong> áp dụng luật mới cho cả năm (5 bậc, giảm trừ 15,5tr/6,2tr) theo Luật 109/2025/QH15, NĐ 253/2026/NĐ-CP.</li>
+          <li>Thuế tiền lương tính theo năm và quyết toán: thưởng cộng vào thu nhập của năm nhận, nhận vào tháng nào trong cùng năm cũng không đổi thuế năm (chỉ đổi số tạm khấu trừ).</li>
+          <li>Bảo hiểm bắt buộc chỉ tính trên tiền lương, không tính trên thưởng.</li>
+          <li>Các kịch bản so sánh trên cùng tổng thu nhập 2 năm; năm {toYear === 2026 ? '2026 là số ước tính đến hết năm' : '2027 là số dự tính theo quy định đã ban hành'}.</li>
+        </ul>
       </div>
     </div>
   );

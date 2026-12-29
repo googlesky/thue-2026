@@ -66,7 +66,7 @@ export function netToGrossResult(targetNet: number, base: TaxInput): TaxResult {
 // Info icon component for tooltips
 function InfoIcon() {
   return (
-    <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-gray-500 hover:text-gray-700 cursor-help rounded-full hover:bg-gray-100 transition-colors">
+    <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-primary-400 hover:text-primary-600 cursor-help rounded-full hover:bg-primary-50 transition-colors">
       <svg
         className="w-4 h-4"
         fill="none"
@@ -255,17 +255,17 @@ export default function GrossNetConverter({
           </svg>
         </div>
         <div>
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-xl font-bold text-primary-700">
             Quy đổi GROSS ⇄ NET
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-primary-400">
             Chuyển đổi giữa lương GROSS và NET
           </p>
         </div>
       </div>
 
       {/* Sync indicator */}
-      <div className="mb-4 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700 flex items-center gap-2">
+      <div className="mb-4 px-3 py-2 bg-primary-50 border border-primary-200 rounded-lg text-sm text-primary-700 flex items-center gap-2">
         <svg
           className="w-4 h-4 flex-shrink-0"
           fill="none"
@@ -287,13 +287,13 @@ export default function GrossNetConverter({
         <div className="space-y-4">
           {/* Loại lương */}
           <fieldset>
-            <legend className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+            <legend className="block text-sm font-medium text-primary-600 mb-2 flex items-center gap-2">
               Loại lương đầu vào
-              <span className="text-red-500" aria-hidden="true">
+              <span className="text-seal" aria-hidden="true">
                 *
               </span>
               <Tooltip content="Chuyển đổi giữa tính từ lương GROSS sang NET hoặc ngược lại">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <InfoIcon />
                 </span>
               </Tooltip>
@@ -310,7 +310,7 @@ export default function GrossNetConverter({
                 className={`flex-1 py-2 px-4 min-h-[44px] rounded-lg font-medium transition-colors ${
                   type === "gross"
                     ? "bg-primary-600 text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    : "bg-primary-50 text-primary-600 hover:bg-primary-100"
                 }`}
               >
                 GROSS (Lương gộp)
@@ -322,7 +322,7 @@ export default function GrossNetConverter({
                 className={`flex-1 py-2 px-4 min-h-[44px] rounded-lg font-medium transition-colors ${
                   type === "net"
                     ? "bg-primary-600 text-white"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    : "bg-primary-50 text-primary-600 hover:bg-primary-100"
                 }`}
               >
                 NET (Thực nhận)
@@ -334,14 +334,14 @@ export default function GrossNetConverter({
           <div>
             <label
               htmlFor="salary-amount"
-              className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2"
+              className="block text-sm font-medium text-primary-600 mb-2 flex items-center gap-2"
             >
               {type === "gross" ? "Lương GROSS" : "Lương NET"} (VNĐ/tháng)
-              <span className="text-red-500" aria-hidden="true">
+              <span className="text-seal" aria-hidden="true">
                 *
               </span>
               <Tooltip content="Số tiền cần chuyển đổi">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <InfoIcon />
                 </span>
               </Tooltip>
@@ -357,13 +357,13 @@ export default function GrossNetConverter({
               aria-required="true"
             />
             {amountWarning && (
-              <p className="text-xs text-amber-600 mt-2">{amountWarning}</p>
+              <p className="text-xs text-primary-700 mt-2">{amountWarning}</p>
             )}
           </div>
 
           {/* Lương đóng bảo hiểm */}
           {hasInsurance && (
-            <div className="bg-amber-50 rounded-lg p-3 border border-amber-200">
+            <div className="bg-primary-50 rounded-lg p-3 border border-line">
               <label
                 htmlFor="gn-use-declared-salary"
                 className="flex items-center gap-3 cursor-pointer min-h-[44px]"
@@ -375,12 +375,12 @@ export default function GrossNetConverter({
                   onChange={(e) =>
                     handleUseDeclaredSalaryChange(e.target.checked)
                   }
-                  className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500"
+                  className="w-4 h-4 text-primary-700 rounded focus:ring-primary-500"
                 />
-                <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <span className="text-sm font-medium text-primary-600 flex items-center gap-2">
                   Lương đóng BH khác lương thực
                   <Tooltip content="Mức lương công ty đăng ký đóng bảo hiểm. Bảo hiểm tính trên mức này, thuế TNCN vẫn tính trên lương thực.">
-                    <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                    <span className="text-primary-400 hover:text-primary-600 cursor-help">
                       <InfoIcon />
                     </span>
                   </Tooltip>
@@ -390,7 +390,7 @@ export default function GrossNetConverter({
                 <div className="mt-3">
                   <label
                     htmlFor="gn-declared-salary"
-                    className="block text-xs font-medium text-gray-600 mb-1"
+                    className="block text-xs font-medium text-primary-500 mb-1"
                   >
                     Lương đóng BHXH, BHYT, BHTN (VNĐ)
                   </label>
@@ -406,13 +406,13 @@ export default function GrossNetConverter({
                     aria-describedby="gn-declared-salary-hint"
                   />
                   {declaredWarning && (
-                    <p className="text-xs text-amber-600 mt-1">
+                    <p className="text-xs text-primary-700 mt-1">
                       {declaredWarning}
                     </p>
                   )}
                   <p
                     id="gn-declared-salary-hint"
-                    className="text-xs text-amber-600 mt-1"
+                    className="text-xs text-primary-700 mt-1"
                   >
                     BH tính trên mức này - Thuế tính trên lương thực
                   </p>
@@ -425,11 +425,11 @@ export default function GrossNetConverter({
           <div>
             <label
               id="gn-dependents-label"
-              className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2"
+              className="block text-sm font-medium text-primary-600 mb-2 flex items-center gap-2"
             >
               Số người phụ thuộc
               <Tooltip content={`Con, vợ/chồng, cha mẹ... có thu nhập bình quân không quá ${formatNumber(DEPENDENT_INCOME_LIMIT)}đ/tháng`}>
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <InfoIcon />
                 </span>
               </Tooltip>
@@ -443,7 +443,7 @@ export default function GrossNetConverter({
                 onClick={() => handleDependentsChange(dependents - 1)}
                 aria-label="Giảm số người phụ thuộc"
                 disabled={dependents === 0}
-                className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center text-lg font-bold"
+                className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full bg-primary-50 hover:bg-primary-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center text-lg font-bold"
               >
                 -
               </button>
@@ -477,17 +477,17 @@ export default function GrossNetConverter({
                 onChange={(e) => handleInsuranceChange(e.target.checked)}
                 className="w-5 h-5 text-primary-600 rounded"
               />
-              <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+              <span className="text-sm font-medium text-primary-600 flex items-center gap-2">
                 Có đóng BHXH, BHYT, BHTN
                 <Tooltip content="Các loại bảo hiểm bắt buộc: BHXH 8%, BHYT 1,5%, BHTN 1%">
-                  <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-600 cursor-help">
                     <InfoIcon />
                   </span>
                 </Tooltip>
               </span>
             </label>
             {partialInsurance && (
-              <p className="text-xs text-gray-500 ml-8">
+              <p className="text-xs text-primary-400 ml-8">
                 Theo tab Tính thuế: không đóng{" "}
                 {[
                   !insuranceOptions.bhxh && "BHXH",
@@ -503,7 +503,7 @@ export default function GrossNetConverter({
           {/* Vùng lương */}
           {hasInsurance && (
             <fieldset>
-              <legend className="block text-sm font-medium text-gray-700 mb-2">
+              <legend className="block text-sm font-medium text-primary-600 mb-2">
                 Vùng lương tối thiểu
               </legend>
               <div
@@ -524,10 +524,10 @@ export default function GrossNetConverter({
                       className={`p-2 min-h-[44px] rounded-lg border-2 text-left transition-all ${
                         isSelected
                           ? "border-primary-500 bg-primary-50"
-                          : "border-gray-200 hover:border-gray-300"
+                          : "border-line hover:border-line"
                       }`}
                     >
-                      <div className="font-semibold text-xs text-gray-800">
+                      <div className="font-semibold text-xs text-primary-700">
                         {info.name}
                       </div>
                       <div className="text-xs text-primary-600 font-medium">
@@ -546,7 +546,7 @@ export default function GrossNetConverter({
           {result ? (
             <>
               {netMismatch && (
-                <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                <p className="text-xs text-primary-700 bg-seal/5 border border-seal/20 rounded-lg p-3">
                   Không có mức GROSS cho ra đúng NET {formatCurrency(netTarget)}
                   {" "}(phụ cấp miễn thuế hoặc giới hạn nhập). Dưới đây là kết quả gần nhất.
                 </p>
@@ -558,34 +558,34 @@ export default function GrossNetConverter({
                 </div>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">GROSS:</span>
+                    <span className="text-primary-500">GROSS:</span>
                     <span className="font-medium">
                       {formatCurrency(result.grossIncome)}
                     </span>
                   </div>
                   {allowancesTotal > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Phụ cấp:</span>
-                      <span className="text-gray-500">
+                      <span className="text-primary-500">Phụ cấp:</span>
+                      <span className="text-primary-400">
                         +{formatCurrency(allowancesTotal)}
                       </span>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Bảo hiểm:</span>
-                    <span className="text-gray-500">
+                    <span className="text-primary-500">Bảo hiểm:</span>
+                    <span className="text-primary-400">
                       -{formatCurrency(result.insuranceDeduction)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Thuế TNCN:</span>
+                    <span className="text-primary-500">Thuế TNCN:</span>
                     <span className="text-primary-600 font-medium">
                       -{formatCurrency(result.taxAmount)}
                     </span>
                   </div>
                   <div className="border-t pt-2 flex justify-between">
                     <span className="font-medium">NET:</span>
-                    <span className="font-bold text-gray-800 font-mono tabular-nums">
+                    <span className="font-bold text-primary-700 font-mono tabular-nums">
                       {formatCurrency(result.netIncome)}
                     </span>
                   </div>
@@ -593,37 +593,37 @@ export default function GrossNetConverter({
               </div>
 
               {/* Chi tiết giảm trừ */}
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-sm font-medium text-gray-700 mb-2">
+              <div className="bg-primary-50 rounded-lg p-4">
+                <div className="text-sm font-medium text-primary-600 mb-2">
                   Chi tiết các khoản giảm trừ
                 </div>
                 {useDeclaredSalary && (
-                  <div className="mb-2 px-2 py-1 bg-amber-100 rounded text-xs text-amber-700">
+                  <div className="mb-2 px-2 py-1 bg-seal/10 rounded text-xs text-primary-700">
                     Bảo hiểm tính trên lương khai báo:{" "}
                     {formatCurrency(declaredSalary)}
                   </div>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                   <div className="flex justify-between gap-2">
-                    <span className="text-gray-600">Giảm trừ bản thân:</span>
+                    <span className="text-primary-500">Giảm trừ bản thân:</span>
                     <span>{formatCurrency(result.personalDeduction)}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-gray-600">Giảm trừ NPT:</span>
+                    <span className="text-primary-500">Giảm trừ NPT:</span>
                     <span>{formatCurrency(result.dependentDeduction)}</span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span className="text-gray-600">BHXH, BHYT, BHTN:</span>
+                    <span className="text-primary-500">BHXH, BHYT, BHTN:</span>
                     <span>{formatCurrency(result.insuranceDeduction)}</span>
                   </div>
                   {result.otherDeductions > 0 && (
                     <div className="flex justify-between gap-2">
-                      <span className="text-gray-600">Giảm trừ khác, hưu trí:</span>
+                      <span className="text-primary-500">Giảm trừ khác, hưu trí:</span>
                       <span>{formatCurrency(result.otherDeductions)}</span>
                     </div>
                   )}
                   <div className="flex justify-between gap-2">
-                    <span className="text-gray-600">Thu nhập tính thuế:</span>
+                    <span className="text-primary-500">Thu nhập tính thuế:</span>
                     <span className="font-medium">
                       {formatCurrency(result.taxableIncome)}
                     </span>
@@ -632,7 +632,7 @@ export default function GrossNetConverter({
               </div>
             </>
           ) : (
-            <p className="text-sm text-gray-500 bg-gray-50 rounded-lg p-4">
+            <p className="text-sm text-primary-400 bg-primary-50 rounded-lg p-4">
               Nhập số tiền lớn hơn 0 để xem kết quả quy đổi.
             </p>
           )}

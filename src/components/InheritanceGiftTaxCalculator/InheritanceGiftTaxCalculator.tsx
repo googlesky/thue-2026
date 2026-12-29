@@ -124,15 +124,15 @@ function AssetInput({ asset, index, onUpdate, onRemove, canRemove }: AssetInputP
   const assetTypes = getAllAssetTypes();
 
   return (
-    <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+    <div className="p-4 bg-primary-50 rounded-lg border border-line">
       <div className="flex items-start justify-between gap-2 mb-3">
-        <span className="text-sm font-medium text-gray-700">
+        <span className="text-sm font-medium text-primary-600">
           Tài sản #{index + 1}
         </span>
         {canRemove && (
           <button
             onClick={() => onRemove(index)}
-            className="p-1 text-red-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+            className="p-1 text-seal hover:text-seal hover:bg-seal/5 rounded transition-colors"
             aria-label="Xóa tài sản"
           >
             <TrashIcon className="w-4 h-4" />
@@ -141,11 +141,11 @@ function AssetInput({ asset, index, onUpdate, onRemove, canRemove }: AssetInputP
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Loại tài sản</label>
+          <label className="block text-xs text-primary-400 mb-1">Loại tài sản</label>
           <select
             value={asset.type}
             onChange={(e) => onUpdate(index, { ...asset, type: e.target.value as AssetType })}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+            className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
           >
             {assetTypes.map((type) => (
               <option key={type.value} value={type.value}>
@@ -154,13 +154,13 @@ function AssetInput({ asset, index, onUpdate, onRemove, canRemove }: AssetInputP
             ))}
           </select>
           {!isTaxableAssetType(asset.type) && (
-            <p className="mt-1 text-xs text-green-700">
+            <p className="mt-1 text-xs text-rise">
               Không chịu thuế TNCN: không phải tài sản phải đăng ký sở hữu
             </p>
           )}
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">
+          <label className="block text-xs text-primary-400 mb-1">
             Giá trị (VNĐ)
           </label>
           <input
@@ -171,20 +171,20 @@ function AssetInput({ asset, index, onUpdate, onRemove, canRemove }: AssetInputP
               const value = parseInt(e.target.value.replace(/[,.]/g, '')) || 0;
               onUpdate(index, { ...asset, value });
             }}
-            className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+            className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
             placeholder="VD: 500.000.000"
           />
         </div>
       </div>
       <div className="mt-3">
-        <label className="block text-xs text-gray-500 mb-1">
+        <label className="block text-xs text-primary-400 mb-1">
           Mô tả (tùy chọn)
         </label>
         <input
           type="text"
           value={asset.description || ''}
           onChange={(e) => onUpdate(index, { ...asset, description: e.target.value })}
-          className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+          className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
           placeholder="VD: Căn hộ 70m2 tại Q.7"
         />
       </div>
@@ -208,22 +208,22 @@ function ResultDisplay({ result, transactionType }: ResultDisplayProps) {
       <div
         className={`p-4 rounded-lg border ${
           result.isExempt
-            ? 'bg-green-50 border-green-200'
-            : 'bg-amber-50 border-amber-200'
+            ? 'bg-rise/5 border-rise/30'
+            : 'bg-seal/5 border-seal/20'
         }`}
       >
         <div className="flex items-start gap-3">
           {result.isExempt ? (
-            <CheckCircleIcon className="w-6 h-6 text-green-600 flex-shrink-0" />
+            <CheckCircleIcon className="w-6 h-6 text-rise flex-shrink-0" />
           ) : (
-            <ExclamationIcon className="w-6 h-6 text-amber-600 flex-shrink-0" />
+            <ExclamationIcon className="w-6 h-6 text-primary-700 flex-shrink-0" />
           )}
           <div className="flex-1">
             <h4
               className={`font-semibold ${
                 result.isExempt
-                  ? 'text-green-800'
-                  : 'text-amber-800'
+                  ? 'text-rise'
+                  : 'text-primary-700'
               }`}
             >
               {result.isExempt ? 'Không phải nộp thuế' : 'Phải nộp thuế'}
@@ -232,8 +232,8 @@ function ResultDisplay({ result, transactionType }: ResultDisplayProps) {
               <p
                 className={`text-sm mt-1 ${
                   result.isExempt
-                    ? 'text-green-700'
-                    : 'text-amber-700'
+                    ? 'text-rise'
+                    : 'text-primary-700'
                 }`}
               >
                 {result.exemptReason}
@@ -245,44 +245,44 @@ function ResultDisplay({ result, transactionType }: ResultDisplayProps) {
 
       {/* Tax Breakdown */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="p-3 bg-white rounded-lg border border-gray-200">
-          <div className="text-xs text-gray-500">Tổng giá trị</div>
-          <div className="font-semibold text-gray-800">
+        <div className="p-3 bg-white rounded-lg border border-line">
+          <div className="text-xs text-primary-400">Tổng giá trị</div>
+          <div className="font-semibold text-primary-700">
             {formatNumber(result.totalValue)} VNĐ
           </div>
         </div>
-        <div className="p-3 bg-white rounded-lg border border-gray-200">
-          <div className="text-xs text-gray-500">Giá trị chịu thuế</div>
-          <div className="font-semibold text-gray-800">
+        <div className="p-3 bg-white rounded-lg border border-line">
+          <div className="text-xs text-primary-400">Giá trị chịu thuế</div>
+          <div className="font-semibold text-primary-700">
             {formatNumber(result.taxableValue)} VNĐ
           </div>
           {result.taxableValue < result.totalValue && (
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-primary-400">
               Đã loại {formatNumber(result.totalValue - result.taxableValue)} VNĐ không chịu thuế/miễn thuế
             </div>
           )}
         </div>
-        <div className="p-3 bg-white rounded-lg border border-gray-200">
-          <div className="text-xs text-gray-500">Thu nhập tính thuế</div>
-          <div className="font-semibold text-gray-800">
+        <div className="p-3 bg-white rounded-lg border border-line">
+          <div className="text-xs text-primary-400">Thu nhập tính thuế</div>
+          <div className="font-semibold text-primary-700">
             {formatNumber(result.taxableAmount)} VNĐ
           </div>
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-primary-400">
             Phần vượt {formatNumber(result.threshold)} VNĐ/lần nhận
           </div>
         </div>
         <div
           className={`p-3 rounded-lg border ${
             result.taxAmount > 0
-              ? 'bg-red-50 border-red-200'
-              : 'bg-green-50 border-green-200'
+              ? 'bg-seal/5 border-seal/30'
+              : 'bg-rise/5 border-rise/30'
           }`}
         >
           <div
             className={`text-xs ${
               result.taxAmount > 0
-                ? 'text-red-600'
-                : 'text-green-600'
+                ? 'text-seal'
+                : 'text-rise'
             }`}
           >
             Thuế phải nộp
@@ -290,14 +290,14 @@ function ResultDisplay({ result, transactionType }: ResultDisplayProps) {
           <div
             className={`font-bold text-lg ${
               result.taxAmount > 0
-                ? 'text-red-700'
-                : 'text-green-700'
+                ? 'text-seal'
+                : 'text-rise'
             }`}
           >
             {formatNumber(result.taxAmount)} VNĐ
           </div>
           {result.effectiveRate > 0 && (
-            <div className="text-xs text-red-600">
+            <div className="text-xs text-seal">
               (Thuế suất thực: {result.effectiveRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%)
             </div>
           )}
@@ -306,8 +306,8 @@ function ResultDisplay({ result, transactionType }: ResultDisplayProps) {
 
       {/* Deadline */}
       {result.declarationDeadline && (
-        <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-          <div className="flex items-center gap-2 text-blue-700">
+        <div className="p-3 bg-primary-50 rounded-lg border border-primary-200">
+          <div className="flex items-center gap-2 text-primary-700">
             <DocumentIcon className="w-5 h-5" />
             <span className="text-sm">
               <strong>Hạn khai thuế:</strong>{' '}
@@ -324,12 +324,12 @@ function ResultDisplay({ result, transactionType }: ResultDisplayProps) {
 
       {/* Notes */}
       {result.notes.length > 0 && (
-        <div className="p-3 bg-gray-50 rounded-lg border border-gray-200">
-          <h5 className="font-medium text-gray-800 mb-2">Lưu ý:</h5>
+        <div className="p-3 bg-primary-50 rounded-lg border border-line">
+          <h5 className="font-medium text-primary-700 mb-2">Lưu ý:</h5>
           <ul className="space-y-1">
             {result.notes.map((note, index) => (
-              <li key={index} className="text-sm text-gray-600 flex gap-2">
-                <span className="text-gray-400">•</span>
+              <li key={index} className="text-sm text-primary-500 flex gap-2">
+                <span className="text-primary-400">•</span>
                 <span>{note}</span>
               </li>
             ))}
@@ -339,18 +339,18 @@ function ResultDisplay({ result, transactionType }: ResultDisplayProps) {
 
       {/* Required Documents (Collapsible) */}
       {result.requiredDocuments.length > 0 && (
-      <div className="border border-gray-200 rounded-lg overflow-hidden">
+      <div className="border border-line rounded-lg overflow-hidden">
         <button
           onClick={() => setShowDocuments(!showDocuments)}
-          className="w-full px-4 py-3 flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition-colors"
+          className="w-full px-4 py-3 flex items-center justify-between bg-primary-50 hover:bg-primary-50 transition-colors"
         >
-          <span className="font-medium text-gray-800">
+          <span className="font-medium text-primary-700">
             Hồ sơ cần chuẩn bị ({result.requiredDocuments.length} loại)
           </span>
           {showDocuments ? (
-            <ChevronUpIcon className="w-5 h-5 text-gray-500" />
+            <ChevronUpIcon className="w-5 h-5 text-primary-400" />
           ) : (
-            <ChevronDownIcon className="w-5 h-5 text-gray-500" />
+            <ChevronDownIcon className="w-5 h-5 text-primary-400" />
           )}
         </button>
         {showDocuments && (
@@ -359,11 +359,11 @@ function ResultDisplay({ result, transactionType }: ResultDisplayProps) {
               {result.requiredDocuments.map((doc, index) => (
                 <li
                   key={index}
-                  className="flex items-start gap-2 text-sm text-gray-700"
+                  className="flex items-start gap-2 text-sm text-primary-600"
                 >
                   <input
                     type="checkbox"
-                    className="mt-0.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                    className="mt-0.5 rounded border-line text-primary-600 focus:ring-primary-500"
                   />
                   <span>{doc}</span>
                 </li>
@@ -423,7 +423,7 @@ function InheritanceGiftTaxCalculatorComponent() {
   const isExempt = isExemptRelationship(relationship);
 
   return (
-    <div className="card bg-gradient-to-br from-purple-50/50 to-pink-50/30 border border-purple-100">
+    <div className="card bg-primary-50 border border-primary-100">
       {/* Header */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
@@ -431,19 +431,19 @@ function InheritanceGiftTaxCalculatorComponent() {
         aria-expanded={!isCollapsed}
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-md shadow-purple-200/50">
+          <div className="w-10 h-10 rounded-xl bg-primary-700 flex items-center justify-center shadow-md">
             <GiftIcon className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-800">
+            <h3 className="text-lg font-bold text-primary-700">
               Thuế thừa kế & Quà tặng
             </h3>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-primary-500">
               Tính thuế thu nhập từ tài sản thừa kế, quà tặng
             </p>
           </div>
         </div>
-        <div className="text-gray-400">
+        <div className="text-primary-400">
           {isCollapsed ? (
             <ChevronDownIcon className="w-6 h-6" />
           ) : (
@@ -457,7 +457,7 @@ function InheritanceGiftTaxCalculatorComponent() {
         <div className="mt-6 space-y-6">
           {/* Transaction Type */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Loại giao dịch
             </label>
             <div className="flex gap-3">
@@ -468,7 +468,7 @@ function InheritanceGiftTaxCalculatorComponent() {
                   className={`flex-1 px-4 py-2 rounded-lg border text-sm font-medium transition-all ${
                     transactionType === type
                       ? 'bg-primary-100 border-primary-300 text-primary-700'
-                      : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                      : 'bg-white border-line text-primary-600 hover:bg-primary-50'
                   }`}
                 >
                   {getTransactionTypeLabel(type)}
@@ -479,13 +479,13 @@ function InheritanceGiftTaxCalculatorComponent() {
 
           {/* Relationship */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Quan hệ với người {transactionType === 'inheritance' ? 'để lại' : 'tặng'}
             </label>
             <select
               value={relationship}
               onChange={(e) => setRelationship(e.target.value as Relationship)}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700"
             >
               {relationships.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -494,7 +494,7 @@ function InheritanceGiftTaxCalculatorComponent() {
               ))}
             </select>
             {isExempt && (
-              <p className="mt-2 text-sm text-green-600 flex items-start gap-1">
+              <p className="mt-2 text-sm text-rise flex items-start gap-1">
                 <CheckCircleIcon className="w-4 h-4 flex-shrink-0 mt-0.5" />
                 Bất động sản nhận từ quan hệ này được miễn thuế (Luật 109/2025/QH15 Điều 4.1); chứng khoán, phần vốn góp, ô tô, xe máy... vẫn chịu thuế.
               </p>
@@ -503,16 +503,16 @@ function InheritanceGiftTaxCalculatorComponent() {
 
           {/* Transaction Date */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Ngày nhận (tùy chọn)
             </label>
             <input
               type="date"
               value={transactionDate}
               onChange={(e) => setTransactionDate(e.target.value)}
-              className="w-full sm:w-auto px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800"
+              className="w-full sm:w-auto px-3 py-2 rounded-lg border border-line bg-white text-primary-700"
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-primary-400">
               Tài sản phải đăng ký: ngày đăng ký quyền sở hữu. Dùng để xác định ngưỡng (10 triệu trước 01/7/2026, 20 triệu từ 01/7/2026) và hạn khai thuế.
             </p>
           </div>
@@ -520,7 +520,7 @@ function InheritanceGiftTaxCalculatorComponent() {
           {/* Assets */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-primary-600">
                 Tài sản nhận được
               </label>
               <button
@@ -547,18 +547,18 @@ function InheritanceGiftTaxCalculatorComponent() {
 
           {/* Result */}
           {result && (
-            <div className="pt-4 border-t border-purple-200/50">
-              <h4 className="font-semibold text-gray-800 mb-4">Kết quả tính thuế</h4>
+            <div className="pt-4 border-t border-primary-200/50">
+              <h4 className="font-semibold text-primary-700 mb-4">Kết quả tính thuế</h4>
               <ResultDisplay result={result} transactionType={transactionType} />
             </div>
           )}
 
           {/* Info Box */}
-          <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <h5 className="font-medium text-blue-800 mb-2">
+          <div className="p-4 bg-primary-50 rounded-lg border border-primary-200">
+            <h5 className="font-medium text-primary-700 mb-2">
               Quy định thuế thừa kế/quà tặng
             </h5>
-            <ul className="space-y-1 text-sm text-blue-700">
+            <ul className="space-y-1 text-sm text-primary-700">
               <li>
                 • <strong>Chịu thuế:</strong> bất động sản, chứng khoán, phần vốn góp, ô tô, xe máy và tài sản khác phải đăng ký sở hữu/sử dụng. Tiền mặt, tiền gửi, vàng, trang sức không chịu thuế.
               </li>
@@ -578,8 +578,8 @@ function InheritanceGiftTaxCalculatorComponent() {
           </div>
 
           {/* Disclaimer */}
-          <div className="pt-3 border-t border-purple-200/50">
-            <p className="text-xs text-gray-500 italic text-center">
+          <div className="pt-3 border-t border-primary-200/50">
+            <p className="text-xs text-primary-400 italic text-center">
               Đây chỉ là tính toán tham khảo. Vui lòng liên hệ cơ quan thuế hoặc tư vấn chuyên gia để được hướng dẫn cụ thể.
             </p>
           </div>

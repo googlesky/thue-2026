@@ -2,25 +2,26 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { SITE_NAME, SITE_YEAR } from '@/lib/site';
+import { toolPath } from '@/lib/toolPages';
 import pkg from '../../package.json';
 
 // Constants
 const FOOTER_LINKS = {
   quickLinks: [
     { href: '/', label: 'Trang chủ' },
-    { href: '/tinh-thue', label: 'Tính thuế TNCN' },
-    { href: '/tinh-thue#gross-net', label: 'Quy đổi GROSS-NET' },
-    { href: '/tinh-thue#annual-settlement', label: 'Quyết toán thuế' },
+    { href: toolPath('calculator'), label: 'Tính thuế TNCN' },
+    { href: toolPath('gross-net'), label: 'Quy đổi GROSS-NET' },
+    { href: toolPath('annual-settlement'), label: 'Quyết toán thuế' },
   ],
   tools: [
-    { href: '/tinh-thue#bonus-calculator', label: 'Thuế thưởng Tết' },
-    { href: '/tinh-thue#esop-calculator', label: 'Thuế ESOP' },
-    { href: '/tinh-thue#monthly-planner', label: 'Kế hoạch 12 tháng' },
-    { href: '/tinh-thue#region-compare', label: 'So sánh vùng lương' },
+    { href: toolPath('bonus-calculator'), label: 'Thuế thưởng Tết' },
+    { href: toolPath('esop-calculator'), label: 'Thuế ESOP' },
+    { href: toolPath('monthly-planner'), label: 'Kế hoạch 12 tháng' },
+    { href: toolPath('region-compare'), label: 'So sánh vùng lương' },
   ],
   resources: [
-    { href: '/tinh-thue#tax-history', label: 'Lịch sử Luật thuế', external: false },
+    { href: toolPath('tax-history'), label: 'Lịch sử Luật thuế', external: false },
     { href: 'https://github.com/googlesky/thue-2026', label: 'Mã nguồn GitHub', external: true },
     { href: 'mailto:support@1devops.io', label: 'Liên hệ hỗ trợ', external: true },
   ],
@@ -108,22 +109,8 @@ interface FooterLinkProps {
   external?: boolean;
 }
 
-const stripTrailingSlash = (path: string) => path.replace(/\/+$/, '') || '/';
-
 function FooterLink({ href, label, external }: FooterLinkProps) {
-  const pathname = usePathname();
-  const baseClasses = "group flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors duration-200 py-1";
-
-  // Link tới tab khác trên cùng trang (/tinh-thue#tab): Next đổi URL bằng pushState, không phát
-  // 'hashchange' nên trang không đổi tab → tự đặt location.hash để trình duyệt phát sự kiện.
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const [path, hash] = href.split('#');
-    if (!hash || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (stripTrailingSlash(path) !== stripTrailingSlash(pathname)) return;
-    e.preventDefault();
-    window.location.hash = hash;
-    window.scrollTo({ top: 0 });
-  };
+  const baseClasses = "group flex items-center gap-1.5 min-h-[44px] sm:min-h-0 sm:py-1 text-primary-100 hover:text-white transition-colors duration-200";
 
   if (external) {
     return (
@@ -140,7 +127,7 @@ function FooterLink({ href, label, external }: FooterLinkProps) {
   }
 
   return (
-    <Link href={href} onClick={handleClick} className={baseClasses}>
+    <Link href={href} prefetch={false} className={baseClasses}>
       <span className="group-hover:underline underline-offset-2">{label}</span>
     </Link>
   );
@@ -192,15 +179,9 @@ export default function Footer() {
     }
   }, [scrollToTop]);
 
-  // Năm tính sau khi hydrate: trang static export build năm N, xem năm N+1 sẽ lệch HTML
-  const [currentYear, setCurrentYear] = useState<number | null>(null);
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
-
   return (
     <footer
-      className="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 text-slate-300"
+      className="bg-primary-700 text-primary-100"
       role="contentinfo"
       aria-label="Chân trang website"
     >
@@ -213,23 +194,23 @@ export default function Footer() {
             <Link
               href="/"
               className="inline-flex items-center gap-3 group mb-4"
-              aria-label="Trang chủ Thue2026"
+              aria-label={`${SITE_NAME} - Trang chủ`}
             >
               <span
                 className="w-9 h-9 rounded-md bg-white/10 text-white font-data text-[13px] font-semibold flex items-center justify-center"
                 aria-hidden="true"
               >
-                26
+                {SITE_YEAR % 100}
               </span>
               <div>
                 <span className="font-bold text-lg text-white">
-                  Thuế<span className="text-primary-300">2026</span>
+                  Thuế<span className="text-primary-300">{SITE_YEAR}</span>
                 </span>
               </div>
             </Link>
 
             {/* Description */}
-            <p className="text-sm text-slate-300 leading-relaxed mb-6 max-w-xs">
+            <p className="text-sm text-primary-100 leading-relaxed mb-6 max-w-xs">
               Theo dõi thay đổi luật thuế, bảo hiểm và tính đúng thực nhận của
               người lao động qua từng mốc hiệu lực.
             </p>
@@ -240,10 +221,10 @@ export default function Footer() {
                 href="https://github.com/googlesky/thue-2026"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition-colors duration-200 group"
+                className="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors duration-200 group"
                 aria-label="Xem mã nguồn trên GitHub"
               >
-                <GitHubIcon className="w-5 h-5 text-slate-300 group-hover:text-white transition-colors" />
+                <GitHubIcon className="w-5 h-5 text-primary-100 group-hover:text-white transition-colors" />
               </a>
             </div>
           </div>
@@ -297,25 +278,25 @@ export default function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="border-t border-slate-800">
+      <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Copyright */}
-            <div className="flex items-center gap-2 text-sm text-slate-400">
-              <span>&copy; 2024{currentYear ? `-${currentYear}` : ''} Thuế2026</span>
+            <div className="flex items-center gap-2 text-sm text-primary-200">
+              <span>&copy; 2024–{SITE_YEAR} {SITE_NAME}</span>
               <span className="hidden sm:inline">|</span>
               <span className="hidden sm:inline">Tất cả quyền được bảo lưu</span>
             </div>
 
             {/* Center - Làm tại Việt Nam */}
-            <div className="flex items-center gap-2 text-sm text-slate-300">
+            <div className="flex items-center gap-2 text-sm text-primary-100">
               <VietnamFlag className="w-5 h-3.5 rounded-sm" />
               <span>Làm tại Việt Nam, cho người lao động Việt Nam</span>
             </div>
 
             {/* Version */}
-            <div className="text-sm text-slate-400">
-              <span className="px-2 py-1 bg-slate-800/50 rounded text-xs font-mono">
+            <div className="text-sm text-primary-200">
+              <span className="px-2 py-1 bg-white/10 rounded text-xs font-mono">
                 v{pkg.version}
               </span>
             </div>
@@ -327,7 +308,7 @@ export default function Footer() {
       <button
         onClick={scrollToTop}
         onKeyDown={handleKeyDown}
-        className={`fixed bottom-20 sm:bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-primary-500 to-cyan-500 text-white shadow-lg shadow-primary-500/30 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-xl hover:shadow-primary-500/40 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 focus:ring-offset-slate-900 ${
+        className={`fixed bottom-20 sm:bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-primary-600 border border-white/20 text-white shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-110 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-primary-400 focus:ring-offset-2 focus:ring-offset-primary-700 ${
           showBackToTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
         } ${isScrolling ? 'animate-pulse' : ''}`}
         aria-label="Quay lại đầu trang"

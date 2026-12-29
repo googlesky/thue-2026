@@ -263,6 +263,7 @@ body {
 /* Smooth scroll behavior */
 html {
   scroll-behavior: smooth;
+  accent-color: #223349; /* native checkboxes, radios, ranges */
 }
 
 /* Selection color */
@@ -347,10 +348,6 @@ html {
 
   .active\:opacity-70:active {
     opacity: 0.7;
-  }
-
-  .active\:bg-gray-100:active {
-    background-color: rgb(243, 244, 246);
   }
 
 }

@@ -1,5 +1,5 @@
 /**
- * Sổ thay đổi luật - một nguồn cho trang chủ, tab "Nay ⇄ 2027" và Lịch sử luật.
+ * Sổ thay đổi luật - một nguồn cho trang chủ, tab "2026 ⇄ 2027" và Lịch sử luật.
  * Module thuần (không 'use client', không import engine); golden law-changes.ts đối chiếu với engine.
  * Câu chữ không phụ thuộc hôm nay: trạng thái "Đang áp dụng / Còn N ngày" do LawStatus tính.
  */
@@ -63,7 +63,7 @@ export const LAW_CHANGES: LawChangeGroup[] = [
       { label: 'Hưu trí tự nguyện, BH nhân thọ', before: 'Trừ tối đa 1tr/tháng', after: 'Trừ tối đa 3tr/tháng', affects: 'Người tham gia bảo hiểm hưu trí, nhân thọ', tax: 'wage', basis: PIT },
       { label: 'Chi khám chữa bệnh, học phí', before: 'Không được trừ', after: 'Trừ đến 23tr + 24tr/năm', affects: 'Người tự quyết toán, có hóa đơn cho bản thân, người phụ thuộc', tax: 'wage', tab: 'annual-settlement', basis: PIT },
       { label: 'Lương làm thêm giờ, làm đêm', before: 'Miễn phần trả cao hơn giờ thường', after: 'Miễn toàn bộ', affects: 'Người làm tăng ca, ca đêm (trong giới hạn giờ và mức trả của luật lao động)', tax: 'wage', tab: 'overtime', basis: PIT },
-      { label: 'Trợ cấp thôi việc, mất việc', before: 'Miễn trong mức luật định', after: 'Miễn toàn bộ', affects: 'Người nghỉ việc, kể cả khoản công ty trả cao hơn mức luật định', tax: 'wage', tab: 'severance', basis: PIT },
+      { label: 'Trợ cấp thôi việc, mất việc', before: 'Miễn trong mức luật định', after: 'Miễn cả phần vượt', affects: 'Người nghỉ việc; phần vượt mức luật định phải ghi trong quy chế, hợp đồng hoặc thỏa ước', tax: 'wage', tab: 'severance', basis: PIT },
       { label: 'Lương tối thiểu vùng I', before: '4.960.000 đ', after: '5.310.000 đ', affects: 'Lao động lương thấp; trần BHTN tăng theo', tax: 'insurance', tab: 'insurance', basis: 'NĐ 293/2025/NĐ-CP' },
       { label: 'Hộ, cá nhân kinh doanh', before: 'Miễn thuế đến 100tr/năm', after: 'Miễn thuế đến 1 tỷ/năm', affects: 'Hộ kinh doanh, bán hàng online, cho thuê nhà', tax: 'business', tab: 'household-business', basis: 'NĐ 141/2026/NĐ-CP' },
       { label: 'Thuế thu nhập của hộ kinh doanh, doanh nghiệp nhỏ', before: 'Không giảm', after: 'Giảm 30% kỳ 2026, 2027', affects: 'Hộ kinh doanh, doanh nghiệp có doanh thu đến 10 tỷ/năm', tax: 'business', tab: 'household-business', basis: CUT_30 },
@@ -107,8 +107,8 @@ export const LAW_CHANGES: LawChangeGroup[] = [
     items: [
       { label: 'Lương tối thiểu vùng I', before: '5.310.000 đ', after: '5.700.000 đ', affects: 'Người đang hưởng lương tối thiểu vùng I được tăng ít nhất 390.000 đ/tháng', tax: 'insurance', tab: 'insurance', basis: WAGE_2027 },
       { label: 'Trần đóng BHTN vùng I', before: '106,2tr', after: '114tr', affects: 'Người lương trên 106,2tr/tháng: đóng thêm tối đa 78.000 đ', tax: 'insurance', tab: 'region-compare', basis: WAGE_2027 },
-      { label: 'GTGT hàng hóa, dịch vụ đang được giảm', before: '8%', after: '10%', affects: 'Người mua hàng, dịch vụ đang tính 8%', tax: 'vat', tab: 'vat', basis: VAT_CUT },
-      { label: 'GTGT hộ kinh doanh theo tỷ lệ', before: 'Giảm 20% mức tỷ lệ', after: 'Hết giảm', affects: 'Hộ kinh doanh ngành đang được giảm GTGT', tax: 'vat', tab: 'household-business', basis: VAT_CUT },
+      { label: 'GTGT hàng hóa, dịch vụ thuộc diện giảm', before: '8%', after: '10%', affects: 'Người mua hàng, dịch vụ thuộc diện giảm còn 8% đến hết 31/12/2026', tax: 'vat', tab: 'vat', basis: VAT_CUT },
+      { label: 'GTGT hộ kinh doanh theo tỷ lệ', before: 'Giảm 20% mức tỷ lệ', after: 'Hết giảm', affects: 'Hộ kinh doanh ngành thuộc diện giảm GTGT đến hết 31/12/2026', tax: 'vat', tab: 'household-business', basis: VAT_CUT },
       { label: 'GTGT xăng dầu', before: 'Không phải kê khai, tính nộp', after: '10%', affects: 'Người mua xăng, dầu', tax: 'vat', tab: 'environment-tax', basis: 'NQ 19/2026/QH16, NQ 43/2026/NQ-CP (hết 31/12/2026)' },
       { label: 'Hộ kinh doanh chọn nộp theo tỷ lệ % doanh thu', before: 'Đến 3 tỷ/năm', after: 'Đến 10 tỷ/năm', affects: 'Hộ kinh doanh doanh thu trên 3 đến 10 tỷ/năm', tax: 'business', tab: 'household-business', basis: LAW_33 },
       { label: 'Doanh nghiệp chọn nộp theo tỷ lệ % doanh thu', before: 'Đến 3 tỷ và không xác định được chi phí', after: 'Đến 10 tỷ, tự chọn', affects: 'Doanh nghiệp doanh thu đến 10 tỷ/năm', tax: 'corporate', tab: 'corporate-tax', basis: LAW_33 },
@@ -159,7 +159,7 @@ export const LAW_CHANGES: LawChangeGroup[] = [
     effective: '2028-01-01',
     note: 'Hết ưu đãi có thời hạn, lộ trình thuế tiếp tục tăng',
     items: [
-      { label: 'Giảm 30% thuế thu nhập hộ kinh doanh, doanh nghiệp nhỏ', before: 'Đang giảm', after: 'Hết giảm', affects: 'Hộ kinh doanh, doanh nghiệp doanh thu đến 10 tỷ/năm', tax: 'business', tab: 'household-business', basis: CUT_30 },
+      { label: 'Giảm 30% thuế thu nhập hộ kinh doanh, doanh nghiệp nhỏ', before: 'Giảm 30% kỳ 2026, 2027', after: 'Hết giảm', affects: 'Hộ kinh doanh, doanh nghiệp doanh thu đến 10 tỷ/năm', tax: 'business', tab: 'household-business', basis: CUT_30 },
       { label: 'Bảo hiểm phía công ty đóng', before: '21,3%', after: '21,5%', affects: 'Người sử dụng lao động', tax: 'insurance', tab: 'employer-cost', basis: 'NĐ 424/2026/NĐ-CP' },
       { label: 'Giá đất tính thuế', before: 'Theo chu kỳ cũ', after: 'Theo bảng giá đất mới', affects: 'Người có đất ở, chung cư: tiền thuế có thể tăng mạnh', tax: 'land', tab: 'land-tax', basis: 'VBHN 190/VBHN-VPQH' },
       { label: 'Bia, rượu từ 20 độ', before: '70%', after: '75%', affects: 'Người mua bia, rượu mạnh', tax: 'excise', tab: 'excise-tax', basis: SCT },

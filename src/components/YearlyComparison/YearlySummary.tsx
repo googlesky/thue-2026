@@ -1,85 +1,54 @@
 'use client';
 
-import { YearlyResult } from '@/lib/yearlyTaxCalculator';
-import { formatCurrency } from '@/lib/taxCalculator';
+import type { ReactNode } from 'react';
 
-interface YearlySummaryProps {
-  result: YearlyResult;
+/** Detail table under a comparison figure. Also used by the offer, freelancer and business form screens. */
+export interface DetailRow {
+  label: ReactNode;
+  values: ReactNode[];
+  strong?: boolean;
 }
 
-export default function YearlySummary({ result }: YearlySummaryProps) {
-  const {
-    year,
-    totalGross,
-    totalInsurance,
-    totalTax,
-    totalNet,
-    effectiveRate,
-    monthlyBreakdown,
-    oldLawMonths,
-    newLawMonths,
-  } = result;
-
-  const totalMonths = monthlyBreakdown.length;
-  const bonusCount = monthlyBreakdown.filter(m => m.isBonus).length;
-
+export default function DetailTable({ columns, rows, best }: {
+  columns: ReactNode[];
+  rows: DetailRow[];
+  best?: number; // highlighted column
+}) {
+  const tint = (i: number) => (i === best ? 'bg-primary-50' : '');
+  // Phones: the row label sits on its own line, so every number column stays side by side.
+  // Each row is its own grid; one shared minimum width keeps the columns aligned.
+  const longest = Math.max(1, ...rows.flatMap((row) => row.values.map((v) => (typeof v === 'string' ? v.length : 0))));
+  const grid = { gridTemplateColumns: `repeat(${columns.length}, minmax(${(longest * 0.64).toFixed(2)}em, 1fr))` }; // 0.64em = one IBM Plex Mono character
   return (
-    <div className="rounded-lg p-4 bg-gray-50">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-lg">{year}</span>
-          <span className="text-xs text-gray-500">
-            ({totalMonths - bonusCount} tháng{bonusCount > 0 ? ` + ${bonusCount} thưởng` : ''})
-          </span>
-        </div>
-      </div>
-
-      {/* Luật áp dụng */}
-      {year >= 2026 && (
-        <div className="flex gap-2 text-xs mb-3">
-          {oldLawMonths > 0 && (
-            <span className="bg-gray-200 text-gray-700 px-2 py-0.5 rounded">
-              {oldLawMonths} tháng luật cũ
-            </span>
-          )}
-          {newLawMonths > 0 && (
-            <span className="bg-green-200 text-green-700 px-2 py-0.5 rounded">
-              {newLawMonths} tháng luật mới
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Chi tiết */}
-      <div className="space-y-2 text-sm">
-        <div className="flex justify-between">
-          <span className="text-gray-600">Tổng thu nhập</span>
-          <span className="font-medium">{formatCurrency(totalGross)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-gray-600">Bảo hiểm</span>
-          <span className="text-gray-500">-{formatCurrency(totalInsurance)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-gray-600">Thuế TNCN (quyết toán năm)</span>
-          <span className="font-medium text-red-600">
-            -{formatCurrency(totalTax)}
-          </span>
-        </div>
-        <div className="flex justify-between text-xs">
-          <span className="text-gray-500">Thuế suất thực tế</span>
-          <span className="text-gray-500">{effectiveRate.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span>
-        </div>
-
-        <div className="border-t pt-2 mt-2">
-          <div className="flex justify-between">
-            <span className="font-medium text-gray-700">Thực nhận</span>
-            <span className="font-bold text-lg text-gray-800">
-              {formatCurrency(totalNet)}
-            </span>
-          </div>
-        </div>
+    <div>
+      <h4 className="eyebrow mb-2">Bảng chi tiết</h4>
+      <div className="overflow-x-auto">
+        <table className="block w-full text-[11px] text-primary-700 sm:table sm:text-sm">
+          <thead className="block sm:table-header-group">
+            <tr className="grid gap-x-1 border-b-2 border-primary-700 sm:table-row" style={grid}>
+              <td className="hidden sm:table-cell" />
+              {columns.map((column, i) => (
+                <th key={i} scope="col" className={`py-2 text-right align-bottom sm:px-2 font-semibold ${tint(i)}`}>
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="block sm:table-row-group">
+            {rows.map((row, r) => (
+              <tr key={r} className="grid gap-x-1 border-b border-line sm:table-row" style={grid}>
+                <th scope="row" className={`col-span-full pt-2 text-left text-xs sm:py-2 sm:pr-2 sm:text-sm ${row.strong ? 'font-semibold' : 'font-normal text-primary-500'}`}>
+                  {row.label}
+                </th>
+                {row.values.map((value, i) => (
+                  <td key={i} className={`font-data whitespace-nowrap py-1 text-right sm:px-2 sm:py-2 ${row.strong ? 'font-semibold' : ''} ${tint(i)}`}>
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

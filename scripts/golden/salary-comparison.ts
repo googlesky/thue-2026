@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { calculateCompanyOffer, createDefaultCompanyOffer, compareCompanyOffers } from '@/lib/salaryComparisonCalculator';
+import { calculateCompanyOffer, createDefaultCompanyOffer, compareCompanyOffers, EXAMPLE_OFFERS } from '@/lib/salaryComparisonCalculator';
 import { calculateNewTax } from '@/lib/taxCalculator';
 
 let n = 0;
@@ -33,5 +33,12 @@ const cmp = compareCompanyOffers([
 ], 0, true);
 eq(cmp.bestOffer.byAnnualNet, 1, 'B thưởng nhiều hơn NET năm cao hơn');
 eq(cmp.companies[1].annualNet - cmp.companies[0].annualNet, 15e6 - (10_620_000 - 9_120_000), 'chênh NET = thưởng thêm − thuế thêm');
+
+// "Fill example" offers: the higher monthly pay loses over the whole year
+const ex = compareCompanyOffers(EXAMPLE_OFFERS, 0, true);
+eq(ex.companies.map((c) => c.annualNet), [395_580_000, 383_844_000], 'example annual net');
+eq(ex.differences.maxAnnualDiff, 11_736_000, 'example annual gap');
+eq(ex.companies.map((c) => c.monthlyTotal), [26_215_000, 29_437_000], 'example monthly take-home');
+eq(createDefaultCompanyOffer('a', 'A').grossSalary, 0, 'default offer stays empty');
 
 console.log(`salarycmp: ${n} assert OK`);

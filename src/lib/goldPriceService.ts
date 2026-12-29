@@ -267,16 +267,16 @@ export function getChangeInfo(change: number): {
   if (change > 0) {
     return {
       text: `+${new Intl.NumberFormat('vi-VN').format(change)}`,
-      color: 'text-green-600',
+      color: 'text-rise',
       arrow: '▲',
     };
   }
   if (change < 0) {
     return {
       text: new Intl.NumberFormat('vi-VN').format(change),
-      color: 'text-red-600',
+      color: 'text-seal',
       arrow: '▼',
     };
   }
-  return { text: '0', color: 'text-gray-500', arrow: '–' };
+  return { text: '0', color: 'text-primary-400', arrow: '–' };
 }

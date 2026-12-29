@@ -219,14 +219,14 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
     <div className="card">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-600 flex items-center justify-center shadow-lg flex-shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-primary-700 flex items-center justify-center shadow-lg flex-shrink-0">
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         </div>
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Tạo báo cáo thuế TNCN</h2>
-          <p className="text-sm text-gray-500">Xuất báo cáo và tờ khai thuế để in hoặc lưu</p>
+          <h2 className="text-xl font-bold text-primary-700">Tạo báo cáo thuế TNCN</h2>
+          <p className="text-sm text-primary-400">Xuất báo cáo và tờ khai thuế để in hoặc lưu</p>
         </div>
       </div>
 
@@ -234,14 +234,14 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Left Column: Document Settings */}
           <div className="space-y-5">
-            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">Loại tài liệu</h3>
+            <h3 className="text-lg font-semibold text-primary-700 border-b pb-2">Loại tài liệu</h3>
 
             {/* Document Type */}
             <div>
-              <label className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2">
+              <label className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2">
                 <span>Loại báo cáo</span>
                 <Tooltip content="Chọn loại tài liệu cần tạo">
-                  <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-600 cursor-help">
                     <InfoIcon />
                   </span>
                 </Tooltip>
@@ -257,14 +257,14 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-primary-400 mt-1">
                 {documentTypes.find(t => t.id === documentType)?.description}
               </p>
             </div>
 
             {/* Year */}
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Năm tính thuế</label>
+              <label className="text-sm font-medium text-primary-600 mb-2 block">Năm tính thuế</label>
               <select
                 value={year}
                 onChange={(e) => setYear(parseInt(e.target.value))}
@@ -280,7 +280,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
             {/* Quarter (for quarterly declaration) */}
             {documentType === 'quarterly_declaration' && (
               <div>
-                <label className="text-sm font-medium text-gray-700 mb-2 block">Quý</label>
+                <label className="text-sm font-medium text-primary-600 mb-2 block">Quý</label>
                 <select
                   value={quarter}
                   onChange={(e) => setQuarter(parseInt(e.target.value))}
@@ -301,7 +301,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
                   { label: 'Học phí, đào tạo cả năm', cap: EDUCATION_DEDUCTION_CAP, value: educationInput, set: setEducationInput },
                 ].map((field) => (
                   <div key={field.label}>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
+                    <label className="text-sm font-medium text-primary-600 mb-2 block">
                       {field.label} (VNĐ, tối đa {formatNumber(field.cap / 1_000_000)} triệu)
                     </label>
                     <input
@@ -319,7 +319,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
                     />
                   </div>
                 ))}
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-primary-400">
                   Giảm trừ y tế, giáo dục chỉ áp dụng khi tự quyết toán (NĐ 253/2026/NĐ-CP Điều 49, 51.3).
                 </p>
               </>
@@ -327,12 +327,12 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
 
             {/* Tax Paid */}
             <div>
-              <label className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2">
+              <label className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2">
                 <span>
                   Thuế đã khấu trừ/tạm nộp {documentType === 'quarterly_declaration' ? 'trong quý' : 'cả năm'} (VNĐ)
                 </span>
                 <Tooltip content="Tổng số thuế đã được khấu trừ tại nguồn hoặc đã tạm nộp trong cả kỳ của tài liệu">
-                  <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-600 cursor-help">
                     <InfoIcon />
                   </span>
                 </Tooltip>
@@ -353,7 +353,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
 
             {/* Notes */}
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Ghi chú</label>
+              <label className="text-sm font-medium text-primary-600 mb-2 block">Ghi chú</label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -365,10 +365,10 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
 
           {/* Right Column: Personal Info */}
           <div className="space-y-5">
-            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">Thông tin cá nhân</h3>
+            <h3 className="text-lg font-semibold text-primary-700 border-b pb-2">Thông tin cá nhân</h3>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Họ và tên</label>
+              <label className="text-sm font-medium text-primary-600 mb-2 block">Họ và tên</label>
               <input
                 type="text"
                 value={personalInfo.fullName}
@@ -379,7 +379,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Mã số thuế cá nhân</label>
+              <label className="text-sm font-medium text-primary-600 mb-2 block">Mã số thuế cá nhân</label>
               <input
                 type="text"
                 value={personalInfo.taxCode}
@@ -390,7 +390,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">CCCD/CMND</label>
+              <label className="text-sm font-medium text-primary-600 mb-2 block">CCCD/CMND</label>
               <input
                 type="text"
                 value={personalInfo.idNumber}
@@ -401,7 +401,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Địa chỉ</label>
+              <label className="text-sm font-medium text-primary-600 mb-2 block">Địa chỉ</label>
               <input
                 type="text"
                 value={personalInfo.address}
@@ -412,7 +412,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
             </div>
 
             <div>
-              <label className="text-sm font-medium text-gray-700 mb-2 block">Đơn vị công tác</label>
+              <label className="text-sm font-medium text-primary-600 mb-2 block">Đơn vị công tác</label>
               <input
                 type="text"
                 value={personalInfo.employer}
@@ -430,7 +430,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               onClick={() => setShowPreview(false)}
-              className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
+              className="flex items-center gap-2 text-primary-500 hover:text-primary-700"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -442,7 +442,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
               {/* Export CSV/Excel */}
               <button
                 onClick={handleExportExcel}
-                className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+                className="flex items-center gap-2 px-3 py-2 bg-rise text-white rounded-lg hover:opacity-90 transition-colors text-sm"
                 title="Xuất file CSV (mở được bằng Excel)"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -455,7 +455,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
               <button
                 onClick={handleExportPDF}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-3 py-2 bg-seal text-white rounded-lg hover:opacity-90 transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Xuất file PDF"
               >
                 {isExporting ? (
@@ -474,7 +474,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
               {/* Print */}
               <button
                 onClick={handlePrint}
-                className="flex items-center gap-2 px-3 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors text-sm"
+                className="flex items-center gap-2 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm"
                 title="In báo cáo"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -488,13 +488,13 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
           {/* Preview Content */}
           <div
             ref={printRef}
-            className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm"
+            className="bg-white border border-line rounded-lg p-6 shadow-sm"
           >
             {generatedDoc && (
               <>
                 {/* Header */}
                 <h1 className="text-xl font-bold text-center mb-2">{generatedDoc.title}</h1>
-                <div className="text-right text-sm text-gray-500 mb-6">
+                <div className="text-right text-sm text-primary-400 mb-6">
                   <p>Mã tài liệu: {generatedDoc.metadata.documentId}</p>
                   <p>Ngày tạo: {generatedDoc.metadata.generatedAt.toLocaleDateString('vi-VN')}</p>
                 </div>
@@ -502,7 +502,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
                 {/* Sections */}
                 {generatedDoc.content.map((section) => (
                   <div key={section.id} className="mb-6">
-                    <h2 className="text-lg font-semibold text-gray-900 border-b-2 border-gray-200 pb-2 mb-3">
+                    <h2 className="text-lg font-semibold text-primary-700 border-b-2 border-line pb-2 mb-3">
                       {section.title}
                     </h2>
                     <table className="w-full">
@@ -510,9 +510,9 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
                         {section.rows.map((row, index) => (
                           <tr
                             key={index}
-                            className={`border-b border-gray-100 ${row.highlight ? 'bg-yellow-50' : ''}`}
+                            className={`border-b border-line ${row.highlight ? 'bg-seal/5' : ''}`}
                           >
-                            <td className={`py-2 text-gray-700 ${row.indent ? 'pl-6' : ''}`}>
+                            <td className={`py-2 text-primary-600 ${row.indent ? 'pl-6' : ''}`}>
                               {row.label}
                             </td>
                             <td className={`py-2 text-right font-medium ${
@@ -528,22 +528,22 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
                 ))}
 
                 {/* Legal Note */}
-                <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <p className="text-sm text-gray-600 italic">{generatedDoc.legalNote}</p>
+                <div className="mt-6 p-4 bg-primary-50 rounded-lg border border-line">
+                  <p className="text-sm text-primary-500 italic">{generatedDoc.legalNote}</p>
                 </div>
 
                 {/* Signature Section */}
                 <div className="mt-8 flex justify-between">
                   <div className="text-center w-2/5">
-                    <p className="text-sm text-gray-600">Ngày ... tháng ... năm ...</p>
+                    <p className="text-sm text-primary-500">Ngày ... tháng ... năm ...</p>
                     <p className="font-semibold mt-1">Người nộp thuế</p>
-                    <p className="text-xs text-gray-500">(Ký, ghi rõ họ tên)</p>
+                    <p className="text-xs text-primary-400">(Ký, ghi rõ họ tên)</p>
                     <div className="h-20"></div>
                   </div>
                   <div className="text-center w-2/5">
-                    <p className="text-sm text-gray-600">Ngày ... tháng ... năm ...</p>
+                    <p className="text-sm text-primary-500">Ngày ... tháng ... năm ...</p>
                     <p className="font-semibold mt-1">Xác nhận của cơ quan thuế</p>
-                    <p className="text-xs text-gray-500">(Ký, đóng dấu)</p>
+                    <p className="text-xs text-primary-400">(Ký, đóng dấu)</p>
                     <div className="h-20"></div>
                   </div>
                 </div>
@@ -558,7 +558,7 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
         <div className="mt-6 flex justify-center">
           <button
             onClick={handleGenerate}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-500 to-cyan-600 text-white rounded-xl hover:from-teal-600 hover:to-cyan-700 transition-all shadow-lg hover:shadow-xl font-medium"
+            className="flex items-center gap-2 px-6 py-3 bg-primary-700 hover:bg-primary-600 text-white rounded-xl transition-all shadow-lg hover:shadow-xl font-medium"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -570,14 +570,14 @@ export function TaxDocumentGenerator({ sharedState }: TaxDocumentGeneratorProps)
 
       {/* Info Box */}
       {!showPreview && (
-        <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+        <div className="mt-6 p-4 bg-primary-50 border border-primary-200 rounded-lg">
+          <h4 className="font-semibold text-primary-700 mb-2 flex items-center gap-2">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             Lưu ý
           </h4>
-          <ul className="text-sm text-blue-800 space-y-1">
+          <ul className="text-sm text-primary-700 space-y-1">
             <li>• Báo cáo này chỉ mang tính chất tham khảo, không thay thế tờ khai thuế chính thức.</li>
             <li>• Để khai thuế chính thức, sử dụng phần mềm HTKK hoặc khai trực tuyến tại <strong>thuedientu.gdt.gov.vn</strong>.</li>
             <li>• Dữ liệu thu nhập và thuế được lấy từ các thông tin bạn đã nhập ở các tab tính thuế; số liệu quý, năm ước tính bằng thu nhập 1 tháng × 3 hoặc × 12.</li>

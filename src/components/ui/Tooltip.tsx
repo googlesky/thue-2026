@@ -125,7 +125,7 @@ export default function Tooltip({ content, children, position = 'bottom' }: Tool
           style={shiftX ? { marginLeft: shiftX } : undefined}
           role="tooltip"
         >
-          <div className="relative bg-gray-800 text-white text-xs rounded-md px-3 py-2 shadow-lg w-max max-w-[80vw] sm:max-w-sm">
+          <div className="relative bg-primary-700 text-white text-xs rounded-md px-3 py-2 shadow-lg w-max max-w-[80vw] sm:max-w-sm">
             {content}
           </div>
         </div>

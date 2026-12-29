@@ -14,6 +14,8 @@ import {
 } from '@/lib/taxCalculator';
 import { CurrencyInputIssues, MAX_MONTHLY_INCOME, parseCurrencyInput } from '@/utils/inputSanitizers';
 import { FreelancerTabState, DEFAULT_FREELANCER_STATE } from '@/lib/snapshotTypes';
+import { CompareBars, Verdict } from '@/components/ui/CompareBars';
+import DetailTable from '@/components/YearlyComparison/YearlySummary';
 import { IncomeFrequency, calculateFreelancerTax, getSelfHealthInsuranceAnnual } from '@/lib/freelancerCalculator';
 
 interface FreelancerComparisonProps {
@@ -130,45 +132,53 @@ export default function FreelancerComparison({
   // ===========================================
   // RENDER
   // ===========================================
+  const monthlyDiff = Math.round(Math.abs(netDifference));
+  const annualDiff = Math.round(Math.abs(netDifference) * 12);
+  const [winner, loser] = netDifference > 0 ? ['Freelancer', 'nhân viên'] : ['Nhân viên', 'freelancer'];
+
   return (
     <div className="card">
-      <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-        <svg className="w-6 h-6 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-        So sánh Freelancer vs Nhân viên
-      </h3>
+      <h3 className="text-xl font-bold text-primary-700 mb-4">Freelancer hay nhân viên chính thức</h3>
 
-      <p className="mb-6 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-        Thu nhập từ YouTube, TikTok và các nền tảng số là thu nhập kinh doanh (Luật 109/2025/QH15 Điều 3.1.d), không tính như tiền công: xem tab{' '}
-        <a href="#content-creator" className="font-medium text-primary-700 underline">Content Creator</a>.
-      </p>
+      {monthlyGross > 0 ? (
+        <Verdict
+          why={`Freelancer tự lo bảo hiểm (số này chưa trừ BHYT tự mua, khoảng ${formatNumber(getSelfHealthInsuranceAnnual())} đ/năm); nhân viên có BHXH, BHTN do công ty cùng đóng.`}
+        >
+          {monthlyDiff === 0
+            ? `Freelancer và nhân viên thực nhận bằng nhau: ${formatNumber(Math.round(freelancerNet))} đ/tháng.`
+            : `${winner} thực nhận nhiều hơn ${loser} ${formatNumber(monthlyDiff)}\u00a0đ/tháng (${formatNumber(annualDiff)}\u00a0đ/năm).`}
+        </Verdict>
+      ) : (
+        <Verdict>Nhập thu nhập GROSS để so sánh.</Verdict>
+      )}
 
       {inputWarning && (
-        <div className="mb-4 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+        <div className="mt-4 text-xs text-primary-700 bg-seal/5 border border-seal/20 rounded-lg px-3 py-2">
           {inputWarning}
         </div>
       )}
 
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="min-w-0 space-y-4 lg:col-span-4">
       {/* Input Section */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Thu nhập GROSS</label>
+          <label className="block text-sm font-medium text-primary-500 mb-1">Thu nhập GROSS</label>
           <input
             type="text"
             inputMode="numeric"
             value={grossIncome > 0 ? formatNumber(grossIncome) : ''}
             onChange={(e) => handleGrossChange(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+            className="font-data w-full min-w-0 min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Loại thu nhập</label>
+          <label className="block text-sm font-medium text-primary-500 mb-1">Loại thu nhập</label>
           <select
             value={frequency}
             onChange={(e) => handleFrequencyChange(e.target.value as IncomeFrequency)}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+            className="font-data w-full min-w-0 min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
           >
             <option value="monthly">Hàng tháng</option>
             <option value="annual">Hàng năm</option>
@@ -176,11 +186,11 @@ export default function FreelancerComparison({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Người phụ thuộc</label>
+          <label className="block text-sm font-medium text-primary-500 mb-1">Người phụ thuộc</label>
           <select
             value={dependents}
             onChange={(e) => handleDependentsChange(Number(e.target.value))}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+            className="font-data w-full min-w-0 min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
           >
             {[0, 1, 2, 3, 4, 5].map(n => (
               <option key={n} value={n}>{n} người</option>
@@ -189,11 +199,11 @@ export default function FreelancerComparison({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Vùng lương</label>
+          <label className="block text-sm font-medium text-primary-500 mb-1">Vùng lương</label>
           <select
             value={region}
             onChange={(e) => handleRegionChange(Number(e.target.value) as RegionType)}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+            className="font-data w-full min-w-0 min-h-[44px] px-3 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
           >
             {([1, 2, 3, 4] as RegionType[]).map(r => (
               <option key={r} value={r}>{regionalMinimumWages[r].name}</option>
@@ -203,42 +213,45 @@ export default function FreelancerComparison({
       </div>
 
       {/* Options Row */}
-      <div className="flex flex-wrap gap-6 mb-6 pb-4 border-b border-gray-200">
-        <label className="flex items-center gap-2 cursor-pointer">
+      <div className="flex flex-wrap gap-6">
+        <label className="flex items-center gap-2 min-h-[44px] cursor-pointer">
           <input
             type="checkbox"
             checked={hasInsurance}
             onChange={(e) => handleInsuranceChange(e.target.checked)}
             className="w-4 h-4 text-primary-600 rounded"
           />
-          <span className="text-sm text-gray-700">NV có đóng BHXH (10,5%)</span>
+          <span className="text-sm text-primary-600">NV có đóng BHXH (10,5%)</span>
         </label>
       </div>
-
-      {/* Results */}
-      {monthlyGross > 0 ? (
-        <ComparisonResults
-          monthlyGross={monthlyGross}
-          freelancer={{
-            tax: freelancerMonthlyTax,
-            net: freelancerNet,
-            effectiveRate: annualGross > 0 ? (freelancerTax.finalTax / annualGross) * 100 : 0,
-            withheldMonthly: freelancerTax.withheld / 12,
-            settlement: freelancerTax.settlement,
-          }}
-          employee={{
-            tax: employeeTaxResult.taxAmount,
-            net: employeeTaxResult.netIncome,
-            insurance: employeeInsurance,
-            effectiveRate: (employeeTaxResult.taxAmount / monthlyGross) * 100,
-          }}
-          netDifference={netDifference}
-        />
-      ) : (
-        <div className="text-center text-gray-500 py-8">
-          Nhập thu nhập GROSS để so sánh
+          <p className="text-sm text-primary-500 bg-primary-50 border border-primary-200 rounded-lg px-3 py-2">
+            Thu nhập từ YouTube, TikTok và các nền tảng số là thu nhập kinh doanh (Luật 109/2025/QH15 Điều 3.1.d), không tính như tiền công: xem tab{' '}
+            <a href="#content-creator" className="font-medium text-primary-700 underline">Content Creator</a>.
+          </p>
         </div>
-      )}
+
+        <div className="min-w-0 lg:col-span-8">
+          {monthlyGross > 0 && (
+            <ComparisonResults
+              monthlyGross={monthlyGross}
+              freelancer={{
+                tax: freelancerMonthlyTax,
+                net: freelancerNet,
+                effectiveRate: annualGross > 0 ? (freelancerTax.finalTax / annualGross) * 100 : 0,
+                withheldMonthly: freelancerTax.withheld / 12,
+                settlement: freelancerTax.settlement,
+              }}
+              employee={{
+                tax: employeeTaxResult.taxAmount,
+                net: employeeTaxResult.netIncome,
+                insurance: employeeInsurance,
+                effectiveRate: (employeeTaxResult.taxAmount / monthlyGross) * 100,
+              }}
+              netDifference={netDifference}
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -259,142 +272,75 @@ function ComparisonResults({
   employee,
   netDifference,
 }: ComparisonResultsProps) {
-  const freelancerBetter = netDifference > 0;
-  const selfInsurance = getSelfHealthInsuranceAnnual();
   const employerRates = getEmployerInsuranceRates(new Date());
   const employerRatePct = formatPct(
     (employerRates.socialInsurance + employerRates.healthInsurance + employerRates.unemploymentInsurance) * 100
   );
+  const money = (value: number) => formatNumber(Math.round(value) || 0); // no "-0"
+  const bar = (label: string, net: number, insurance: number, tax: number, delta?: number) => ({
+    label,
+    note: 'thực nhận/tháng',
+    segments: [
+      { key: 'net', value: Math.max(0, Math.round(net)) },
+      { key: 'insurance', value: Math.round(insurance) },
+      { key: 'tax', value: Math.round(tax) },
+    ],
+    value: Math.round(net),
+    delta,
+    emphasis: netDifference > 0 ? label === 'Freelancer' : label !== 'Freelancer',
+  });
 
   return (
     <div className="space-y-6">
-      {/* Summary */}
-      <div className={`rounded-xl p-4 ${freelancerBetter ? 'bg-green-50 border-2 border-green-400' : 'bg-blue-50 border-2 border-blue-400'}`}>
-        <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center ${freelancerBetter ? 'bg-green-500' : 'bg-blue-500'} text-white`}>
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div>
-            <div className="font-bold text-lg text-gray-800">
-              {freelancerBetter ? 'Freelancer có lợi hơn' : 'Nhân viên chính thức có lợi hơn'}
-            </div>
-            <div className="text-sm text-gray-600">
-              Chênh lệch: <span className="font-bold">{formatNumber(Math.abs(netDifference))}</span> VND/tháng
-              ({formatNumber(Math.abs(netDifference * 12))} VND/năm)
-            </div>
-          </div>
-        </div>
+      <CompareBars
+        caption="Cùng một mức thu nhập tháng: thực nhận, bảo hiểm và thuế"
+        better="higher"
+        legend={[
+          { key: 'net', label: 'Thực nhận' },
+          { key: 'insurance', label: 'Bảo hiểm' },
+          { key: 'tax', label: 'Thuế' },
+        ]}
+        rows={[
+          bar('Nhân viên chính thức', employee.net, employee.insurance, employee.tax),
+          bar('Freelancer', freelancer.net, 0, freelancer.tax, Math.round(netDifference)),
+        ]}
+      />
+
+      <DetailTable
+        best={netDifference > 0 ? 1 : 0}
+        columns={['Nhân viên', 'Freelancer']}
+        rows={[
+          { label: 'Thu nhập GROSS', values: [money(monthlyGross), money(monthlyGross)] },
+          { label: 'Bảo hiểm bắt buộc', values: [money(-employee.insurance), money(0)] },
+          { label: 'Thuế TNCN/tháng', values: [money(-employee.tax), money(-freelancer.tax)] },
+          { label: 'Thực nhận/tháng', strong: true, values: [money(employee.net), money(freelancer.net)] },
+          { label: 'Thực nhận/năm', strong: true, values: [money(employee.net * 12), money(freelancer.net * 12)] },
+          { label: 'Thuế suất thực tế', values: [formatPct(employee.effectiveRate), formatPct(freelancer.effectiveRate)] },
+          { label: 'Tạm khấu trừ 10% khi nhận', values: ['–', money(freelancer.withheldMonthly)] },
+          {
+            label: freelancer.settlement >= 0 ? 'Quyết toán cuối năm: nộp thêm' : 'Quyết toán cuối năm: được hoàn',
+            values: ['–', money(Math.abs(freelancer.settlement))],
+          },
+        ]}
+      />
+
+      <div className="bg-seal/5 border border-seal/20 rounded-[10px] p-4 text-sm text-primary-700">
+        <div className="font-medium mb-1">Lưu ý quan trọng</div>
+        <ul className="list-disc list-inside space-y-1 text-primary-500">
+          <li><strong>Freelancer phải tự mua BHYT</strong> (~{formatNumber(getSelfHealthInsuranceAnnual())} đ/năm theo hộ gia đình)</li>
+          <li><strong>NV được DN đóng thêm {employerRatePct} BH</strong> (lương hưu, thai sản)</li>
+          <li><strong>So sánh này chỉ tính tiền mặt</strong>, chưa tính giá trị dài hạn</li>
+        </ul>
       </div>
-
-      {/* Comparison Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Freelancer */}
-        <div className={`rounded-xl p-4 ${freelancerBetter ? 'bg-green-50 border-2 border-green-300' : 'bg-gray-50 border border-gray-200'}`}>
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="font-bold text-lg text-gray-800">Freelancer</h4>
-            {freelancerBetter && (
-              <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full">Có lợi hơn</span>
-            )}
-          </div>
-          <div className="space-y-3 text-sm">
-            <div className="flex justify-between gap-2">
-              <span className="text-gray-600">Thu nhập GROSS</span>
-              <span className="font-medium">{formatNumber(monthlyGross)}</span>
-            </div>
-            <div className="flex justify-between gap-2 text-gray-500">
-              <span>Tạm khấu trừ 10% khi nhận</span>
-              <span>{formatNumber(freelancer.withheldMonthly)}</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-gray-600">Thuế TNCN (quyết toán lũy tiến)</span>
-              <span className="text-red-600">-{formatNumber(freelancer.tax)}</span>
-            </div>
-            <div className="flex justify-between gap-2 pt-2 border-t border-gray-200 font-bold">
-              <span>Thực nhận (NET)</span>
-              <span className="text-green-600">{formatNumber(freelancer.net)}</span>
-            </div>
-            <div className="flex justify-between gap-2 text-gray-500">
-              <span>Thuế suất thực tế</span>
-              <span>{formatPct(freelancer.effectiveRate)}</span>
-            </div>
-          </div>
-          <div className="mt-4 pt-3 border-t border-gray-200 space-y-2">
-            <div>
-              <div className="text-xs text-gray-500 mb-1">Thu nhập năm</div>
-              <div className="font-bold text-lg">{formatNumber(freelancer.net * 12)} VND</div>
-            </div>
-            <div className="text-sm text-gray-600">
-              Quyết toán cuối năm: {freelancer.settlement >= 0 ? 'nộp thêm' : 'được hoàn'}{' '}
-              <span className="font-semibold">{formatNumber(Math.abs(freelancer.settlement))}</span> VND
-            </div>
-          </div>
-        </div>
-
-        {/* Employee */}
-        <div className={`rounded-xl p-4 ${!freelancerBetter ? 'bg-blue-50 border-2 border-blue-300' : 'bg-gray-50 border border-gray-200'}`}>
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="font-bold text-lg text-gray-800">Nhân viên chính thức</h4>
-            {!freelancerBetter && (
-              <span className="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">Có lợi hơn</span>
-            )}
-          </div>
-          <div className="space-y-3 text-sm">
-            <div className="flex justify-between gap-2">
-              <span className="text-gray-600">Lương GROSS</span>
-              <span className="font-medium">{formatNumber(monthlyGross)}</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-gray-600">Bảo hiểm bắt buộc (NLĐ)</span>
-              <span className="text-red-600">-{formatNumber(employee.insurance)}</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="text-gray-600">Thuế TNCN</span>
-              <span className="text-red-600">-{formatNumber(employee.tax)}</span>
-            </div>
-            <div className="flex justify-between gap-2 pt-2 border-t border-gray-200 font-bold">
-              <span>Thực nhận (NET)</span>
-              <span className="text-green-600">{formatNumber(employee.net)}</span>
-            </div>
-            <div className="flex justify-between gap-2 text-gray-500">
-              <span>Thuế suất thực tế</span>
-              <span>{formatPct(employee.effectiveRate)}</span>
-            </div>
-          </div>
-          <div className="mt-4 pt-3 border-t border-gray-200">
-            <div className="text-xs text-gray-500 mb-1">Thu nhập năm</div>
-            <div className="font-bold text-lg">{formatNumber(employee.net * 12)} VND</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Warning Box */}
-      <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-        <div className="flex gap-3">
-          <svg className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
-          <div className="text-sm text-red-700">
-            <div className="font-medium mb-1">Lưu ý quan trọng</div>
-            <ul className="list-disc list-inside space-y-1 text-red-600">
-              <li><strong>Freelancer phải tự mua BHYT</strong> (~{formatNumber(selfInsurance)} VND/năm theo hộ gia đình)</li>
-              <li><strong>NV được DN đóng thêm {employerRatePct} BH</strong> (lương hưu, thai sản)</li>
-              <li><strong>So sánh này chỉ tính tiền mặt</strong>, chưa tính giá trị dài hạn</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
       {/* Info Box */}
-      <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
+      <div className="bg-primary-50 border border-primary-200 rounded-[10px] p-4">
         <div className="flex gap-3">
-          <svg className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-primary-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-primary-500">
             <div className="font-medium mb-1">Về thuế suất</div>
-            <ul className="list-disc list-inside space-y-1 text-gray-500">
+            <ul className="list-disc list-inside space-y-1 text-primary-400">
               <li>
                 Freelancer (không đăng ký kinh doanh): thù lao là tiền công; tổ chức chi trả tạm khấu trừ 10% khoản từ{' '}
                 {formatNumber(getCasualWithholdingThreshold())} VND/lần, cuối năm quyết toán theo biểu lũy tiến 5 bậc, được giảm trừ gia cảnh,

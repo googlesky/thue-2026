@@ -233,12 +233,12 @@ function getTipIcon(icon?: string): React.FC<{ className?: string }> {
 function PriorityDot({ priority }: { priority: TipPriority }) {
   const colorClass =
     priority === 'critical'
-      ? 'bg-rose-600 animate-pulse'
+      ? 'bg-seal animate-pulse'
       : priority === 'high'
-        ? 'bg-red-500'
+        ? 'bg-seal'
         : priority === 'medium'
-          ? 'bg-amber-500'
-          : 'bg-blue-500';
+          ? 'bg-primary-500'
+          : 'bg-primary-300';
 
   return (
     <span
@@ -262,22 +262,22 @@ const TipCard = memo(function TipCard({ tip, isExpanded, onToggle }: TipCardProp
   // Background and border classes based on priority
   const cardClasses =
     tip.priority === 'critical'
-      ? 'bg-rose-50/90 border-rose-300 ring-1 ring-rose-200'
+      ? 'bg-seal/5 border-seal/30 ring-1 ring-seal/40'
       : tip.priority === 'high'
-        ? 'bg-amber-50/80 border-amber-200'
+        ? 'bg-white border-seal/30'
         : tip.priority === 'medium'
-          ? 'bg-yellow-50/60 border-yellow-200'
-          : 'bg-slate-50/60 border-slate-200';
+          ? 'bg-white border-primary-200'
+          : 'bg-primary-50/60 border-line';
 
   // Icon container classes based on priority
   const iconClasses =
     tip.priority === 'critical'
-      ? 'bg-rose-100 text-rose-600'
+      ? 'bg-seal/10 text-seal'
       : tip.priority === 'high'
-        ? 'bg-amber-100 text-amber-600'
+        ? 'bg-primary-100 text-primary-700'
         : tip.priority === 'medium'
-          ? 'bg-yellow-100 text-yellow-600'
-          : 'bg-slate-100 text-slate-600';
+          ? 'bg-primary-50 text-primary-600'
+          : 'bg-primary-50 text-primary-500';
 
   return (
     <div className={`rounded-lg border transition-all ${cardClasses}`}>
@@ -294,17 +294,17 @@ const TipCard = memo(function TipCard({ tip, isExpanded, onToggle }: TipCardProp
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <PriorityDot priority={tip.priority} />
-            <h4 className="font-semibold text-gray-800 text-sm sm:text-base">
+            <h4 className="font-semibold text-primary-700 text-sm sm:text-base">
               {tip.title}
             </h4>
           </div>
           {!isExpanded && (
-            <p className="text-sm text-gray-600 line-clamp-2">
+            <p className="text-sm text-primary-500 line-clamp-2">
               {tip.description}
             </p>
           )}
         </div>
-        <div className="flex-shrink-0 text-gray-400">
+        <div className="flex-shrink-0 text-primary-400">
           {isExpanded ? (
             <ChevronUpIcon className="w-5 h-5" />
           ) : (
@@ -316,16 +316,16 @@ const TipCard = memo(function TipCard({ tip, isExpanded, onToggle }: TipCardProp
       {isExpanded && (
         <div className="px-3 sm:px-4 pb-4 pt-0">
           <div className="pl-0 sm:pl-[52px]">
-            <p className="text-sm text-gray-700 mb-3">{tip.description}</p>
+            <p className="text-sm text-primary-600 mb-3">{tip.description}</p>
 
             {(tip.potentialSavings || tip.potentialSavingsYearly) && (
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-3">
-                <div className="text-xs text-green-600 font-medium mb-1">
+              <div className="bg-rise/5 border border-rise/30 rounded-lg p-3 mb-3">
+                <div className="text-xs text-rise font-medium mb-1">
                   Tiết kiệm ước tính
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                   {tip.potentialSavings && (
-                    <div className="text-green-700">
+                    <div className="text-rise">
                       <span className="font-bold text-lg">
                         {formatNumber(tip.potentialSavings)}
                       </span>
@@ -333,7 +333,7 @@ const TipCard = memo(function TipCard({ tip, isExpanded, onToggle }: TipCardProp
                     </div>
                   )}
                   {tip.potentialSavingsYearly && (
-                    <div className="text-green-600 text-sm">
+                    <div className="text-rise text-sm">
                       (~{formatNumber(tip.potentialSavingsYearly)} VND/năm)
                     </div>
                   )}
@@ -347,7 +347,7 @@ const TipCard = memo(function TipCard({ tip, isExpanded, onToggle }: TipCardProp
               >
                 {getPriorityLabel(tip.priority)}
               </span>
-              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600 border border-gray-200">
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-50 text-primary-500 border border-line">
                 {getCategoryLabel(tip.category)}
               </span>
               {tip.actionable && (
@@ -416,7 +416,7 @@ function TaxOptimizationTipsComponent({ input, today }: TaxOptimizationTipsProps
   };
 
   return (
-    <div className="card bg-gradient-to-br from-amber-50/50 to-yellow-50/30 border border-amber-100">
+    <div className="card bg-white border border-line">
       {/* Header */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
@@ -427,20 +427,20 @@ function TaxOptimizationTipsComponent({ input, today }: TaxOptimizationTipsProps
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-md ${
               criticalCount > 0
-                ? 'bg-gradient-to-br from-rose-500 to-red-600 shadow-rose-200/50 animate-pulse'
-                : 'bg-gradient-to-br from-amber-400 to-yellow-500 shadow-amber-200/50'
+                ? 'bg-seal animate-pulse'
+                : 'bg-primary-600'
             }`}
           >
             <LightbulbIcon className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-800">Gợi ý tối ưu thuế</h3>
-            <p className="text-sm text-gray-600">
+            <h3 className="text-lg font-bold text-primary-700">Gợi ý tối ưu thuế</h3>
+            <p className="text-sm text-primary-500">
               {tips.length} gợi ý{getPrioritySummary()}
             </p>
           </div>
         </div>
-        <div className="text-gray-400">
+        <div className="text-primary-400">
           {isCollapsed ? (
             <ChevronDownIcon className="w-6 h-6" />
           ) : (
@@ -465,7 +465,7 @@ function TaxOptimizationTipsComponent({ input, today }: TaxOptimizationTipsProps
           {hasMoreTips && (
             <button
               onClick={() => setShowAll(!showAll)}
-              className="w-full py-2.5 px-4 text-sm font-medium text-amber-700 hover:text-amber-800 hover:bg-amber-100/50 rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 text-sm font-medium text-primary-700 hover:text-primary-700 hover:bg-primary-50 rounded-lg transition-colors flex items-center justify-center gap-2"
             >
               {showAll ? (
                 <>
@@ -482,8 +482,8 @@ function TaxOptimizationTipsComponent({ input, today }: TaxOptimizationTipsProps
           )}
 
           {/* Disclaimer */}
-          <div className="pt-3 border-t border-amber-200/50">
-            <p className="text-xs text-gray-500 italic text-center">
+          <div className="pt-3 border-t border-line">
+            <p className="text-xs text-primary-400 italic text-center">
               Đây chỉ là gợi ý, vui lòng tham khảo chuyên gia thuế để được tư vấn cụ thể.
             </p>
           </div>

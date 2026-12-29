@@ -211,15 +211,15 @@ export default function OvertimeCalculator({
     <div className="card">
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <div className="flex-1 min-w-[180px]">
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-xl font-bold text-primary-700">
             Tính lương tăng ca
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-primary-400">
             Tính thu nhập và thuế từ làm thêm giờ
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">Luật thuế:</span>
+          <span className="text-sm text-primary-500">Luật thuế:</span>
           <button
             onClick={() => {
               setUseNewLaw(!useNewLaw);
@@ -228,7 +228,7 @@ export default function OvertimeCalculator({
             className={`px-3 py-1 min-h-[44px] text-sm font-medium rounded-lg transition-colors ${
               useNewLaw
                 ? "bg-primary-100 text-primary-700"
-                : "bg-gray-100 text-gray-600"
+                : "bg-primary-50 text-primary-500"
             }`}
           >
             {useNewLaw ? "Từ 2026" : "Trước 2026"}
@@ -238,7 +238,7 @@ export default function OvertimeCalculator({
 
       {/* Sync indicator */}
       {sharedState && (
-        <div className="mb-4 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700 flex items-center gap-2">
+        <div className="mb-4 px-3 py-2 bg-primary-50 border border-primary-200 rounded-lg text-sm text-primary-700 flex items-center gap-2">
           <svg
             className="w-4 h-4"
             fill="none"
@@ -261,10 +261,10 @@ export default function OvertimeCalculator({
         <div className="space-y-4">
           {/* Monthly Salary */}
           <div>
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+            <label className="flex items-center gap-2 text-sm font-medium text-primary-600 mb-1">
               Lương cơ bản/tháng
               <Tooltip content="Lương tháng dùng để tính lương giờ cơ bản">
-                <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-gray-500 hover:text-gray-700 cursor-help rounded-full hover:bg-gray-100 transition-colors">
+                <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-primary-400 hover:text-primary-600 cursor-help rounded-full hover:bg-primary-50 transition-colors">
                   <svg
                     className="w-4 h-4"
                     fill="none"
@@ -287,17 +287,17 @@ export default function OvertimeCalculator({
                 value={monthlySalary > 0 ? formatNumber(monthlySalary) : ""}
                 onChange={(e) => handleSalaryChange(e.target.value)}
                 placeholder="0"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">
                 VND
               </span>
             </div>
             {salaryWarning && (
-              <p className="text-xs text-amber-600 mt-2">{salaryWarning}</p>
+              <p className="text-xs text-primary-700 mt-2">{salaryWarning}</p>
             )}
             {hourlyRate > 0 && (
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-primary-400 mt-1">
                 Lương giờ: {formatNumber(hourlyRate)} VND/giờ
               </p>
             )}
@@ -306,10 +306,10 @@ export default function OvertimeCalculator({
           {/* Working days and hours */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+              <label className="flex items-center gap-2 text-sm font-medium text-primary-600 mb-1">
                 Số ngày làm việc/tháng
                 <Tooltip content="Thường là 22-26 ngày tùy theo công ty">
-                  <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-gray-500 hover:text-gray-700 cursor-help rounded-full hover:bg-gray-100 transition-colors">
+                  <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-primary-400 hover:text-primary-600 cursor-help rounded-full hover:bg-primary-50 transition-colors">
                     <svg
                       className="w-4 h-4"
                       fill="none"
@@ -336,14 +336,14 @@ export default function OvertimeCalculator({
                 }}
                 min={20}
                 max={31}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500"
               />
             </div>
             <div>
-              <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
+              <label className="flex items-center gap-2 text-sm font-medium text-primary-600 mb-1">
                 Số giờ làm việc/ngày
                 <Tooltip content="Thường là 8 giờ theo quy định">
-                  <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-gray-500 hover:text-gray-700 cursor-help rounded-full hover:bg-gray-100 transition-colors">
+                  <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-primary-400 hover:text-primary-600 cursor-help rounded-full hover:bg-primary-50 transition-colors">
                     <svg
                       className="w-4 h-4"
                       fill="none"
@@ -372,21 +372,21 @@ export default function OvertimeCalculator({
                 min={4}
                 max={12}
                 step={0.5}
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500"
               />
             </div>
           </div>
 
           {/* Quick add buttons */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Thêm giờ tăng ca
             </label>
             <div className="flex flex-wrap gap-2">
               <Tooltip content="Làm thêm vào ngày làm việc bình thường (150% lương giờ; tối đa 50% số giờ làm việc bình thường/ngày)">
                 <button
                   onClick={() => addEntry("weekday", "day")}
-                  className="px-3 py-2.5 sm:py-1.5 min-h-[44px] text-sm bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
+                  className="px-3 py-2.5 sm:py-1.5 min-h-[44px] text-sm bg-primary-50 text-primary-700 rounded-lg hover:bg-primary-100 transition-colors"
                 >
                   + Ngày thường
                 </button>
@@ -394,7 +394,7 @@ export default function OvertimeCalculator({
               <Tooltip content="Làm thêm vào ngày nghỉ hằng tuần (200% lương giờ; tối đa 12 giờ/ngày)">
                 <button
                   onClick={() => addEntry("weekend", "day")}
-                  className="px-3 py-2.5 sm:py-1.5 min-h-[44px] text-sm bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors"
+                  className="px-3 py-2.5 sm:py-1.5 min-h-[44px] text-sm bg-seal/5 text-primary-700 rounded-lg hover:bg-seal/10 transition-colors"
                 >
                   + Cuối tuần
                 </button>
@@ -402,7 +402,7 @@ export default function OvertimeCalculator({
               <Tooltip content="Làm thêm vào ngày lễ, Tết (300% lương giờ; người hưởng lương ngày được cộng thêm tiền lương ngày lễ)">
                 <button
                   onClick={() => addEntry("holiday", "day")}
-                  className="px-3 py-2.5 sm:py-1.5 min-h-[44px] text-sm bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors"
+                  className="px-3 py-2.5 sm:py-1.5 min-h-[44px] text-sm bg-seal/5 text-seal rounded-lg hover:bg-seal/10 transition-colors"
                 >
                   + Ngày lễ
                 </button>
@@ -413,7 +413,7 @@ export default function OvertimeCalculator({
           {/* Overtime entries */}
           {entries.length > 0 && (
             <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-primary-600">
                 Danh sách ngày làm thêm ({entries.length}) - mỗi dòng là một ngày
               </label>
               {entries.map((entry) => (
@@ -429,8 +429,8 @@ export default function OvertimeCalculator({
           )}
 
           {entries.length === 0 && (
-            <div className="text-center py-12 text-gray-500 bg-gray-50 rounded-lg">
-              <div className="w-16 h-16 mx-auto mb-4 text-gray-300">
+            <div className="text-center py-12 text-primary-400 bg-primary-50 rounded-lg">
+              <div className="w-16 h-16 mx-auto mb-4 text-primary-300">
                 <svg
                   className="w-full h-full"
                   fill="none"
@@ -445,10 +445,10 @@ export default function OvertimeCalculator({
                   />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <h3 className="text-lg font-semibold text-primary-700 mb-2">
                 Chưa có lịch tăng ca
               </h3>
-              <p className="text-gray-500">Thêm ca làm thêm để tính thu nhập</p>
+              <p className="text-primary-400">Thêm ca làm thêm để tính thu nhập</p>
             </div>
           )}
 
@@ -464,10 +464,10 @@ export default function OvertimeCalculator({
                 }}
                 className="rounded text-primary-600 focus:ring-primary-500"
               />
-              <span className="text-gray-700 flex items-center gap-2">
+              <span className="text-primary-600 flex items-center gap-2">
                 Cộng lương ngày lễ (chỉ người hưởng lương ngày)
                 <Tooltip content="Người hưởng lương ngày được trả thêm tiền lương của ngày lễ, Tết ngoài 300% (BLLĐ Điều 98.1.c). Người hưởng lương tháng đã có lương ngày lễ trong lương tháng nên không chọn.">
-                  <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-gray-500 hover:text-gray-700 cursor-help rounded-full hover:bg-gray-100 transition-colors">
+                  <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-primary-400 hover:text-primary-600 cursor-help rounded-full hover:bg-primary-50 transition-colors">
                     <svg
                       className="w-4 h-4"
                       fill="none"
@@ -493,25 +493,25 @@ export default function OvertimeCalculator({
           {result ? (
             <>
               {/* Total income card */}
-              <div className="bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl p-4 text-white">
+              <div className="bg-primary-700 rounded-xl p-4 text-white">
                 <div className="text-sm opacity-90 mb-1">Tổng thu nhập</div>
                 <div className="text-3xl font-bold">
                   {formatCurrency(result.totalGrossIncome)}
                 </div>
               </div>
               {entries.length === 0 && (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
+                <div className="bg-primary-50 border border-primary-200 rounded-lg p-3 text-sm text-primary-700">
                   Chưa có giờ làm thêm. Kết quả hiện tại chỉ tính lương cơ bản.
                 </div>
               )}
 
               {/* Breakdown */}
-              <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                <h4 className="font-medium text-gray-800">Chi tiết</h4>
+              <div className="bg-primary-50 rounded-lg p-4 space-y-3">
+                <h4 className="font-medium text-primary-700">Chi tiết</h4>
 
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Lương cơ bản</span>
+                    <span className="text-primary-500">Lương cơ bản</span>
                     <span className="font-medium">
                       {formatCurrency(result.regularMonthlyPay)}
                     </span>
@@ -520,17 +520,17 @@ export default function OvertimeCalculator({
                   {result.totalOvertimeGross > 0 && (
                     <>
                       <div className="flex justify-between">
-                        <span className="text-gray-600">
+                        <span className="text-primary-500">
                           Lương làm thêm ({result.totalOvertimeHours.toLocaleString("vi-VN")} giờ)
                         </span>
-                        <span className="font-medium text-blue-600">
+                        <span className="font-medium text-primary-600">
                           +{formatCurrency(result.totalOvertimeGross)}
                         </span>
                       </div>
-                      <div className="ml-4 text-xs text-gray-500 space-y-1">
+                      <div className="ml-4 text-xs text-primary-400 space-y-1">
                         <div className="flex justify-between">
                           <span>- Phần miễn thuế</span>
-                          <span className="text-green-600">
+                          <span className="text-rise">
                             {formatCurrency(result.totalTaxExemptOvertime)}
                           </span>
                         </div>
@@ -550,10 +550,10 @@ export default function OvertimeCalculator({
 
                   {result.holidayBasePay > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-gray-600">
+                      <span className="text-primary-500">
                         Lương ngày lễ ({result.holidayHours.toLocaleString("vi-VN")} giờ)
                       </span>
-                      <span className="font-medium text-orange-600">
+                      <span className="font-medium text-primary-700">
                         +{formatCurrency(result.holidayBasePay)}
                       </span>
                     </div>
@@ -561,14 +561,14 @@ export default function OvertimeCalculator({
 
                   <div className="border-t pt-2 mt-2">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Bảo hiểm (trên lương cơ bản)</span>
-                      <span className="text-red-600">
+                      <span className="text-primary-500">Bảo hiểm (trên lương cơ bản)</span>
+                      <span className="text-seal">
                         -{formatCurrency(result.insuranceAmount)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Thuế TNCN</span>
-                      <span className="text-red-600">
+                      <span className="text-primary-500">Thuế TNCN</span>
+                      <span className="text-seal">
                         -{formatCurrency(result.taxAmount)}
                       </span>
                     </div>
@@ -576,8 +576,8 @@ export default function OvertimeCalculator({
 
                   <div className="border-t pt-2 mt-2">
                     <div className="flex justify-between text-lg font-bold">
-                      <span className="text-gray-800">Thực nhận</span>
-                      <span className="text-green-600">
+                      <span className="text-primary-700">Thực nhận</span>
+                      <span className="text-rise">
                         {formatCurrency(result.netIncome)}
                       </span>
                     </div>
@@ -587,10 +587,10 @@ export default function OvertimeCalculator({
 
               {/* Warnings */}
               {result.warnings.length > 0 && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                <div className="bg-seal/5 border border-seal/20 rounded-lg p-3">
                   <div className="flex items-start gap-2">
                     <svg
-                      className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5"
+                      className="w-5 h-5 text-primary-700 flex-shrink-0 mt-0.5"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -602,7 +602,7 @@ export default function OvertimeCalculator({
                         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                       />
                     </svg>
-                    <div className="text-sm text-yellow-800">
+                    <div className="text-sm text-primary-700">
                       {result.warnings.map((w, i) => (
                         <p key={i}>{w}</p>
                       ))}
@@ -613,10 +613,10 @@ export default function OvertimeCalculator({
 
               {/* Tax exemption info */}
               {result.taxExemptPercentage > 0 && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                <div className="bg-rise/5 border border-rise/30 rounded-lg p-3">
                   <div className="flex items-start gap-2">
                     <svg
-                      className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5"
+                      className="w-5 h-5 text-rise flex-shrink-0 mt-0.5"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -628,7 +628,7 @@ export default function OvertimeCalculator({
                         d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
                     </svg>
-                    <div className="text-sm text-green-800">
+                    <div className="text-sm text-rise">
                       <p className="font-medium">
                         {result.taxExemptPercentage.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}% lương làm thêm
                         được miễn thuế
@@ -644,9 +644,9 @@ export default function OvertimeCalculator({
               )}
             </>
           ) : (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-primary-400">
               <svg
-                className="w-16 h-16 mx-auto mb-4 text-gray-300"
+                className="w-16 h-16 mx-auto mb-4 text-primary-300"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -665,20 +665,20 @@ export default function OvertimeCalculator({
       </div>
 
       {/* Rate reference table */}
-      <div className="mt-6 bg-gray-50 border border-gray-200 rounded-lg p-4">
-        <h4 className="font-medium text-gray-800 mb-3">
+      <div className="mt-6 bg-primary-50 border border-line rounded-lg p-4">
+        <h4 className="font-medium text-primary-700 mb-3">
           Bảng hệ số làm thêm giờ (BLLĐ 2019 Điều 98; NĐ 145/2020/NĐ-CP Điều 55-57)
         </h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-gray-600">
+              <tr className="text-left text-primary-500">
                 <th className="pb-2">Loại</th>
                 <th className="pb-2 text-center">Ca ngày</th>
                 <th className="pb-2 text-center">Ca đêm (22h-6h)</th>
               </tr>
             </thead>
-            <tbody className="text-gray-800">
+            <tbody className="text-primary-700">
               <tr>
                 <td className="py-1">Ngày thường</td>
                 <td className="py-1 text-center font-medium">150%</td>
@@ -697,7 +697,7 @@ export default function OvertimeCalculator({
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-primary-400 mt-2">
           * Ca đêm = hệ số ngày + 30% + 20% × tiền lương giờ ban ngày của ngày đó. Ngày thường: 200% nếu không làm
           thêm ban ngày, 210% nếu đã làm thêm ban ngày trước đó.
         </p>
@@ -724,9 +724,9 @@ function OvertimeEntryCard({
   const amount = hourlyRate * rate * entry.hours;
 
   const typeColors: Record<OvertimeType, string> = {
-    weekday: "border-blue-200 bg-blue-50",
-    weekend: "border-orange-200 bg-orange-50",
-    holiday: "border-red-200 bg-red-50",
+    weekday: "border-primary-200 bg-primary-50",
+    weekend: "border-seal/20 bg-seal/5",
+    holiday: "border-seal/30 bg-seal/5",
   };
 
   return (
@@ -750,7 +750,7 @@ function OvertimeEntryCard({
                 className={`px-2 py-1 rounded ${
                   entry.shift === "day"
                     ? "bg-white shadow-sm font-medium"
-                    : "text-gray-500 hover:bg-white/50"
+                    : "text-primary-400 hover:bg-white/50"
                 }`}
               >
                 Ca ngày
@@ -760,7 +760,7 @@ function OvertimeEntryCard({
                 className={`px-2 py-1 rounded ${
                   entry.shift === "night"
                     ? "bg-white shadow-sm font-medium"
-                    : "text-gray-500 hover:bg-white/50"
+                    : "text-primary-400 hover:bg-white/50"
                 }`}
               >
                 Ca đêm
@@ -780,14 +780,14 @@ function OvertimeEntryCard({
                 min={0.5}
                 max={12}
                 step={0.5}
-                className="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-primary-500"
+                className="w-16 px-2 py-1 text-sm border border-line rounded focus:ring-1 focus:ring-primary-500"
               />
-              <span className="text-xs text-gray-500">giờ</span>
+              <span className="text-xs text-primary-400">giờ</span>
             </div>
           </div>
 
           {entry.type === "weekday" && entry.shift === "night" && (
-            <label className="flex items-center gap-2 mt-2 text-xs text-gray-600 cursor-pointer">
+            <label className="flex items-center gap-2 mt-2 text-xs text-primary-500 cursor-pointer">
               <input
                 type="checkbox"
                 checked={entry.afterDayOvertime ?? false}
@@ -803,7 +803,7 @@ function OvertimeEntryCard({
           <div className="font-medium text-sm">{formatCurrency(amount)}</div>
           <button
             onClick={onRemove}
-            className="text-xs text-red-600 hover:text-red-800 mt-1"
+            className="text-xs text-seal hover:text-seal mt-1"
           >
             Xóa
           </button>

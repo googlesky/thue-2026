@@ -123,7 +123,7 @@ export default function ContentCreatorTax({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-pink-500 to-purple-600 rounded-xl p-6 text-white">
+      <div className="bg-primary-700 rounded-xl p-6 text-white">
         <h2 className="text-2xl font-bold mb-2">Thuế Content Creator</h2>
         <p className="opacity-90">
           Tính thuế cho YouTuber, TikToker, KOL, Affiliate Marketing
@@ -132,7 +132,7 @@ export default function ContentCreatorTax({
 
       {/* Year Selection */}
       <div className="bg-white rounded-xl p-4 shadow-sm">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-primary-600 mb-2">
           Năm tính thuế
         </label>
         <div className="flex flex-wrap gap-2">
@@ -142,28 +142,28 @@ export default function ContentCreatorTax({
               onClick={() => handleYearChange(y)}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 year === y
-                  ? 'bg-purple-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-primary-600 text-white'
+                  : 'bg-primary-50 text-primary-600 hover:bg-primary-100'
               }`}
             >
               {y}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-sm text-primary-400">
           Doanh thu năm {year} không phải nộp thuế: đến <strong>{formatCurrency(threshold)}/năm</strong>
           {year >= 2026 && ` (thu nhập kinh doanh, áp dụng từ kỳ tính thuế 2026). Vượt ngưỡng: GTGT ${formatRate(getDirectVatRate('digital_content', year))} trên toàn bộ doanh thu nội dung số`}
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200">
+      <div className="flex border-b border-line">
         <button
           onClick={() => setActiveTab('input')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             shownTab === 'input'
-              ? 'border-purple-600 text-purple-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700'
+              ? 'border-primary-500 text-primary-600'
+              : 'border-transparent text-primary-400 hover:text-primary-600'
           }`}
         >
           Nhập thu nhập
@@ -173,8 +173,8 @@ export default function ContentCreatorTax({
           disabled={!result}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             shownTab === 'result'
-              ? 'border-purple-600 text-purple-600'
-              : 'border-transparent text-gray-500 hover:text-gray-700 disabled:opacity-50'
+              ? 'border-primary-500 text-primary-600'
+              : 'border-transparent text-primary-400 hover:text-primary-600 disabled:opacity-50'
           }`}
         >
           Kết quả tính thuế
@@ -185,13 +185,13 @@ export default function ContentCreatorTax({
         <>
           {/* Platform Selection */}
           <div className="bg-white rounded-xl p-4 shadow-sm">
-            <h3 className="font-semibold text-gray-900 mb-4">
+            <h3 className="font-semibold text-primary-700 mb-4">
               Chọn nền tảng hoạt động
             </h3>
 
             {/* Foreign Platforms */}
             <div className="mb-4">
-              <p className="text-sm text-gray-500 mb-2">
+              <p className="text-sm text-primary-400 mb-2">
                 Nền tảng nước ngoài: nội dung số, quảng cáo số (tự kê khai)
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
@@ -208,7 +208,7 @@ export default function ContentCreatorTax({
 
             {/* Domestic Platforms */}
             <div>
-              <p className="text-sm text-gray-500 mb-2">
+              <p className="text-sm text-primary-400 mb-2">
                 Tiếp thị liên kết trong nước: hoa hồng
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
@@ -228,7 +228,7 @@ export default function ContentCreatorTax({
           {selectedPlatforms.length > 0 && (
             <div className="bg-white rounded-xl p-4 shadow-sm">
               <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
-                <h3 className="font-semibold text-gray-900">
+                <h3 className="font-semibold text-primary-700">
                   Nhập thu nhập
                 </h3>
                 <label className="flex items-center gap-2 text-sm">
@@ -236,14 +236,14 @@ export default function ContentCreatorTax({
                     type="checkbox"
                     checked={showMonthlyInput}
                     onChange={e => setShowMonthlyInput(e.target.checked)}
-                    className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                    className="rounded border-line text-primary-600 focus:ring-primary-500"
                   />
-                  <span className="text-gray-600">Nhập theo tháng</span>
+                  <span className="text-primary-500">Nhập theo tháng</span>
                 </label>
               </div>
 
               {inputWarning && (
-                <p className="mb-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                <p className="mb-3 text-xs text-primary-700 bg-seal/5 border border-seal/20 rounded-lg px-3 py-2">
                   {inputWarning}
                 </p>
               )}
@@ -256,13 +256,13 @@ export default function ContentCreatorTax({
                   if (!platform) return null;
 
                   return (
-                    <div key={platformId} className="border border-gray-200 rounded-lg p-4">
+                    <div key={platformId} className="border border-line rounded-lg p-4">
                       <div className="flex flex-wrap items-center gap-2 mb-3">
-                        <span className="font-medium text-gray-900">
+                        <span className="font-medium text-primary-700">
                           {platform.name}
                         </span>
                         {platform.type === 'domestic' && !isRegisteredBusiness && (
-                          <span className="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">
+                          <span className="text-xs bg-seal/10 text-primary-700 px-2 py-0.5 rounded">
                             Có thể bị khấu trừ 10%
                           </span>
                         )}
@@ -272,7 +272,7 @@ export default function ContentCreatorTax({
                         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                           {months.map((value, i) => (
                             <div key={i}>
-                              <label className="text-xs text-gray-500">
+                              <label className="text-xs text-primary-400">
                                 T{i + 1}
                               </label>
                               <input
@@ -281,14 +281,14 @@ export default function ContentCreatorTax({
                                 value={value ? formatNumber(value) : ''}
                                 onChange={e => updateMonthlyIncome(platformId, i, e.target.value)}
                                 placeholder="0"
-                                className="w-full px-2 py-1 text-sm border border-gray-300 rounded bg-white text-gray-900"
+                                className="w-full px-2 py-1 text-sm border border-line rounded bg-white text-primary-700"
                               />
                             </div>
                           ))}
                         </div>
                       ) : (
                         <div>
-                          <label className="text-sm text-gray-500">
+                          <label className="text-sm text-primary-400">
                             Thu nhập cả năm (VND)
                           </label>
                           <input
@@ -297,13 +297,13 @@ export default function ContentCreatorTax({
                             value={annualIncome ? formatNumber(annualIncome) : ''}
                             onChange={e => updateAnnualIncome(platformId, e.target.value)}
                             placeholder="Nhập thu nhập năm..."
-                            className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                            className="w-full mt-1 px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                           />
                         </div>
                       )}
 
                       {annualIncome > 0 && (
-                        <p className="mt-2 text-sm text-gray-500">
+                        <p className="mt-2 text-sm text-primary-400">
                           Tổng: <strong>{formatCurrency(annualIncome)}</strong>
                           {showMonthlyInput && ` (TB: ${formatCurrency(annualIncome / 12)}/tháng)`}
                         </p>
@@ -314,8 +314,8 @@ export default function ContentCreatorTax({
               </div>
 
               {needsExpenses && (
-                <div className="mt-4 border-t border-gray-200 pt-4">
-                  <label className="text-sm text-gray-700">
+                <div className="mt-4 border-t border-line pt-4">
+                  <label className="text-sm text-primary-600">
                     Chi phí có hóa đơn cả năm (VND): cần khi doanh thu trên {formatTy(getPercentageMethodMaxRevenue(2027))} (từ 2027, bắt buộc phương pháp thu nhập)
                   </label>
                   <input
@@ -324,7 +324,7 @@ export default function ContentCreatorTax({
                     value={annualExpenses ? formatNumber(annualExpenses) : ''}
                     onChange={e => setAnnualExpenses(parseAmount(e.target.value))}
                     placeholder="0"
-                    className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                    className="w-full mt-1 px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                   />
                 </div>
               )}
@@ -338,13 +338,13 @@ export default function ContentCreatorTax({
                 type="checkbox"
                 checked={isRegisteredBusiness}
                 onChange={e => setIsRegisteredBusiness(e.target.checked)}
-                className="w-5 h-5 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                className="w-5 h-5 rounded border-line text-primary-600 focus:ring-primary-500"
               />
               <div>
-                <span className="font-medium text-gray-900">
+                <span className="font-medium text-primary-700">
                   Đã đăng ký kinh doanh/đăng ký thuế
                 </span>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-primary-400">
                   Có mã số thuế cho hoạt động kinh doanh: tự kê khai, không bị bên trả thu nhập khấu trừ 10% theo chế độ tiền công
                 </p>
               </div>
@@ -353,36 +353,36 @@ export default function ContentCreatorTax({
 
           {/* Quick Summary */}
           {result && (
-            <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4">
+            <div className="bg-primary-50 rounded-xl p-4">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-sm text-gray-500">Tổng thu nhập</p>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-sm text-primary-400">Tổng thu nhập</p>
+                  <p className="text-lg font-bold text-primary-700">
                     {formatCurrency(result.totalIncome)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Trạng thái</p>
-                  <p className={`text-lg font-bold ${result.isExempt ? 'text-green-600' : 'text-orange-600'}`}>
+                  <p className="text-sm text-primary-400">Trạng thái</p>
+                  <p className={`text-lg font-bold ${result.isExempt ? 'text-rise' : 'text-primary-700'}`}>
                     {result.isExempt ? 'Không nộp thuế' : 'Chịu thuế'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Thuế phải nộp</p>
-                  <p className="text-lg font-bold text-red-600">
+                  <p className="text-sm text-primary-400">Thuế phải nộp</p>
+                  <p className="text-lg font-bold text-seal">
                     {formatCurrency(result.totalTaxDue)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Đã bị khấu trừ 10%</p>
-                  <p className="text-lg font-bold text-gray-700">
+                  <p className="text-sm text-primary-400">Đã bị khấu trừ 10%</p>
+                  <p className="text-lg font-bold text-primary-600">
                     {formatCurrency(result.totalWithheld)}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setActiveTab('result')}
-                className="mt-4 w-full py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
+                className="mt-4 w-full py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors"
               >
                 Xem chi tiết kết quả
               </button>
@@ -395,35 +395,35 @@ export default function ContentCreatorTax({
         <>
           {/* Result Summary */}
           <div className="bg-white rounded-xl p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 mb-4">
+            <h3 className="font-semibold text-primary-700 mb-4">
               Kết quả tính thuế năm {year}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Left: Income */}
               <div className="space-y-3">
-                <h4 className="text-sm font-medium text-gray-500 uppercase">
+                <h4 className="text-sm font-medium text-primary-400 uppercase">
                   Thu nhập
                 </h4>
                 {result.totalIncomeByPlatform.map(item => (
                   <div key={item.platformId}>
                     <div className="flex justify-between gap-2">
-                      <span className="text-gray-700">{item.platformName}</span>
-                      <span className="font-medium text-gray-900">
+                      <span className="text-primary-600">{item.platformName}</span>
+                      <span className="font-medium text-primary-700">
                         {formatCurrency(item.amount)}
                       </span>
                     </div>
                     {!result.isExempt && result.method === 'khoan' && (
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-primary-400">
                         TNCN {formatRate(item.pitRate)}
                         {year >= 2026 && ` · trừ ngưỡng ${formatCurrency(item.thresholdDeduction)}`}
                       </p>
                     )}
                   </div>
                 ))}
-                <div className="border-t border-gray-200 pt-2 flex justify-between gap-2">
-                  <span className="font-medium text-gray-900">Tổng thu nhập</span>
-                  <span className="font-bold text-gray-900">
+                <div className="border-t border-line pt-2 flex justify-between gap-2">
+                  <span className="font-medium text-primary-700">Tổng thu nhập</span>
+                  <span className="font-bold text-primary-700">
                     {formatCurrency(result.totalIncome)}
                   </span>
                 </div>
@@ -431,48 +431,48 @@ export default function ContentCreatorTax({
 
               {/* Right: Tax */}
               <div className="space-y-3">
-                <h4 className="text-sm font-medium text-gray-500 uppercase">
+                <h4 className="text-sm font-medium text-primary-400 uppercase">
                   Thuế
                 </h4>
                 <div className="flex justify-between gap-2">
-                  <span className="text-gray-700">
+                  <span className="text-primary-600">
                     Ngưỡng không phải nộp thuế
                   </span>
-                  <span className={`font-medium ${result.isExempt ? 'text-green-600' : 'text-gray-900'}`}>
+                  <span className={`font-medium ${result.isExempt ? 'text-rise' : 'text-primary-700'}`}>
                     {formatCurrency(result.threshold)}
                   </span>
                 </div>
                 {!result.isExempt && (
                   <>
                     <div className="flex justify-between gap-2">
-                      <span className="text-gray-700">Thuế GTGT (toàn bộ doanh thu)</span>
-                      <span className="font-medium text-gray-900">
+                      <span className="text-primary-600">Thuế GTGT (toàn bộ doanh thu)</span>
+                      <span className="font-medium text-primary-700">
                         {formatCurrency(result.vatAmount)}
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-gray-700">
+                      <span className="text-primary-600">
                         Thuế TNCN ({year >= 2026 ? getTaxMethodLabel(result.method, year) : 'thuế khoán 2025'})
                       </span>
-                      <span className="font-medium text-gray-900">
+                      <span className="font-medium text-primary-700">
                         {formatCurrency(result.pitAmount)}
                       </span>
                     </div>
                     {result.pitReduction > 0 && (
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-primary-400">
                         Đã giảm 30% thuế TNCN (NĐ 398/2026/NĐ-CP): −{formatCurrency(result.pitReduction)}
                       </p>
                     )}
                   </>
                 )}
-                <div className="border-t border-gray-200 pt-2 flex justify-between gap-2">
-                  <span className="font-medium text-gray-900">Tổng thuế phải nộp</span>
-                  <span className="font-bold text-red-600">
+                <div className="border-t border-line pt-2 flex justify-between gap-2">
+                  <span className="font-medium text-primary-700">Tổng thuế phải nộp</span>
+                  <span className="font-bold text-seal">
                     {formatCurrency(result.totalTaxDue)}
                   </span>
                 </div>
                 {result.totalWithheld > 0 && (
-                  <div className="flex justify-between gap-2 text-gray-600">
+                  <div className="flex justify-between gap-2 text-primary-500">
                     <span>Đã bị khấu trừ 10% (tiền công, quyết toán riêng)</span>
                     <span className="font-medium">{formatCurrency(result.totalWithheld)}</span>
                   </div>
@@ -481,10 +481,10 @@ export default function ContentCreatorTax({
             </div>
 
             {/* Effective Rate */}
-            <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+            <div className="mt-6 p-4 bg-primary-50 rounded-lg">
               <div className="flex justify-between items-center">
-                <span className="text-gray-700">Thuế suất thực tế</span>
-                <span className="text-2xl font-bold text-purple-600">
+                <span className="text-primary-600">Thuế suất thực tế</span>
+                <span className="text-2xl font-bold text-primary-600">
                   {result.effectiveTaxRate.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
                 </span>
               </div>
@@ -493,47 +493,47 @@ export default function ContentCreatorTax({
 
           {/* Quarterly Breakdown */}
           <div className="bg-white rounded-xl p-6 shadow-sm">
-            <h3 className="font-semibold text-gray-900 mb-2">
+            <h3 className="font-semibold text-primary-700 mb-2">
               Kê khai theo quý
             </h3>
             {result.isExempt ? (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-primary-500">
                 Không vượt ngưỡng: không phải khai thuế theo quý
                 {year >= 2026 && '; thông báo doanh thu (Mẫu 01/TKN-CNKD) chậm nhất 31/01 năm sau'}.
               </p>
             ) : (
               <>
-                <p className="text-sm text-gray-500 mb-4">
+                <p className="text-sm text-primary-400 mb-4">
                   Nghĩa vụ phát sinh từ quý doanh thu lũy kế vượt ngưỡng; quý đó kê khai cả phần doanh thu từ đầu năm.
                   Hạn nộp: ngày cuối cùng của tháng đầu quý sau. Số theo quý là ước tính (phương pháp thu nhập tạm tính trên lợi nhuận lũy kế, quyết toán năm mới chốt).
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200">
-                        <th className="text-left py-2 text-gray-500">Quý</th>
-                        <th className="text-right py-2 text-gray-500">Thu nhập</th>
-                        <th className="text-right py-2 text-gray-500">Thuế</th>
-                        <th className="text-right py-2 text-gray-500">Khấu trừ 10%</th>
-                        <th className="text-right py-2 text-gray-500">Hạn nộp</th>
+                      <tr className="border-b border-line">
+                        <th className="text-left py-2 text-primary-400">Quý</th>
+                        <th className="text-right py-2 text-primary-400">Thu nhập</th>
+                        <th className="text-right py-2 text-primary-400">Thuế</th>
+                        <th className="text-right py-2 text-primary-400">Khấu trừ 10%</th>
+                        <th className="text-right py-2 text-primary-400">Hạn nộp</th>
                       </tr>
                     </thead>
                     <tbody>
                       {result.quarters.map(q => (
-                        <tr key={q.quarter} className="border-b border-gray-100">
-                          <td className="py-3 font-medium text-gray-900">
+                        <tr key={q.quarter} className="border-b border-line">
+                          <td className="py-3 font-medium text-primary-700">
                             Quý {q.quarter}
                           </td>
-                          <td className="py-3 pl-2 text-right text-gray-700">
+                          <td className="py-3 pl-2 text-right text-primary-600">
                             {formatCurrency(q.income)}
                           </td>
-                          <td className="py-3 pl-2 text-right text-red-600">
+                          <td className="py-3 pl-2 text-right text-seal">
                             {formatCurrency(q.tax)}
                           </td>
-                          <td className="py-3 pl-2 text-right text-gray-600">
+                          <td className="py-3 pl-2 text-right text-primary-500">
                             {formatCurrency(q.withheld)}
                           </td>
-                          <td className="py-3 pl-2 text-right text-gray-500 whitespace-nowrap">
+                          <td className="py-3 pl-2 text-right text-primary-400 whitespace-nowrap">
                             {q.deadline}
                           </td>
                         </tr>
@@ -548,7 +548,7 @@ export default function ContentCreatorTax({
           {/* Recommendations */}
           {result.recommendations.length > 0 && (
             <div className="bg-white rounded-xl p-6 shadow-sm">
-              <h3 className="font-semibold text-gray-900 mb-4">
+              <h3 className="font-semibold text-primary-700 mb-4">
                 Lưu ý và khuyến nghị
               </h3>
               <div className="space-y-3">
@@ -557,27 +557,27 @@ export default function ContentCreatorTax({
                     key={rec.id}
                     className={`p-4 rounded-lg ${
                       rec.type === 'warning'
-                        ? 'bg-yellow-50 border border-yellow-200'
+                        ? 'bg-seal/5 border border-seal/20'
                         : rec.type === 'tip'
-                        ? 'bg-green-50 border border-green-200'
-                        : 'bg-blue-50 border border-blue-200'
+                        ? 'bg-rise/5 border border-rise/30'
+                        : 'bg-primary-50 border border-primary-200'
                     }`}
                   >
                     <h4 className={`font-medium ${
                       rec.type === 'warning'
-                        ? 'text-yellow-800'
+                        ? 'text-primary-700'
                         : rec.type === 'tip'
-                        ? 'text-green-800'
-                        : 'text-blue-800'
+                        ? 'text-rise'
+                        : 'text-primary-700'
                     }`}>
                       {rec.title}
                     </h4>
                     <p className={`mt-1 text-sm ${
                       rec.type === 'warning'
-                        ? 'text-yellow-700'
+                        ? 'text-primary-700'
                         : rec.type === 'tip'
-                        ? 'text-green-700'
-                        : 'text-blue-700'
+                        ? 'text-rise'
+                        : 'text-primary-700'
                     }`}>
                       {rec.description}
                     </p>
@@ -588,8 +588,8 @@ export default function ContentCreatorTax({
           )}
 
           {/* Legal Reference */}
-          <div className="bg-gray-50 rounded-xl p-4 text-sm text-gray-600">
-            <h4 className="font-medium text-gray-900 mb-2">Căn cứ pháp lý</h4>
+          <div className="bg-primary-50 rounded-xl p-4 text-sm text-primary-500">
+            <h4 className="font-medium text-primary-700 mb-2">Căn cứ pháp lý</h4>
             <ul className="list-disc list-inside space-y-1">
               <li>Luật Thuế TNCN 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16): thu nhập từ kinh doanh dựa trên nền tảng số là thu nhập kinh doanh (Điều 3.1.d), áp dụng từ kỳ tính thuế 2026</li>
               <li>NĐ 68/2026/NĐ-CP (sửa đổi bởi NĐ 141/2026/NĐ-CP), TT 18/2026/TT-BTC về hộ, cá nhân kinh doanh</li>
@@ -631,12 +631,12 @@ function PlatformButton({
       title={platform.description}
       className={`p-3 rounded-lg border-2 transition-all text-left ${
         selected
-          ? 'border-purple-600 bg-purple-50'
-          : 'border-gray-200 hover:border-gray-300'
+          ? 'border-primary-500 bg-primary-50'
+          : 'border-line hover:border-line'
       }`}
     >
       <span className={`text-sm font-medium ${
-        selected ? 'text-purple-700' : 'text-gray-700'
+        selected ? 'text-primary-700' : 'text-primary-600'
       }`}>
         {platform.name}
       </span>

@@ -70,11 +70,11 @@ export default function SaveDialog({ snapshot, onSave, onClose }: SaveDialogProp
       >
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h3 id="save-dialog-title" className="text-xl font-bold text-gray-800">Lưu tính toán</h3>
+          <h3 id="save-dialog-title" className="text-xl font-bold text-primary-700">Lưu tính toán</h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="text-primary-400 hover:text-primary-600 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
             title="Đóng"
             aria-label="Đóng"
           >
@@ -88,8 +88,8 @@ export default function SaveDialog({ snapshot, onSave, onClose }: SaveDialogProp
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Label input */}
           <div>
-            <label htmlFor="save-dialog-label" className="block text-sm font-medium text-gray-700 mb-2">
-              Tên bản lưu <span className="text-red-500">*</span>
+            <label htmlFor="save-dialog-label" className="block text-sm font-medium text-primary-600 mb-2">
+              Tên bản lưu <span className="text-seal">*</span>
             </label>
             <input
               ref={inputRef}
@@ -99,11 +99,11 @@ export default function SaveDialog({ snapshot, onSave, onClose }: SaveDialogProp
               onChange={(e) => setLabel(e.target.value)}
               placeholder="Ví dụ: Lương tháng 9/2026"
               aria-describedby={isDuplicate ? 'save-dialog-duplicate' : undefined}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
               required
             />
             {isDuplicate && (
-              <p id="save-dialog-duplicate" className="mt-1.5 text-xs text-amber-700">
+              <p id="save-dialog-duplicate" className="mt-1.5 text-xs text-primary-700">
                 Đã có bản lưu cùng tên. Bản mới vẫn được lưu riêng, nên đặt tên khác để dễ phân biệt.
               </p>
             )}
@@ -111,7 +111,7 @@ export default function SaveDialog({ snapshot, onSave, onClose }: SaveDialogProp
 
           {/* Description input */}
           <div>
-            <label htmlFor="save-dialog-description" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="save-dialog-description" className="block text-sm font-medium text-primary-600 mb-2">
               Mô tả (tùy chọn)
             </label>
             <textarea
@@ -120,14 +120,14 @@ export default function SaveDialog({ snapshot, onSave, onClose }: SaveDialogProp
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ghi chú thêm..."
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+              className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
             />
           </div>
 
           {/* Error message */}
           {error && (
-            <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm text-red-700">{error}</p>
+            <div role="alert" className="p-3 bg-seal/5 border border-seal/30 rounded-lg">
+              <p className="text-sm text-seal">{error}</p>
             </div>
           )}
 
@@ -142,7 +142,7 @@ export default function SaveDialog({ snapshot, onSave, onClose }: SaveDialogProp
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
+              className="flex-1 px-4 py-3 bg-primary-50 hover:bg-primary-100 text-primary-600 rounded-lg font-medium transition-colors"
             >
               Hủy
             </button>

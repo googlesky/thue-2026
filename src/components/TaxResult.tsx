@@ -41,11 +41,11 @@ function TaxResultComponent({
     <div className="space-y-6">
       {/* Notice about declared salary */}
       {hasDeclaredSalary && (
-        <div className="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
+        <div className="bg-seal/5 border-l-4 border-seal/30 p-4 rounded-r-lg">
           <div className="flex">
             <div className="flex-shrink-0">
               <svg
-                className="h-5 w-5 text-amber-400"
+                className="h-5 w-5 text-seal"
                 viewBox="0 0 20 20"
                 fill="currentColor"
               >
@@ -57,7 +57,7 @@ function TaxResultComponent({
               </svg>
             </div>
             <div className="ml-3">
-              <p className="text-sm text-amber-700">
+              <p className="text-sm text-primary-700">
                 <span className="font-medium">Lưu ý:</span> Bảo hiểm tính trên
                 lương khai báo{" "}
                 <span className="font-semibold">
@@ -84,7 +84,7 @@ function TaxResultComponent({
 
       {/* Other income summary: kỳ theo số đã nhập từng khoản, không cộng với lương tháng */}
       {hasOtherIncome && (
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-6 text-white">
+        <div className="bg-primary-700 rounded-xl p-6 text-white">
           <div className="flex items-center gap-3 mb-2">
             <svg
               className="w-8 h-8"
@@ -101,30 +101,30 @@ function TaxResultComponent({
             </svg>
             <h3 className="text-xl font-bold">Thu nhập khác</h3>
           </div>
-          <p className="text-blue-100 text-xs mb-4">
+          <p className="text-primary-100 text-xs mb-4">
             Theo số tiền đã nhập cho từng khoản (cho thuê tài sản tính theo
             năm), tính riêng, không cộng với lương tháng.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
             <div>
-              <div className="text-blue-100 text-sm">Tổng thu nhập</div>
+              <div className="text-primary-100 text-sm">Tổng thu nhập</div>
               <div className="text-2xl font-bold font-mono tabular-nums">
                 {formatCurrency(otherIncomeTax.totalIncome)}
               </div>
             </div>
             <div>
-              <div className="text-blue-100 text-sm">Thuế TNCN</div>
+              <div className="text-primary-100 text-sm">Thuế TNCN</div>
               <div className="text-2xl font-bold font-mono tabular-nums">
                 {formatCurrency(otherIncomeTax.totalTax - otherVAT)}
               </div>
               {otherVAT > 0 && (
-                <div className="text-blue-100 text-xs mt-1">
+                <div className="text-primary-100 text-xs mt-1">
                   + thuế GTGT cho thuê {formatCurrency(otherVAT)}
                 </div>
               )}
             </div>
             <div>
-              <div className="text-blue-100 text-sm">Thực nhận</div>
+              <div className="text-primary-100 text-sm">Thực nhận</div>
               <div className="text-2xl font-bold font-mono tabular-nums">
                 {formatCurrency(otherIncomeTax.totalNet)}
               </div>
@@ -137,7 +137,7 @@ function TaxResultComponent({
       <div className="card border-2 border-primary-200 bg-primary-50/30">
         <div className="flex items-center gap-2 mb-4">
           <div className="w-3 h-3 rounded-full bg-primary-500"></div>
-          <h3 className="text-lg font-bold text-gray-800">Kết quả tính thuế</h3>
+          <h3 className="text-lg font-bold text-primary-700">Kết quả tính thuế</h3>
           <span className="text-xs bg-primary-100 text-primary-700 px-2 py-1 rounded-full">
             Luật 109/2025 – 5 bậc
           </span>
@@ -160,8 +160,8 @@ function TaxResultComponent({
       <Suspense
         fallback={
           <div className="card mt-6 animate-pulse">
-            <div className="h-6 bg-gray-200 rounded w-48 mb-4"></div>
-            <div className="h-[320px] bg-gray-100 rounded"></div>
+            <div className="h-6 bg-primary-100 rounded w-48 mb-4"></div>
+            <div className="h-[320px] bg-primary-50 rounded"></div>
           </div>
         }
       >
@@ -279,7 +279,7 @@ const ResultDetails = memo(function ResultDetails({
         <div key={index} className="flex justify-between text-sm">
           <span
             className={
-              item.isHeader ? "text-gray-700 font-medium" : "text-gray-600"
+              item.isHeader ? "text-primary-600 font-medium" : "text-primary-500"
             }
           >
             {item.label}
@@ -288,10 +288,10 @@ const ResultDetails = memo(function ResultDetails({
             className={
               item.isPositive
                 ? item.isSubItem
-                  ? "text-green-500"
-                  : "font-medium text-green-600"
+                  ? "text-rise"
+                  : "font-medium text-rise"
                 : item.value < 0
-                  ? "text-gray-500"
+                  ? "text-primary-400"
                   : "font-medium"
             }
           >
@@ -303,21 +303,21 @@ const ResultDetails = memo(function ResultDetails({
 
       <div className="border-t pt-3 mt-3">
         <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Thu nhập tính thuế</span>
+          <span className="text-primary-500">Thu nhập tính thuế</span>
           <span className="font-medium">{formatCurrency(taxableIncome)}</span>
         </div>
       </div>
 
-      <div className="bg-gray-50 rounded-lg p-4 mt-4">
+      <div className="bg-primary-50 rounded-lg p-4 mt-4">
         <div className="flex justify-between items-center">
-          <span className="font-medium text-gray-700">Thuế TNCN phải nộp</span>
+          <span className="font-medium text-primary-600">Thuế TNCN phải nộp</span>
           <span
             className={`text-2xl font-bold font-mono tabular-nums ${colorClass}`}
           >
             {formatCurrency(taxAmount)}
           </span>
         </div>
-        <div className="flex justify-between text-sm mt-2 text-gray-500">
+        <div className="flex justify-between text-sm mt-2 text-primary-400">
           <span>Thuế suất thực tế</span>
           <span>{PERCENT_FORMAT.format(effectiveRate)}%</span>
         </div>
@@ -325,8 +325,8 @@ const ResultDetails = memo(function ResultDetails({
 
       <div className="border-t pt-3 mt-3">
         <div className="flex justify-between">
-          <span className="font-medium text-gray-700">Thu nhập thực nhận</span>
-          <span className="text-xl font-bold text-green-600 font-mono tabular-nums">
+          <span className="font-medium text-primary-600">Thu nhập thực nhận</span>
+          <span className="text-xl font-bold text-rise font-mono tabular-nums">
             {formatCurrency(netIncome)}
           </span>
         </div>
@@ -352,15 +352,15 @@ const TaxBreakdown = memo(function TaxBreakdown({
   if (safeBreakdown.length === 0) {
     return (
       <div className="card">
-        <h4 className="font-semibold text-gray-800 mb-4">{title}</h4>
-        <p className="text-gray-500 text-center py-4">Không phải nộp thuế</p>
+        <h4 className="font-semibold text-primary-700 mb-4">{title}</h4>
+        <p className="text-primary-400 text-center py-4">Không phải nộp thuế</p>
       </div>
     );
   }
 
   return (
     <div className="card">
-      <h4 className="font-semibold text-gray-800 mb-4">{title}</h4>
+      <h4 className="font-semibold text-primary-700 mb-4">{title}</h4>
       <div className="space-y-2">
         {safeBreakdown.map((item, index) => (
           <div key={index} className="flex items-center gap-3">
@@ -370,14 +370,14 @@ const TaxBreakdown = memo(function TaxBreakdown({
             ></div>
             <div className="flex-1">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">
+                <span className="text-primary-500">
                   Bậc {item.bracket} ({(item.rate * 100).toFixed(0)}%)
                 </span>
                 <span className="font-medium">
                   {formatCurrency(item.taxAmount)}
                 </span>
               </div>
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-primary-400">
                 {formatCurrency(item.taxableAmount)} ×{" "}
                 {(item.rate * 100).toFixed(0)}%
               </div>

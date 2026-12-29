@@ -1,286 +1,206 @@
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import HeroCompare from '@/components/HeroCompare';
-import LawStatus, { LawPending } from '@/components/LawStatus';
-import { TAB_GROUPS } from '@/lib/tabCatalog';
-import { LAW_CHANGES, formatViDate, type LawChangeGroup } from '@/lib/lawChanges';
+import Wallet2027 from '@/components/Wallet2027';
+import { LawPending } from '@/components/LawStatus';
+import { CompareBars } from '@/components/ui/CompareBars';
+import { formatViDate } from '@/lib/lawChanges';
+import { LAW_VERIFIED } from '@/lib/site';
+import { TAB_GROUPS, type TabItem, type TabType } from '@/lib/tabCatalog';
+import { formatNumber } from '@/lib/taxCalculator';
+import { toolPath } from '@/lib/toolPages';
+import { HIGHLIGHTS_2027, type Highlight } from '@/lib/wallet2027';
 
-/**
- * Trang chủ - "Luật đổi. Lương bạn đổi bao nhiêu?"
- *
- * Việc duy nhất của trang: cho người lao động thấy ngay luật nào vừa/sắp đổi
- * và thực nhận của họ thay đổi thế nào - trước khi mời dùng công cụ chi tiết.
- */
+/** Home page answers one question: how does 2027 change my wallet? Only the pay slip runs on the client. */
 
 const FAQ: { q: string; a: string }[] = [
-  {
-    q: 'Vì sao thực nhận của tôi tăng từ 2026?',
-    a: 'Luật 109/2025/QH15 nâng giảm trừ bản thân từ 11 lên 15,5 triệu/tháng và giãn biểu thuế còn 5 bậc. Phần lớn người làm công ăn lương nộp thuế ít hơn, nên thực nhận tăng.',
-  },
-  {
-    q: 'Vì sao từ 01/07/2026 lương tôi lại giảm nhẹ?',
-    a: 'Lương cơ sở tăng lên 2,53 triệu kéo trần đóng BHXH, BHYT từ 46,8 lên 50,6 triệu. Nếu lương bạn trên 46,8 triệu/tháng, phần đóng bảo hiểm tăng nên thực nhận giảm một chút; đổi lại mức hưởng BHXH sau này tính trên nền cao hơn.',
-  },
   {
     q: 'Từ 01/01/2027 thuế lương có đổi không?',
     a: 'Biểu thuế 5 bậc và mức giảm trừ không đổi. Chỉ trần đóng BHTN đổi theo lương tối thiểu vùng mới (vùng I: từ 106,2 lên 114 triệu), nên ở vùng I chỉ người lương trên 106,2 triệu/tháng mới thấy thực nhận khác.',
   },
   {
-    q: 'Tiền học phí, viện phí có được trừ khi tính thuế không?',
-    a: 'Có, từ kỳ tính thuế 2026. Chi khám chữa bệnh trong danh mục BHYT được trừ tối đa 23 triệu/năm, học phí tối đa 24 triệu/năm, cho bản thân và người phụ thuộc, cần hóa đơn chứng từ và không được chi trả từ nguồn khác. Muốn được trừ, bạn phải tự quyết toán thuế (không ủy quyền cho công ty).',
+    q: 'Vì sao xăng có ba kịch bản?',
+    a: `Luật hiện có đưa thuế môi trường xăng về 4.000 đ/lít từ 01/01/2027. Đến ${formatViDate(LAW_VERIFIED)}, Bộ Tài chính đề xuất hai phương án giảm đến hết 31/3/2027, chưa thấy ban hành. Trang tính theo luật, kèm hai dự thảo để bạn so.`,
   },
   {
-    q: 'Số liệu ở đây lấy từ đâu?',
-    a: 'Công thức bám theo văn bản pháp luật: Luật 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16), Nghị định 253/2026/NĐ-CP, Thông tư 87/2026/TT-BTC, Nghị quyết 110/2025/UBTVQH15, Nghị định 141/2026/NĐ-CP, Nghị định 161/2026/NĐ-CP, Nghị định 293/2025/NĐ-CP. Phần từ 2027 theo Luật 33/2026/QH16, Luật 66/2025/QH15, Nghị quyết 43/2026/QH16, Nghị định 398/2026, 399/2026, 417/2026 và 424/2026/NĐ-CP. Thuế xăng dầu theo Nghị quyết 579/2018/UBTVQH14 và Nghị quyết 45/2026/NQ-CP; mức từ 01/01/2027 còn chờ nghị quyết của Chính phủ. Mỗi mốc hiệu lực được tính đúng theo ngày.',
+    q: 'Chi tiêu nào thuộc diện GTGT 8%?',
+    a: 'Ví dụ: ăn ngoài hàng, quần áo, giày dép, đồ dùng gia đình. Không tính: viễn thông, ngân hàng, bảo hiểm, nhà đất, hàng chịu thuế tiêu thụ đặc biệt, xăng. Mức 8% áp dụng đến hết 31/12/2026.',
   },
   {
-    q: 'Tôi cần khai gì để dùng công cụ?',
-    a: 'Không cần đăng ký hay nhập thông tin cá nhân. Mọi phép tính chạy ngay trên trình duyệt của bạn.',
+    q: 'Số liệu ở đây lấy từ đâu, tôi có phải khai gì không?',
+    a: `Từ các văn bản pháp luật ghi bên dưới, đối chiếu đến ${formatViDate(LAW_VERIFIED)}. Không cần đăng ký hay nhập thông tin cá nhân; mọi phép tính chạy ngay trên trình duyệt của bạn.`,
   },
 ];
 
-const NEXT_CHANGE = LAW_CHANGES.find((g) => g.effective === '2027-01-01');
-const LATER_CHANGES = LAW_CHANGES.filter((g) => g.effective > '2027-01-01');
-const CHANGES_2026 = LAW_CHANGES.filter((g) => g.effective < '2027-01-01');
+const FAQ_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
 
-function LawCard({ group }: { group: LawChangeGroup }) {
+const ROLES: { name: string; change: string; links: [TabType, string][] }[] = [
+  {
+    name: 'Người đi làm',
+    change: 'Biểu thuế 5 bậc và giảm trừ 15,5 triệu đồng giữ nguyên trong 2027. Lương trên 106,2 triệu đồng ở vùng I đóng thêm bảo hiểm thất nghiệp.',
+    links: [['calculator', 'Tính thuế từ lương'], ['gross-net', 'Đổi GROSS ⇄ NET'], ['annual-settlement', 'Quyết toán thuế']],
+  },
+  {
+    name: 'Hộ kinh doanh',
+    change: 'Từ 01/01/2027 GTGT theo tỷ lệ hết được giảm 20%. Doanh thu đến 10 tỷ đồng được chọn nộp theo tỷ lệ % doanh thu.',
+    links: [['household-business', 'Thuế hộ kinh doanh'], ['business-form', 'So sánh hình thức kinh doanh']],
+  },
+  {
+    name: 'Chủ doanh nghiệp nhỏ',
+    change: 'Doanh thu đến 10 tỷ đồng tự chọn nộp thuế TNDN theo tỷ lệ % từ kỳ 2027. Bảo hiểm phía công ty đóng từ 21,5% còn 21,3% từ 01/02 đến 31/12/2027.',
+    links: [['corporate-tax', 'Thuế TNDN'], ['employer-cost', 'Chi phí nhà tuyển dụng'], ['vat', 'Thuế GTGT']],
+  },
+  {
+    name: 'Sắp mua xe hoặc nhà',
+    change: 'Ô tô điện: trước bạ lần đầu 0% đến hết 31/12/2030. Xe bán tải cabin kép đến 2.500 cm³: tiêu thụ đặc biệt từ 15% lên 18% từ 01/01/2027.',
+    links: [['registration-fee', 'Lệ phí trước bạ'], ['mua-nha', 'Vay mua nhà'], ['excise-tax', 'Thuế tiêu thụ đặc biệt']],
+  },
+];
+
+// Fuel carried no VAT to declare in 2026, which is not the same as a 0% rate
+const highlightFormat = ({ key, unit }: Highlight) => (value: number) =>
+  key === 'fuel-vat' && value === 0 ? 'không thu' : unit === '%' ? `${formatNumber(value)}%` : `${formatNumber(value)} ${unit}`;
+
+const TOOL_COUNT = TAB_GROUPS.reduce((n, g) => n + g.tabs.length, 0);
+
+const SECTION = 'border-b border-line scroll-mt-20';
+const WRAP = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
+const H2 = 'text-2xl font-extrabold tracking-tight text-primary-700 sm:text-4xl';
+const TEXT_LINK = 'inline-flex min-h-[44px] items-center text-sm font-semibold text-primary-700 underline decoration-primary-200 underline-offset-4 hover:decoration-primary-700';
+
+function ToolLink({ tab }: { tab: TabItem }) {
   return (
-    <div className="card p-0 overflow-hidden">
-      <div className="flex items-center justify-between gap-3 flex-wrap px-5 sm:px-6 py-4 border-b border-line bg-primary-50/50">
-        <span className="stamp">Từ {formatViDate(group.effective)}</span>
-        <span className="text-xs text-primary-400 flex items-center gap-x-2 gap-y-1 flex-wrap">
-          <LawStatus group={{ effective: group.effective, until: group.until }} />
-          <span>{group.note}</span>
-        </span>
-      </div>
-      <ul className="divide-y divide-line">
-        {group.items.map((item) => (
-          <li key={item.label} className="px-5 sm:px-6 py-4">
-            <div className="flex items-baseline justify-between gap-x-3 gap-y-1 flex-wrap">
-              <p className="font-semibold text-primary-700 text-sm">
-                {item.tab ? (
-                  <Link
-                    href={`/tinh-thue#${item.tab}`}
-                    className="hover:underline underline-offset-4 decoration-primary-200"
-                  >
-                    {item.label}
-                  </Link>
-                ) : (
-                  item.label
-                )}
-                <LawPending item={item} />
-              </p>
-              <p className="font-data text-[13px] text-primary-600">
-                <span className="text-primary-400 line-through decoration-seal/40">
-                  {item.before}
-                </span>{' '}
-                <span aria-hidden>→</span>{' '}
-                <span className="font-semibold">{item.after}</span>
-              </p>
-            </div>
-            <p className="text-xs text-primary-400 mt-1.5">
-              Ảnh hưởng: {item.affects}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <li>
+      <Link
+        href={toolPath(tab.id)}
+        className="flex min-h-[44px] items-center justify-between gap-3 border-b border-line py-2 text-sm font-medium text-primary-600 hover:border-primary-400 hover:text-primary-700"
+      >
+        {tab.label}
+        <span aria-hidden="true" className="text-primary-300">→</span>
+      </Link>
+    </li>
   );
 }
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-paper">
+    <main id="main-content" className="min-h-screen bg-paper">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_LD) }} />
       <Header variant="solid" showSpacer={true} />
 
-      {/* ===== Hero: luận đề + phiếu so sánh ===== */}
-      <section className="border-b border-line">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
-            <div className="max-w-xl">
-              <p className="font-data text-xs font-semibold tracking-[0.08em] text-seal uppercase mb-5">
-                Luật 109/2025/QH15 · NĐ 253/2026/NĐ-CP
-              </p>
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-primary-700 leading-[1.08] mb-6">
-                Luật đổi.
-                <br />
-                Lương bạn đổi bao nhiêu?
-              </h1>
-              <p className="text-lg text-primary-500 leading-relaxed mb-8">
-                Năm 2026 đã đổi hai đợt: thuế lương giảm từ 01/01, trần bảo hiểm
-                tăng từ 01/07. Đợt 01/01/2027 chạm vào lương tối thiểu, thuế
-                GTGT, xăng, bia rượu và hộ kinh doanh. Nhập lương để xem thực
-                nhận của bạn qua từng mốc.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  href="/tinh-thue"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg transition-colors"
-                >
-                  Tính chi tiết trường hợp của bạn
-                </Link>
-                <a
-                  href="#thay-doi"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 text-primary-600 font-semibold rounded-lg border border-line hover:border-primary-300 bg-white transition-colors"
-                >
-                  Xem điều gì thay đổi
-                </a>
-                <Link
-                  href="/tinh-thue#tax-changes"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 text-primary-600 font-semibold rounded-lg border border-line hover:border-primary-300 bg-white transition-colors"
-                >
-                  So sánh nay và 2027
-                </Link>
-              </div>
-
-              {/* Ba con số cốt lõi của đợt đổi luật */}
-              <ul className="mt-10 pt-6 border-t border-line space-y-3 max-w-md">
-                {[
-                  { label: 'Giảm trừ bản thân', value: '11tr → 15,5tr đ/tháng' },
-                  { label: 'Lương tối thiểu vùng I (01/01/2027)', value: '5,31tr → 5,7tr đ' },
-                  { label: 'Trần BHXH · BHYT (từ 01/07)', value: '46,8tr → 50,6tr đ' },
-                ].map((row) => (
-                  <li key={row.label} className="leader-row">
-                    <span className="leader-label text-sm text-primary-500">{row.label}</span>
-                    <span className="leader-dots" aria-hidden />
-                    <span className="font-data text-sm font-semibold text-primary-700 whitespace-nowrap">
-                      {row.value}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <HeroCompare />
-          </div>
+      <div className={SECTION}>
+        <div className={`${WRAP} pb-10 pt-4 sm:pt-10 lg:pb-16 lg:pt-12`}>
+          <Wallet2027 />
         </div>
-      </section>
+      </div>
 
-      {/* ===== Sổ thay đổi luật ===== */}
-      <section id="thay-doi" className="border-b border-line scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div className="max-w-2xl mb-10">
-            <p className="eyebrow mb-3">Sổ thay đổi</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary-700 mb-3">
-              Thuế, bảo hiểm đổi gì từ 2027?
-            </h2>
-            <p className="text-primary-500">
-              Từng khoản mục, trước và sau, kèm nhóm người bị ảnh hưởng. Bấm vào
-              tên khoản mục để tính thử.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            {NEXT_CHANGE && <LawCard group={NEXT_CHANGE} />}
-            <div className="grid grid-cols-1 gap-6">
-              {LATER_CHANGES.map((group) => (
-                <LawCard key={group.effective} group={group} />
-              ))}
-            </div>
-          </div>
-
-          <details className="mt-12">
-            <summary className="cursor-pointer py-2.5 text-xl font-bold text-primary-700">
-              Đã đổi trong 2026{' '}
-              <span className="text-sm font-normal text-primary-400">
-                ({CHANGES_2026.reduce((n, g) => n + g.items.length, 0)} khoản mục)
-              </span>
-            </summary>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mt-5">
-              {CHANGES_2026.map((group) => (
-                <LawCard key={group.effective} group={group} />
-              ))}
-            </div>
-          </details>
-        </div>
-      </section>
-
-      {/* ===== Danh mục công cụ ===== */}
-      <section id="cong-cu" className="border-b border-line scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div className="max-w-2xl mb-10">
-            <p className="eyebrow mb-3">Bộ công cụ</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary-700 mb-3">
-              Tính cho đúng trường hợp của bạn
-            </h2>
-            <p className="text-primary-500">
-              {TAB_GROUPS.reduce((n, g) => n + g.tabs.length, 0)} công cụ dùng
-              chung một nguồn công thức, chia theo việc bạn cần làm.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-10 lg:gap-x-8 gap-y-10">
-            {TAB_GROUPS.map((group) => (
-              <div key={group.id}>
-                <p className="eyebrow pb-3 border-b border-line mb-1">
-                  {group.label}
-                  <span className="font-data text-primary-300 ml-2">
-                    {String(group.tabs.length).padStart(2, '0')}
-                  </span>
-                </p>
-                <ul>
-                  {group.tabs.map((tab) => (
-                    <li key={tab.id}>
-                      <Link
-                        href={`/tinh-thue#${tab.id}`}
-                        className="group flex items-baseline justify-between gap-3 lg:flex-col lg:items-start lg:gap-0.5 py-2.5 border-b border-line/60 hover:border-primary-300 transition-colors"
-                      >
-                        <span className="text-sm font-medium text-primary-600 group-hover:text-primary-700">
-                          {tab.label}
-                        </span>
-                        <span className="text-xs text-primary-300 text-right lg:text-left hidden sm:block">
-                          {tab.description}
-                        </span>
-                      </Link>
-                    </li>
+      <section className={SECTION} aria-labelledby="roles-title">
+        <div className={`${WRAP} py-8 lg:py-16`}>
+          <h2 id="roles-title" className={H2}>Bạn là ai?</h2>
+          <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+            {ROLES.map((role) => (
+              <div key={role.name} data-role="" className="flex min-w-0 flex-col border-t-4 border-primary-700 pt-3">
+                <h3 className="text-lg font-bold text-primary-700">{role.name}</h3>
+                <p className="mt-1 flex-1 text-sm leading-relaxed text-primary-500">{role.change}</p>
+                <div className="mt-2 flex flex-wrap gap-x-4">
+                  {role.links.map(([tab, label]) => (
+                    <Link key={tab} href={toolPath(tab)} className={TEXT_LINK}>
+                      {label}
+                    </Link>
                   ))}
-                </ul>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ===== Hỏi nhanh + nguồn ===== */}
-      <section className="border-b border-line">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-            <div>
-              <p className="eyebrow mb-3">Hỏi nhanh</p>
-              <h2 className="text-3xl font-extrabold tracking-tight text-primary-700">
-                Người lao động hay hỏi
-              </h2>
-            </div>
-            <div className="lg:col-span-2">
-              <ul className="divide-y divide-line">
-                {FAQ.map((item) => (
-                  <li key={item.q} className="py-5 first:pt-0">
-                    <p className="font-semibold text-primary-700 mb-1.5">{item.q}</p>
-                    <p className="text-sm text-primary-500 leading-relaxed">{item.a}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-8 text-xs text-primary-400 leading-relaxed">
-                Căn cứ:{' '}
-                <span className="font-data">Luật 109/2025/QH15</span> ·{' '}
-                <span className="font-data">Luật 09/2026/QH16</span> ·{' '}
-                <span className="font-data">NĐ 253/2026/NĐ-CP</span> ·{' '}
-                <span className="font-data">TT 87/2026/TT-BTC</span> ·{' '}
-                <span className="font-data">NQ 110/2025/UBTVQH15</span> ·{' '}
-                <span className="font-data">NĐ 141/2026/NĐ-CP</span> ·{' '}
-                <span className="font-data">NĐ 161/2026/NĐ-CP</span> ·{' '}
-                <span className="font-data">NĐ 293/2025/NĐ-CP</span> ·{' '}
-                <span className="font-data">Luật 33/2026/QH16</span> ·{' '}
-                <span className="font-data">NQ 43/2026/QH16</span> ·{' '}
-                <span className="font-data">Luật 66/2025/QH15</span> ·{' '}
-                <span className="font-data">NĐ 398/2026/NĐ-CP</span> ·{' '}
-                <span className="font-data">NĐ 399/2026/NĐ-CP</span> ·{' '}
-                <span className="font-data">NĐ 417/2026/NĐ-CP</span> ·{' '}
-                <span className="font-data">NĐ 424/2026/NĐ-CP</span>. Công cụ
-                mang tính tham khảo, không thay thế tư vấn thuế chính thức.
-              </p>
-            </div>
+      <section id="thay-doi" className={SECTION}>
+        <div className={`${WRAP} py-8 lg:py-16`}>
+          <h2 className={H2}>Sáu thay đổi chạm vào ví</h2>
+          <div className="mt-5 grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-3">
+            {HIGHLIGHTS_2027.slice(0, 6).map((h) => (
+              <div key={h.key} data-highlight={h.key} className="min-w-0 bg-white p-2.5 sm:p-5 [&_li>div:first-child]:basis-16">
+                <h3 className="mb-2 min-h-10 text-sm font-bold leading-5 text-primary-700 sm:min-h-0">{h.label}</h3>
+                <CompareBars
+                  caption={`${h.label}: cuối 2026 và 2027`}
+                  format={highlightFormat(h)}
+                  rows={[
+                    { label: 'Cuối 2026', segments: [{ key: 'v', value: h.before }] },
+                    { label: '2027', emphasis: true, segments: [{ key: 'v', value: h.after, pending: h.pending }] },
+                  ]}
+                />
+                {h.pending && (
+                  <p className="mt-2 text-xs text-primary-500">
+                    Mức tháng 1 đến 3/2027 tùy nghị quyết.
+                    <LawPending item={{ pending: 'Chờ nghị quyết', until: '2027-03-31' }} />
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+          <Link href={toolPath('tax-changes')} className={`mt-3 ${TEXT_LINK}`}>
+            Xem đủ các mốc, từng sắc thuế
+          </Link>
+        </div>
+      </section>
+
+      <section id="cong-cu" className={SECTION}>
+        <div className={`${WRAP} py-8 lg:py-16`}>
+          <h2 className={H2}>Bộ công cụ</h2>
+          <p className="mt-1 text-sm text-primary-500">{TOOL_COUNT} công cụ dùng chung một nguồn công thức.</p>
+          <div className="mt-5 grid grid-cols-2 items-start gap-x-4 gap-y-6 sm:gap-x-8 lg:grid-cols-4">
+            {TAB_GROUPS.map((group) => (
+              <div key={group.id} className="min-w-0">
+                <h3 className="eyebrow border-b-2 border-primary-700 pb-2">{group.label}</h3>
+                <ul>
+                  {group.tabs.slice(0, 4).map((tab) => (
+                    <ToolLink key={tab.id} tab={tab} />
+                  ))}
+                </ul>
+                {group.tabs.length > 4 && (
+                  <details>
+                    <summary className="cursor-pointer py-3 text-sm font-semibold text-primary-700">
+                      Xem cả {group.tabs.length} công cụ {group.label.toLowerCase()}
+                    </summary>
+                    <ul>
+                      {group.tabs.slice(4).map((tab) => (
+                        <ToolLink key={tab.id} tab={tab} />
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={SECTION}>
+        <div className={`${WRAP} grid grid-cols-1 gap-6 py-10 lg:grid-cols-3 lg:gap-10 lg:py-16`}>
+          <h2 className={H2}>Hỏi nhanh</h2>
+          <div className="min-w-0 lg:col-span-2">
+            <ul className="divide-y divide-line">
+              {FAQ.map((item) => (
+                <li key={item.q} data-faq="" className="py-4 first:pt-0">
+                  <h3 className="mb-1 font-semibold text-primary-700">{item.q}</h3>
+                  <p className="text-sm leading-relaxed text-primary-500">{item.a}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-xs leading-relaxed text-primary-400">
+              Căn cứ:{' '}
+              <span className="font-data">
+                Luật 109/2025/QH15 · Luật 09/2026/QH16 · NĐ 253/2026/NĐ-CP · TT 87/2026/TT-BTC · NQ 110/2025/UBTVQH15 · NĐ
+                141/2026/NĐ-CP · NĐ 161/2026/NĐ-CP · NĐ 293/2025/NĐ-CP · Luật 33/2026/QH16 · NQ 43/2026/QH16 · Luật
+                66/2025/QH15 · NĐ 398/2026/NĐ-CP · NĐ 399/2026/NĐ-CP · NĐ 417/2026/NĐ-CP · NĐ 424/2026/NĐ-CP
+              </span>
+              . Công cụ mang tính tham khảo, không thay thế tư vấn thuế chính thức.
+            </p>
           </div>
         </div>
       </section>

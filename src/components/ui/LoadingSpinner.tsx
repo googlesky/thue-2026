@@ -44,10 +44,10 @@ function LoadingSpinner({
       aria-label={text || 'Đang tải...'}
     >
       <div
-        className={`${sizeMap[size]} ${borderSizeMap[size]} border-gray-200 border-t-primary-600 rounded-full animate-spin`}
+        className={`${sizeMap[size]} ${borderSizeMap[size]} border-line border-t-primary-600 rounded-full animate-spin`}
       />
       {text && (
-        <p className="mt-3 text-sm text-gray-500 animate-pulse">{text}</p>
+        <p className="mt-3 text-sm text-primary-400 animate-pulse">{text}</p>
       )}
     </div>
   );
@@ -56,7 +56,7 @@ function LoadingSpinner({
 export default memo(LoadingSpinner);
 
 // Shimmer skeleton bar class
-const shimmerClass = 'bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 bg-[length:200%_100%] animate-shimmer';
+const shimmerClass = 'bg-primary-100 animate-pulse';
 
 // TabLoadingSkeleton - A more detailed skeleton for tab content loading
 export const TabLoadingSkeleton = memo(function TabLoadingSkeleton() {
@@ -102,7 +102,7 @@ export const ChartLoadingSkeleton = memo(function ChartLoadingSkeleton() {
         <div className={`h-5 rounded w-1/4 ${shimmerClass}`} />
       </div>
       <div className={`h-80 rounded-lg flex items-center justify-center ${shimmerClass}`}>
-        <div className="w-8 h-8 border-2 border-gray-300 border-t-primary-600 rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-line border-t-primary-600 rounded-full animate-spin" />
       </div>
     </div>
   );

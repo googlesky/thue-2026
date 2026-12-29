@@ -36,7 +36,7 @@ const formatRate = (rate: number) => rate.toLocaleString('vi-VN', { maximumFract
 const displayNumber = (value: number | undefined) => (value ? formatNumber(value) : '');
 
 const SECONDARY_BUTTON =
-  'px-6 py-3 rounded-lg border border-line bg-white text-gray-700 font-semibold hover:bg-gray-50 transition-colors';
+  'px-6 py-3 rounded-lg border border-line bg-white text-primary-600 font-semibold hover:bg-primary-50 transition-colors';
 
 export default function SecuritiesTaxCalculator() {
   const [activeTab, setActiveTab] = useState<TabType>('transactions');
@@ -220,28 +220,28 @@ export default function SecuritiesTaxCalculator() {
       {/* Header */}
       <div className="card">
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">Thuế chứng khoán</h2>
-          <p className="text-gray-600 mt-1">
+          <h2 className="text-2xl font-bold text-primary-700">Thuế chứng khoán</h2>
+          <p className="text-primary-500 mt-1">
             Chuyển nhượng chứng khoán 0,1% giá bán, cổ tức và lãi trái phiếu – Luật Thuế TNCN số 109/2025/QH15
           </p>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 border-b border-gray-200 mb-6 overflow-x-auto">
+        <div className="flex gap-2 border-b border-line mb-6 overflow-x-auto">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-primary-500 text-primary-600'
+                  : 'border-transparent text-primary-400 hover:text-primary-600'
               }`}
             >
               {tab.label}
               {tab.count > 0 && (
                 <span className={`px-1.5 py-0.5 rounded-full text-xs ${
-                  activeTab === tab.id ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-600'
+                  activeTab === tab.id ? 'bg-primary-100 text-primary-600' : 'bg-primary-50 text-primary-500'
                 }`}>
                   {tab.count}
                 </span>
@@ -254,7 +254,7 @@ export default function SecuritiesTaxCalculator() {
         {activeTab === 'transactions' && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-semibold text-gray-800">Giao dịch chứng khoán</h3>
+              <h3 className="font-semibold text-primary-700">Giao dịch chứng khoán</h3>
               <button
                 onClick={() => setShowTransactionForm(true)}
                 className="btn-primary text-sm"
@@ -265,10 +265,10 @@ export default function SecuritiesTaxCalculator() {
 
             {/* Transaction Form */}
             {showTransactionForm && (
-              <div className="bg-gray-50 rounded-xl p-4 space-y-4">
+              <div className="bg-primary-50 rounded-xl p-4 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Loại CK
                     </label>
                     <select
@@ -287,7 +287,7 @@ export default function SecuritiesTaxCalculator() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Mã CK
                     </label>
                     <input
@@ -310,7 +310,7 @@ export default function SecuritiesTaxCalculator() {
                     </datalist>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Số lượng
                     </label>
                     <input
@@ -325,7 +325,7 @@ export default function SecuritiesTaxCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Giá mua
                     </label>
                     <input
@@ -340,7 +340,7 @@ export default function SecuritiesTaxCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Giá bán
                     </label>
                     <input
@@ -355,7 +355,7 @@ export default function SecuritiesTaxCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Phí mua
                     </label>
                     <input
@@ -370,7 +370,7 @@ export default function SecuritiesTaxCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Phí bán
                     </label>
                     <input
@@ -387,7 +387,7 @@ export default function SecuritiesTaxCalculator() {
                   {transactionForm.type === 'fund' && (
                     <>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-primary-600 mb-1">
                           Ngày mua
                         </label>
                         <input
@@ -401,7 +401,7 @@ export default function SecuritiesTaxCalculator() {
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-primary-600 mb-1">
                           Ngày bán
                         </label>
                         <input
@@ -414,7 +414,7 @@ export default function SecuritiesTaxCalculator() {
                           className="input-field"
                         />
                       </div>
-                      <p className="sm:col-span-2 lg:col-span-4 text-xs text-gray-500">
+                      <p className="sm:col-span-2 lg:col-span-4 text-xs text-primary-400">
                         Chứng chỉ quỹ mở nắm giữ từ đủ 2 năm kể từ ngày mua, bán từ 01/7/2026: miễn thuế.
                         Mua nhiều lần thì lô mua trước tính bán trước. Để trống ngày bán = hôm nay.
                       </p>
@@ -434,13 +434,13 @@ export default function SecuritiesTaxCalculator() {
 
             {/* Transactions List */}
             {transactions.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-primary-400">
                 <p>Chưa có giao dịch nào</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-primary-50">
                     <tr>
                       <th className="px-3 py-2 text-left">Mã</th>
                       <th className="px-3 py-2 text-left">Loại</th>
@@ -460,10 +460,10 @@ export default function SecuritiesTaxCalculator() {
                           <td className="px-3 py-2 font-medium">{t.symbol}</td>
                           <td className="px-3 py-2">
                             <span className={`text-xs px-2 py-0.5 rounded-full ${
-                              t.type === 'listed' ? 'bg-green-100 text-green-700' :
-                              t.type === 'unlisted' ? 'bg-amber-100 text-amber-700' :
-                              t.type === 'bond' ? 'bg-purple-100 text-purple-700' :
-                              'bg-blue-100 text-blue-700'
+                              t.type === 'listed' ? 'bg-rise/10 text-rise' :
+                              t.type === 'unlisted' ? 'bg-seal/10 text-primary-700' :
+                              t.type === 'bond' ? 'bg-primary-100 text-primary-700' :
+                              'bg-primary-100 text-primary-700'
                             }`}>
                               {SECURITIES_TYPES.find((s) => s.value === t.type)?.label}
                             </span>
@@ -472,25 +472,25 @@ export default function SecuritiesTaxCalculator() {
                           <td className="px-3 py-2 text-right">{formatCurrency(t.buyValue)}</td>
                           <td className="px-3 py-2 text-right">{formatCurrency(t.sellValue)}</td>
                           <td className={`px-3 py-2 text-right font-medium ${
-                            t.capitalGain >= 0 ? 'text-green-600' : 'text-red-600'
+                            t.capitalGain >= 0 ? 'text-rise' : 'text-seal'
                           }`}>
                             {t.capitalGain >= 0 ? '+' : ''}{formatCurrency(t.capitalGain)}
                           </td>
                           {t.note ? (
-                            <td className="px-3 py-2 text-right text-green-600 font-medium" title={t.note}>
+                            <td className="px-3 py-2 text-right text-rise font-medium" title={t.note}>
                               Miễn thuế
                             </td>
                           ) : (
-                            <td className="px-3 py-2 text-right text-red-600 whitespace-nowrap">
+                            <td className="px-3 py-2 text-right text-seal whitespace-nowrap">
                               -{formatCurrency(t.tax)}
-                              <span className="text-xs text-gray-500 ml-1">({formatRate(t.taxRate)}%)</span>
+                              <span className="text-xs text-primary-400 ml-1">({formatRate(t.taxRate)}%)</span>
                             </td>
                           )}
                           <td className="px-3 py-2 text-center">
                             <div className="flex justify-center gap-1">
                               <button
                                 onClick={() => original && handleEditTransaction(original)}
-                                className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                                className="p-1 text-primary-600 hover:bg-primary-50 rounded"
                                 aria-label="Sửa giao dịch"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -499,7 +499,7 @@ export default function SecuritiesTaxCalculator() {
                               </button>
                               <button
                                 onClick={() => handleDeleteTransaction(t.id)}
-                                className="p-1 text-red-600 hover:bg-red-50 rounded"
+                                className="p-1 text-seal hover:bg-seal/5 rounded"
                                 aria-label="Xóa giao dịch"
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -522,7 +522,7 @@ export default function SecuritiesTaxCalculator() {
         {activeTab === 'dividends' && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-semibold text-gray-800">Thu nhập cổ tức</h3>
+              <h3 className="font-semibold text-primary-700">Thu nhập cổ tức</h3>
               <button
                 onClick={() => setShowDividendForm(true)}
                 className="btn-primary text-sm"
@@ -533,10 +533,10 @@ export default function SecuritiesTaxCalculator() {
 
             {/* Dividend Form */}
             {showDividendForm && (
-              <div className="bg-gray-50 rounded-xl p-4 space-y-4">
+              <div className="bg-primary-50 rounded-xl p-4 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Mã CK
                     </label>
                     <input
@@ -552,7 +552,7 @@ export default function SecuritiesTaxCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Số cổ phiếu
                     </label>
                     <input
@@ -567,7 +567,7 @@ export default function SecuritiesTaxCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Cổ tức/CP (đ)
                     </label>
                     <input
@@ -582,7 +582,7 @@ export default function SecuritiesTaxCalculator() {
                     />
                   </div>
                 </div>
-                <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                <label className="flex items-start gap-2 text-sm text-primary-600 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={dividendForm.fromFund || false}
@@ -607,7 +607,7 @@ export default function SecuritiesTaxCalculator() {
 
             {/* Dividends List */}
             {dividends.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-primary-400">
                 <p>Chưa có thu nhập cổ tức</p>
               </div>
             ) : (
@@ -615,26 +615,26 @@ export default function SecuritiesTaxCalculator() {
                 {result.dividends.results.map((d) => (
                   <div
                     key={d.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                    className="flex items-center justify-between p-3 bg-primary-50 rounded-lg"
                   >
                     <div>
                       <span className="font-medium">{d.symbol}</span>
-                      <span className="text-gray-500 text-sm ml-2">
+                      <span className="text-primary-400 text-sm ml-2">
                         ({formatNumber(dividends.find((div) => div.id === d.id)?.shares)} CP)
                       </span>
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <div className="text-sm text-gray-600">
+                        <div className="text-sm text-primary-500">
                           Tổng: {formatCurrency(d.grossDividend)}
                         </div>
-                        <div className="text-xs text-red-600">
+                        <div className="text-xs text-seal">
                           Thuế: -{formatCurrency(d.tax)} ({formatRate(d.taxRate)}%)
                         </div>
                       </div>
                       <button
                         onClick={() => handleDeleteDividend(d.id)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded"
+                        className="p-1.5 text-seal hover:bg-seal/5 rounded"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -652,7 +652,7 @@ export default function SecuritiesTaxCalculator() {
         {activeTab === 'bonds' && (
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-semibold text-gray-800">Lãi trái phiếu</h3>
+              <h3 className="font-semibold text-primary-700">Lãi trái phiếu</h3>
               <button
                 onClick={() => setShowBondForm(true)}
                 className="btn-primary text-sm"
@@ -663,10 +663,10 @@ export default function SecuritiesTaxCalculator() {
 
             {/* Bond Form */}
             {showBondForm && (
-              <div className="bg-gray-50 rounded-xl p-4 space-y-4">
+              <div className="bg-primary-50 rounded-xl p-4 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Tên trái phiếu
                     </label>
                     <input
@@ -681,7 +681,7 @@ export default function SecuritiesTaxCalculator() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Loại trái phiếu
                     </label>
                     <select
@@ -700,7 +700,7 @@ export default function SecuritiesTaxCalculator() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-sm font-medium text-primary-600 mb-1">
                       Lãi nhận được
                     </label>
                     <input
@@ -728,7 +728,7 @@ export default function SecuritiesTaxCalculator() {
 
             {/* Bonds List */}
             {bonds.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-primary-400">
                 <p>Chưa có lãi trái phiếu</p>
               </div>
             ) : (
@@ -736,30 +736,30 @@ export default function SecuritiesTaxCalculator() {
                 {result.bonds.results.map((b) => (
                   <div
                     key={b.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                    className="flex items-center justify-between p-3 bg-primary-50 rounded-lg"
                   >
                     <div>
                       <span className="font-medium">{b.bondName}</span>
                       <span className={`ml-2 text-xs px-2 py-0.5 rounded-full ${
                         b.tax === 0
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-blue-100 text-blue-700'
+                          ? 'bg-rise/10 text-rise'
+                          : 'bg-primary-100 text-primary-700'
                       }`}>
                         {BOND_TYPES.find((t) => t.value === b.bondType)?.short}
                       </span>
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <div className="text-sm text-gray-600">
+                        <div className="text-sm text-primary-500">
                           Lãi: {formatCurrency(b.interestReceived)}
                         </div>
-                        <div className={`text-xs ${b.tax > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                        <div className={`text-xs ${b.tax > 0 ? 'text-seal' : 'text-rise'}`}>
                           {b.tax > 0 ? `Thuế: -${formatCurrency(b.tax)} (${formatRate(b.taxRate)}%)` : 'Miễn thuế'}
                         </div>
                       </div>
                       <button
                         onClick={() => handleDeleteBond(b.id)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded"
+                        className="p-1.5 text-seal hover:bg-seal/5 rounded"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -777,38 +777,38 @@ export default function SecuritiesTaxCalculator() {
       {/* Summary */}
       {(transactions.length > 0 || dividends.length > 0 || bonds.length > 0) && (
         <div className="card">
-          <h3 className="text-xl font-bold text-gray-800 mb-4">
+          <h3 className="text-xl font-bold text-primary-700 mb-4">
             Tổng kết thuế chứng khoán
           </h3>
 
           <div className="grid gap-4">
             {/* Transaction Summary */}
             {transactions.length > 0 && (
-              <div className="bg-blue-50 rounded-xl p-4">
+              <div className="bg-primary-50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="font-semibold text-blue-800">Giao dịch chứng khoán</span>
+                  <span className="font-semibold text-primary-700">Giao dịch chứng khoán</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                   <div>
-                    <p className="text-gray-600">Giá trị bán</p>
+                    <p className="text-primary-500">Giá trị bán</p>
                     <p className="font-semibold">{formatCurrency(result.transactions.totalSellValue)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Lãi/Lỗ</p>
+                    <p className="text-primary-500">Lãi/Lỗ</p>
                     <p className={`font-semibold ${
-                      result.transactions.totalCapitalGain >= 0 ? 'text-green-600' : 'text-red-600'
+                      result.transactions.totalCapitalGain >= 0 ? 'text-rise' : 'text-seal'
                     }`}>
                       {result.transactions.totalCapitalGain >= 0 ? '+' : ''}
                       {formatCurrency(result.transactions.totalCapitalGain)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Tổng phí</p>
-                    <p className="font-semibold text-gray-700">{formatCurrency(result.transactions.totalFees)}</p>
+                    <p className="text-primary-500">Tổng phí</p>
+                    <p className="font-semibold text-primary-600">{formatCurrency(result.transactions.totalFees)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Thuế</p>
-                    <p className="font-semibold text-red-600">-{formatCurrency(result.transactions.totalTax)}</p>
+                    <p className="text-primary-500">Thuế</p>
+                    <p className="font-semibold text-seal">-{formatCurrency(result.transactions.totalTax)}</p>
                   </div>
                 </div>
               </div>
@@ -816,22 +816,22 @@ export default function SecuritiesTaxCalculator() {
 
             {/* Dividend Summary */}
             {dividends.length > 0 && (
-              <div className="bg-amber-50 rounded-xl p-4">
+              <div className="bg-seal/5 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="font-semibold text-amber-800">Cổ tức</span>
+                  <span className="font-semibold text-primary-700">Cổ tức</span>
                 </div>
                 <div className="grid grid-cols-3 gap-3 text-sm">
                   <div>
-                    <p className="text-gray-600">Tổng cổ tức</p>
+                    <p className="text-primary-500">Tổng cổ tức</p>
                     <p className="font-semibold">{formatCurrency(result.dividends.totalGross)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Thuế</p>
-                    <p className="font-semibold text-red-600">-{formatCurrency(result.dividends.totalTax)}</p>
+                    <p className="text-primary-500">Thuế</p>
+                    <p className="font-semibold text-seal">-{formatCurrency(result.dividends.totalTax)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Thực nhận</p>
-                    <p className="font-semibold text-green-600">{formatCurrency(result.dividends.totalNet)}</p>
+                    <p className="text-primary-500">Thực nhận</p>
+                    <p className="font-semibold text-rise">{formatCurrency(result.dividends.totalNet)}</p>
                   </div>
                 </div>
               </div>
@@ -839,47 +839,47 @@ export default function SecuritiesTaxCalculator() {
 
             {/* Bond Summary */}
             {bonds.length > 0 && (
-              <div className="bg-purple-50 rounded-xl p-4">
+              <div className="bg-primary-50 rounded-xl p-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="font-semibold text-purple-800">Lãi trái phiếu</span>
+                  <span className="font-semibold text-primary-700">Lãi trái phiếu</span>
                 </div>
                 <div className="grid grid-cols-3 gap-3 text-sm">
                   <div>
-                    <p className="text-gray-600">Tổng lãi</p>
+                    <p className="text-primary-500">Tổng lãi</p>
                     <p className="font-semibold">{formatCurrency(result.bonds.totalInterest)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Thuế</p>
-                    <p className="font-semibold text-red-600">-{formatCurrency(result.bonds.totalTax)}</p>
+                    <p className="text-primary-500">Thuế</p>
+                    <p className="font-semibold text-seal">-{formatCurrency(result.bonds.totalTax)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-600">Thực nhận</p>
-                    <p className="font-semibold text-green-600">{formatCurrency(result.bonds.totalNet)}</p>
+                    <p className="text-primary-500">Thực nhận</p>
+                    <p className="font-semibold text-rise">{formatCurrency(result.bonds.totalNet)}</p>
                   </div>
                 </div>
               </div>
             )}
 
             {/* Total Summary */}
-            <div className="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl p-4 text-white">
+            <div className="bg-primary-700 rounded-xl p-4 text-white">
               <div className="flex items-center gap-2 mb-3">
                 <span className="font-semibold">Tổng cộng</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-gray-400 text-sm">Thu nhập</p>
+                  <p className="text-primary-200 text-sm">Thu nhập</p>
                   <p className="text-xl font-bold">{formatCurrency(result.summary.totalIncome)}</p>
                 </div>
                 <div>
-                  <p className="text-gray-400 text-sm">Thuế phải nộp</p>
-                  <p className="text-xl font-bold text-red-400">-{formatCurrency(result.summary.totalTax)}</p>
+                  <p className="text-primary-200 text-sm">Thuế phải nộp</p>
+                  <p className="text-xl font-bold text-white">-{formatCurrency(result.summary.totalTax)}</p>
                 </div>
                 <div>
-                  <p className="text-gray-400 text-sm">Thực nhận</p>
-                  <p className="text-xl font-bold text-green-400">{formatCurrency(result.summary.totalNet)}</p>
+                  <p className="text-primary-200 text-sm">Thực nhận</p>
+                  <p className="text-xl font-bold text-white">{formatCurrency(result.summary.totalNet)}</p>
                 </div>
                 <div>
-                  <p className="text-gray-400 text-sm">Thuế / tiền nhận</p>
+                  <p className="text-primary-200 text-sm">Thuế / tiền nhận</p>
                   <p className="text-xl font-bold">{formatRate(result.summary.effectiveTaxRate)}%</p>
                 </div>
               </div>
@@ -889,30 +889,30 @@ export default function SecuritiesTaxCalculator() {
       )}
 
       {/* Info Card */}
-      <div className="card bg-gray-50">
-        <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-          <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="card bg-primary-50">
+        <h3 className="font-semibold text-primary-700 mb-3 flex items-center gap-2">
+          <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           Thông tin thuế chứng khoán
         </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-600">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-primary-500">
           <div>
-            <h4 className="font-medium text-gray-700 mb-1">Chuyển nhượng chứng khoán</h4>
+            <h4 className="font-medium text-primary-600 mb-1">Chuyển nhượng chứng khoán</h4>
             <p>
               0,1% giá bán từng lần, kể cả khi lỗ – cổ phiếu niêm yết, chưa niêm yết, trái phiếu, chứng chỉ
               quỹ (Luật 109/2025/QH15 Điều 13 khoản 2). Không còn phương án 20% trên lãi.
             </p>
           </div>
           <div>
-            <h4 className="font-medium text-gray-700 mb-1">Chứng chỉ quỹ mở</h4>
+            <h4 className="font-medium text-primary-600 mb-1">Chứng chỉ quỹ mở</h4>
             <p>
               Miễn thuế khi nắm giữ từ đủ 2 năm kể từ ngày mua, bán từ 01/7/2026, kể cả chứng chỉ mua trước
               ngày này; mua trước bán trước (NĐ 253/2026/NĐ-CP Điều 43).
             </p>
           </div>
           <div>
-            <h4 className="font-medium text-gray-700 mb-1">Cổ tức, lợi tức</h4>
+            <h4 className="font-medium text-primary-600 mb-1">Cổ tức, lợi tức</h4>
             <p>
               5% (khấu trừ tại nguồn). Lợi tức chia từ quỹ đầu tư chứng khoán, quỹ đầu tư bất động sản giảm
               50% (còn 2,5%) từ 01/7/2026 đến 30/6/2031 (NĐ 253/2026 Điều 44). Cổ tức bằng cổ phiếu: nộp 5% khi
@@ -920,14 +920,14 @@ export default function SecuritiesTaxCalculator() {
             </p>
           </div>
           <div>
-            <h4 className="font-medium text-gray-700 mb-1">Lãi trái phiếu, tiền gửi</h4>
+            <h4 className="font-medium text-primary-600 mb-1">Lãi trái phiếu, tiền gửi</h4>
             <p>
               Miễn thuế: lãi trái phiếu Chính phủ, chính quyền địa phương, trái phiếu xanh, lãi tiền gửi tại
               tổ chức tín dụng. Lãi trái phiếu doanh nghiệp: 5%.
             </p>
           </div>
           <div className="sm:col-span-2">
-            <h4 className="font-medium text-gray-700 mb-1">Khác</h4>
+            <h4 className="font-medium text-primary-600 mb-1">Khác</h4>
             <p>
               Chứng khoán phái sinh: 0,1% giá chuyển nhượng (TT 87/2026/TT-BTC). Chuyển nhượng vốn góp (không
               phải chứng khoán): 20% trên lãi, hoặc 2% giá chuyển nhượng nếu không xác định được giá mua (Luật

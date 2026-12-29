@@ -251,15 +251,15 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Tạo Phiếu Lương</h2>
-            <p className="text-sm text-gray-500">
+            <h2 className="text-xl font-bold text-primary-700">Tạo Phiếu Lương</h2>
+            <p className="text-sm text-primary-400">
               Tạo phiếu lương chuyên nghiệp để tải xuống PDF
             </p>
           </div>
         </div>
 
         {/* Info box */}
-        <div className="bg-blue-50 rounded-xl p-4 text-sm text-blue-800">
+        <div className="bg-primary-50 rounded-xl p-4 text-sm text-primary-700">
           <p className="mb-1">
             Lương, phụ cấp lấy từ tab Tính thuế; BH và thuế TNCN tự tính theo kỳ lương và các khoản trên phiếu.
           </p>
@@ -280,18 +280,18 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
 
       {/* Summary Card */}
       <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-4">Tóm tắt</h3>
+        <h3 className="font-semibold text-primary-700 mb-4">Tóm tắt</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 lg:gap-4">
-          <div className="p-4 bg-green-50 rounded-xl">
-            <div className="text-sm text-green-600 mb-1">Tổng thu nhập</div>
-            <div className="text-xl font-bold text-green-700 font-mono tabular-nums">
+          <div className="p-4 bg-rise/5 rounded-xl">
+            <div className="text-sm text-rise mb-1">Tổng thu nhập</div>
+            <div className="text-xl font-bold text-rise font-mono tabular-nums">
               {formatMoney(summary.grossIncome)} đ
             </div>
           </div>
-          <div className="p-4 bg-red-50 rounded-xl">
-            <div className="text-sm text-red-600 mb-1">Tổng khấu trừ</div>
-            <div className="text-xl font-bold text-red-700 font-mono tabular-nums">
+          <div className="p-4 bg-seal/5 rounded-xl">
+            <div className="text-sm text-seal mb-1">Tổng khấu trừ</div>
+            <div className="text-xl font-bold text-seal font-mono tabular-nums">
               {formatMoney(summary.totalDeductions)} đ
             </div>
           </div>
@@ -304,27 +304,27 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
         </div>
 
         {/* Deductions Breakdown */}
-        <div className="mt-4 p-4 bg-gray-50 rounded-xl">
-          <h4 className="text-sm font-medium text-gray-700 mb-3">Chi tiết khấu trừ:</h4>
+        <div className="mt-4 p-4 bg-primary-50 rounded-xl">
+          <h4 className="text-sm font-medium text-primary-600 mb-3">Chi tiết khấu trừ:</h4>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-sm">
             <div>
-              <span className="text-gray-500">BHXH (8%):</span>
+              <span className="text-primary-400">BHXH (8%):</span>
               <span className="block font-medium">{formatMoney(slip.deductions.bhxh)} đ</span>
             </div>
             <div>
-              <span className="text-gray-500">BHYT (1,5%):</span>
+              <span className="text-primary-400">BHYT (1,5%):</span>
               <span className="block font-medium">{formatMoney(slip.deductions.bhyt)} đ</span>
             </div>
             <div>
-              <span className="text-gray-500">BHTN (1%):</span>
+              <span className="text-primary-400">BHTN (1%):</span>
               <span className="block font-medium">{formatMoney(slip.deductions.bhtn)} đ</span>
             </div>
             <div>
-              <span className="text-gray-500">Thuế TNCN:</span>
+              <span className="text-primary-400">Thuế TNCN:</span>
               <span className="block font-medium">{formatMoney(slip.deductions.personalIncomeTax)} đ</span>
             </div>
             <div>
-              <span className="text-gray-500">Khác:</span>
+              <span className="text-primary-400">Khác:</span>
               <span className="block font-medium">{formatMoney(slip.deductions.otherDeductions)} đ</span>
             </div>
           </div>
@@ -333,14 +333,14 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
 
       {/* Validation Errors */}
       {validationErrors.length > 0 && (
-        <div className="card border-red-200 bg-red-50">
-          <h4 className="font-medium text-red-800 mb-2 flex items-center gap-2">
+        <div className="card border-seal/30 bg-seal/5">
+          <h4 className="font-medium text-seal mb-2 flex items-center gap-2">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
             Vui lòng hoàn thành các trường bắt buộc:
           </h4>
-          <ul className="list-disc list-inside text-sm text-red-700 space-y-1">
+          <ul className="list-disc list-inside text-sm text-seal space-y-1">
             {validationErrors.map((error, i) => (
               <li key={i}>{error}</li>
             ))}
@@ -351,12 +351,12 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
       {/* Preview and Download Section */}
       <div className="card">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
-          <h3 className="font-semibold text-gray-900">Xuất phiếu lương</h3>
+          <h3 className="font-semibold text-primary-700">Xuất phiếu lương</h3>
 
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowPreview(!showPreview)}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors flex items-center gap-2"
+              className="px-4 py-2 text-sm font-medium text-primary-600 bg-primary-50 hover:bg-primary-100 rounded-lg transition-colors flex items-center gap-2"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -369,8 +369,8 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
 
         {/* Preview (HTML đã escape, CSS gói trong .slip-root) */}
         {showPreview && (
-          <div className="mb-6 border border-gray-200 rounded-xl overflow-hidden bg-white shadow-inner">
-            <div className="p-2 bg-gray-100 border-b border-gray-200 text-xs text-gray-500 text-center">
+          <div className="mb-6 border border-line rounded-xl overflow-hidden bg-white shadow-inner">
+            <div className="p-2 bg-primary-50 border-b border-line text-xs text-primary-400 text-center">
               Xem trước phiếu lương - {VIETNAMESE_MONTHS[data.payPeriod.month - 1]} {data.payPeriod.year}
             </div>
             <div
@@ -387,7 +387,7 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
           ) : (
             <button
               disabled
-              className="flex items-center gap-2 px-6 py-3 min-h-[48px] rounded-xl font-semibold bg-gray-100 text-gray-400 cursor-not-allowed"
+              className="flex items-center gap-2 px-6 py-3 min-h-[48px] rounded-xl font-semibold bg-primary-50 text-primary-400 cursor-not-allowed"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -401,16 +401,16 @@ export default function SalarySlipGenerator({ sharedState }: SalarySlipGenerator
             </button>
           )}
 
-          <p className="mt-4 text-xs text-gray-500 text-center max-w-md">
+          <p className="mt-4 text-xs text-primary-400 text-center max-w-md">
             Phiếu lương này được tạo tự động, vui lòng kiểm tra lại trước khi sử dụng.
           </p>
         </div>
       </div>
 
       {/* Print Styles Info */}
-      <div className="card border-dashed border-2 border-gray-200 bg-gray-50">
-        <h4 className="font-medium text-gray-900 mb-1">In trực tiếp</h4>
-        <p className="text-sm text-gray-600">
+      <div className="card border-dashed border-2 border-line bg-primary-50">
+        <h4 className="font-medium text-primary-700 mb-1">In trực tiếp</h4>
+        <p className="text-sm text-primary-500">
           Sau khi tải PDF, bạn có thể mở file và chọn In (Ctrl+P) để in trực tiếp.
           Định dạng A4 dọc đã được tối ưu cho in ấn.
         </p>

@@ -422,7 +422,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
   ];
 
   const InfoIcon = () => (
-    <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-gray-500 hover:text-gray-700 cursor-help rounded-full hover:bg-gray-100 transition-colors">
+    <span className="inline-flex items-center justify-center w-[44px] h-[44px] -m-3 text-primary-400 hover:text-primary-600 cursor-help rounded-full hover:bg-primary-50 transition-colors">
       <svg
         className="w-4 h-4"
         fill="none"
@@ -441,7 +441,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
 
   return (
     <div className="card">
-      <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+      <h2 className="text-xl font-bold text-primary-700 mb-6 flex items-center gap-2">
         <svg
           className="w-6 h-6 text-primary-600"
           fill="none"
@@ -473,7 +473,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
               className={`flex-1 py-2 px-4 min-h-[44px] rounded-lg font-medium text-sm transition-colors ${
                 inputMode === "gross"
                   ? "bg-primary-600 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  : "bg-primary-50 text-primary-600 hover:bg-primary-100"
               }`}
             >
               GROSS (Lương gộp)
@@ -485,7 +485,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
               className={`flex-1 py-2 px-4 min-h-[44px] rounded-lg font-medium text-sm transition-colors ${
                 inputMode === "net"
                   ? "bg-primary-600 text-white"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  : "bg-primary-50 text-primary-600 hover:bg-primary-100"
               }`}
             >
               NET (Thực nhận)
@@ -494,14 +494,14 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
 
           <label
             htmlFor="gross-income"
-            className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2"
+            className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2"
           >
             <span>
               {inputMode === "gross"
                 ? "Thu nhập thực tế hàng tháng (VNĐ)"
                 : "Thu nhập thực nhận hàng tháng (VNĐ)"}
             </span>
-            <span className="text-red-500" aria-hidden="true">
+            <span className="text-seal" aria-hidden="true">
               *
             </span>
             <Tooltip
@@ -511,7 +511,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                   : "Lương thực nhận sau khi trừ bảo hiểm và thuế"
               }
             >
-              <span className="text-gray-500 hover:text-gray-700 cursor-help">
+              <span className="text-primary-400 hover:text-primary-600 cursor-help">
                 <InfoIcon />
               </span>
             </Tooltip>
@@ -540,7 +540,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
             aria-describedby="gross-income-presets"
           />
           {grossWarning && (
-            <p className="text-xs text-amber-600 mt-2">{grossWarning}</p>
+            <p className="text-xs text-primary-700 mt-2">{grossWarning}</p>
           )}
           <div
             id="gross-income-presets"
@@ -570,7 +570,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                     className={`px-3 py-2.5 sm:py-1.5 min-h-[44px] sm:min-h-0 text-sm rounded-full transition-colors ${
                       currentValue === income
                         ? "bg-primary-600 text-white"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                        : "bg-primary-50 text-primary-600 hover:bg-primary-100"
                     }`}
                   >
                     {formatNumber(income)}
@@ -582,7 +582,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
         </div>
 
         {/* Lương đóng bảo hiểm */}
-        <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
+        <div className="bg-primary-50 rounded-lg p-4 border border-line">
           <label
             htmlFor="use-declared-salary"
             className="flex items-center gap-3 cursor-pointer mb-3 min-h-[44px] py-2"
@@ -593,10 +593,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                 type="checkbox"
                 checked={useDeclaredSalary}
                 onChange={(e) => setUseDeclaredSalary(e.target.checked)}
-                className="w-5 h-5 text-amber-600 rounded focus:ring-amber-500"
+                className="w-5 h-5 text-primary-700 rounded focus:ring-primary-500"
               />
             </span>
-            <span className="text-sm font-medium text-gray-700">
+            <span className="text-sm font-medium text-primary-600">
               Lương đóng BH khác lương thực
             </span>
           </label>
@@ -604,11 +604,11 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
             <div>
               <label
                 htmlFor="declared-salary"
-                className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2"
+                className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2"
               >
                 <span>Lương đóng BHXH, BHYT, BHTN (VNĐ)</span>
                 <Tooltip content="Mức lương công ty đăng ký đóng bảo hiểm. Bảo hiểm sẽ tính trên mức này, còn thuế TNCN vẫn tính trên lương thực nhận.">
-                  <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-600 cursor-help">
                     <InfoIcon />
                   </span>
                 </Tooltip>
@@ -623,11 +623,11 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                 aria-describedby="declared-salary-hint"
               />
               {declaredWarning && (
-                <p className="text-xs text-amber-600 mt-1">{declaredWarning}</p>
+                <p className="text-xs text-primary-700 mt-1">{declaredWarning}</p>
               )}
               <p
                 id="declared-salary-hint"
-                className="text-xs text-amber-600 mt-1"
+                className="text-xs text-primary-700 mt-1"
               >
                 Bảo hiểm tính trên mức này • Thuế tính trên lương thực (
                 {grossIncome ? formatNumber(parseInt(grossIncome, 10)) : "0"}đ)
@@ -640,11 +640,11 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
         <div>
           <label
             id="dependents-label"
-            className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2"
+            className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2"
           >
             <span>Số người phụ thuộc</span>
             <Tooltip content="Con cái dưới 18 tuổi, cha mẹ trên 60 tuổi không có thu nhập, v.v.">
-              <span className="text-gray-500 hover:text-gray-700 cursor-help">
+              <span className="text-primary-400 hover:text-primary-600 cursor-help">
                 <InfoIcon />
               </span>
             </Tooltip>
@@ -658,12 +658,12 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
               onClick={() => setDependents(Math.max(0, dependents - 1))}
               aria-label="Giảm số người phụ thuộc"
               disabled={dependents === 0}
-              className="w-12 h-12 min-w-[44px] min-h-[44px] rounded-full bg-gray-100 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center text-xl font-bold text-gray-700 transition-colors"
+              className="w-12 h-12 min-w-[44px] min-h-[44px] rounded-full bg-primary-50 hover:bg-primary-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center text-xl font-bold text-primary-600 transition-colors"
             >
               -
             </button>
             <span
-              className="text-3xl font-bold text-gray-800 w-16 text-center"
+              className="text-3xl font-bold text-primary-700 w-16 text-center"
               aria-live="polite"
               aria-atomic="true"
             >
@@ -677,7 +677,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
               +
             </button>
           </div>
-          <p id="dependents-hint" className="text-sm text-gray-500 mt-2">
+          <p id="dependents-hint" className="text-sm text-primary-400 mt-2">
             Con, vợ/chồng, cha mẹ... có thu nhập bình quân không quá{" "}
             {formatNumber(DEPENDENT_INCOME_LIMIT)}đ/tháng
           </p>
@@ -685,10 +685,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
 
         {/* Vùng lương */}
         <div>
-          <label className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2">
+          <label className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2">
             <span>Vùng lương tối thiểu</span>
             <Tooltip content="Vùng lương tối thiểu ảnh hưởng đến mức đóng BHTN">
-              <span className="text-gray-500 hover:text-gray-700 cursor-help">
+              <span className="text-primary-400 hover:text-primary-600 cursor-help">
                 <InfoIcon />
               </span>
             </Tooltip>
@@ -709,10 +709,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                   className={`p-2.5 min-h-[44px] rounded-lg border-2 text-left transition-all ${
                     isSelected
                       ? "border-primary-500 bg-primary-50"
-                      : "border-gray-200 hover:border-gray-300"
+                      : "border-line hover:border-line"
                   }`}
                 >
-                  <div className="font-semibold text-xs text-gray-800">
+                  <div className="font-semibold text-xs text-primary-700">
                     {info.name}
                   </div>
                   <div className="text-xs text-primary-600 font-medium">
@@ -722,17 +722,17 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
               );
             })}
           </div>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-primary-400 mt-1">
             {regionalMinimumWages[region].description}
           </p>
         </div>
 
         {/* Bảo hiểm - Individual toggles */}
         <fieldset>
-          <legend className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-3">
+          <legend className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-3">
             <span>Các khoản bảo hiểm bắt buộc</span>
             <Tooltip content="Bảo hiểm xã hội, y tế, thất nghiệp theo quy định">
-              <span className="text-gray-500 hover:text-gray-700 cursor-help">
+              <span className="text-primary-400 hover:text-primary-600 cursor-help">
                 <InfoIcon />
               </span>
             </Tooltip>
@@ -753,14 +753,14 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                     className="w-5 h-5 text-primary-600 rounded focus:ring-primary-500"
                   />
                 </span>
-                <span className="text-sm text-gray-700">
+                <span className="text-sm text-primary-600">
                   {item.label}{" "}
-                  <span className="text-gray-500">({item.rate})</span>
+                  <span className="text-primary-400">({item.rate})</span>
                 </span>
               </label>
             ))}
           </div>
-          <p className="text-xs text-gray-500 mt-2" aria-live="polite">
+          <p className="text-xs text-primary-400 mt-2" aria-live="polite">
             Tổng:{" "}
             {(
               (insuranceOptions.bhxh ? 8 : 0) +
@@ -804,11 +804,11 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
             <div>
               <label
                 htmlFor="pension-contribution"
-                className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2"
+                className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2"
               >
                 <span>Hưu trí tự nguyện, BH nhân thọ (VNĐ/tháng)</span>
                 <Tooltip content="Tổng hưu trí bổ sung, hưu trí tự nguyện và bảo hiểm nhân thọ được trừ tối đa 3 triệu/tháng, gồm cả phần công ty đóng (NĐ 253/2026)">
-                  <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-600 cursor-help">
                     <InfoIcon />
                   </span>
                 </Tooltip>
@@ -826,11 +826,11 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                 aria-describedby="pension-contribution-hint"
               />
               {pensionWarning && (
-                <p className="text-xs text-amber-600 mt-1">{pensionWarning}</p>
+                <p className="text-xs text-primary-700 mt-1">{pensionWarning}</p>
               )}
               <p
                 id="pension-contribution-hint"
-                className="text-xs text-gray-500 mt-1"
+                className="text-xs text-primary-400 mt-1"
               >
                 Tối đa {formatNumber(getVoluntaryPensionCap())} VNĐ/tháng được giảm trừ
               </p>
@@ -840,11 +840,11 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
             <div>
               <label
                 htmlFor="other-deductions"
-                className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2"
+                className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2"
               >
                 <span>Đóng góp từ thiện, nhân đạo (VNĐ)</span>
                 <Tooltip content="Các khoản giảm trừ bổ sung như từ thiện, nhân đạo">
-                  <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                  <span className="text-primary-400 hover:text-primary-600 cursor-help">
                     <InfoIcon />
                   </span>
                 </Tooltip>
@@ -862,13 +862,13 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                 aria-describedby="other-deductions-hint"
               />
               {otherDeductionWarning && (
-                <p className="text-xs text-amber-600 mt-1">
+                <p className="text-xs text-primary-700 mt-1">
                   {otherDeductionWarning}
                 </p>
               )}
               <p
                 id="other-deductions-hint"
-                className="text-xs text-gray-500 mt-1"
+                className="text-xs text-primary-400 mt-1"
               >
                 Đóng góp qua các tổ chức từ thiện được công nhận
               </p>
@@ -880,7 +880,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
         <button
           onClick={() => setShowAllowances(!showAllowances)}
           aria-expanded={showAllowances}
-          className="text-sm text-green-600 hover:text-green-700 flex items-center gap-1 min-h-[44px] py-2"
+          className="text-sm text-rise hover:text-rise flex items-center gap-1 min-h-[44px] py-2"
         >
           <svg
             className={`w-4 h-4 transition-transform ${showAllowances ? "rotate-90" : ""}`}
@@ -900,13 +900,13 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
         </button>
 
         {showAllowances && (
-          <div className="space-y-4 bg-green-50 rounded-lg p-4 border border-green-200">
+          <div className="space-y-4 bg-rise/5 rounded-lg p-4 border border-rise/30">
             {allowanceWarning && (
-              <p className="text-xs text-amber-600">{allowanceWarning}</p>
+              <p className="text-xs text-primary-700">{allowanceWarning}</p>
             )}
             {/* Tax-exempt allowances */}
             <div>
-              <h4 className="text-sm font-semibold text-green-800 mb-3 flex items-center gap-2">
+              <h4 className="text-sm font-semibold text-rise mb-3 flex items-center gap-2">
                 <svg
                   className="w-4 h-4"
                   fill="none"
@@ -925,10 +925,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-3">
                 {/* Meal allowance */}
                 <div>
-                  <label className="flex items-center gap-1 text-xs font-medium text-gray-700 mb-1">
+                  <label className="flex items-center gap-1 text-xs font-medium text-primary-600 mb-1">
                     <span>Tiền ăn trưa/ăn ca</span>
                     <Tooltip content={`Trả bằng tiền: miễn thuế tối đa ${formatNumber(getMealAllowanceLimit())}đ/tháng, phần vượt chịu thuế (NĐ 253/2026). Công ty tự nấu, mua suất ăn, phát phiếu ăn thì không tính.`}>
-                      <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                      <span className="text-primary-400 hover:text-primary-600 cursor-help">
                         <InfoIcon />
                       </span>
                     </Tooltip>
@@ -943,7 +943,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                     placeholder="VNĐ/tháng"
                   />
                   {allowances.meal > getMealAllowanceLimit() && (
-                    <p className="text-xs text-amber-600 mt-1">
+                    <p className="text-xs text-primary-700 mt-1">
                       Vượt{" "}
                       {formatNumber(allowances.meal - getMealAllowanceLimit())}
                       đ sẽ chịu thuế
@@ -953,10 +953,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
 
                 {/* Phone allowance */}
                 <div>
-                  <label className="flex items-center gap-1 text-xs font-medium text-gray-700 mb-1">
+                  <label className="flex items-center gap-1 text-xs font-medium text-primary-600 mb-1">
                     <span>Phụ cấp điện thoại</span>
                     <Tooltip content="Miễn trong mức khoán theo quy chế công ty (phù hợp chi phí được trừ TNDN). Phần vượt mức chịu thuế.">
-                      <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                      <span className="text-primary-400 hover:text-primary-600 cursor-help">
                         <InfoIcon />
                       </span>
                     </Tooltip>
@@ -976,10 +976,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
 
                 {/* Transport allowance */}
                 <div>
-                  <label className="flex items-center gap-1 text-xs font-medium text-gray-700 mb-1">
+                  <label className="flex items-center gap-1 text-xs font-medium text-primary-600 mb-1">
                     <span>Xăng xe, đi lại</span>
                     <Tooltip content="Khoán công tác phí, đi lại phục vụ công việc theo quy chế công ty, có chứng từ. Phần vượt mức chịu thuế.">
-                      <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                      <span className="text-primary-400 hover:text-primary-600 cursor-help">
                         <InfoIcon />
                       </span>
                     </Tooltip>
@@ -1001,12 +1001,12 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
 
                 {/* Clothing allowance */}
                 <div>
-                  <label className="flex items-center gap-1 text-xs font-medium text-gray-700 mb-1">
+                  <label className="flex items-center gap-1 text-xs font-medium text-primary-600 mb-1">
                     <span>Phụ cấp trang phục</span>
                     <Tooltip
                       content={`Miễn thuế tối đa ${formatNumber(ALLOWANCE_LIMITS.clothingMonthlyMax)}đ/tháng (5tr/năm). Phần vượt chịu thuế.`}
                     >
-                      <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                      <span className="text-primary-400 hover:text-primary-600 cursor-help">
                         <InfoIcon />
                       </span>
                     </Tooltip>
@@ -1026,7 +1026,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                   />
                   {allowances.clothing >
                     ALLOWANCE_LIMITS.clothingMonthlyMax && (
-                    <p className="text-xs text-amber-600 mt-1">
+                    <p className="text-xs text-primary-700 mt-1">
                       Vượt{" "}
                       {formatNumber(
                         allowances.clothing -
@@ -1039,10 +1039,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
 
                 {/* Hazardous allowance */}
                 <div className="sm:col-span-2">
-                  <label className="flex items-center gap-1 text-xs font-medium text-gray-700 mb-1">
+                  <label className="flex items-center gap-1 text-xs font-medium text-primary-600 mb-1">
                     <span>Phụ cấp độc hại, nguy hiểm</span>
                     <Tooltip content="Miễn thuế nếu thuộc danh mục nghề độc hại (TT 11/2020). Mức 5-15% lương cơ sở.">
-                      <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                      <span className="text-primary-400 hover:text-primary-600 cursor-help">
                         <InfoIcon />
                       </span>
                     </Tooltip>
@@ -1060,7 +1060,7 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                     className="input-field text-sm"
                     placeholder="VNĐ/tháng (nếu đủ điều kiện)"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-primary-400 mt-1">
                     Cần thuộc danh mục nghề độc hại theo Thông tư 11/2020
                   </p>
                 </div>
@@ -1068,8 +1068,8 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
             </div>
 
             {/* Taxable allowances */}
-            <div className="pt-3 border-t border-green-200">
-              <h4 className="text-sm font-semibold text-amber-700 mb-3 flex items-center gap-2">
+            <div className="pt-3 border-t border-rise/30">
+              <h4 className="text-sm font-semibold text-primary-700 mb-3 flex items-center gap-2">
                 <svg
                   className="w-4 h-4"
                   fill="none"
@@ -1088,10 +1088,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-3">
                 {/* Housing allowance */}
                 <div>
-                  <label className="flex items-center gap-1 text-xs font-medium text-gray-700 mb-1">
+                  <label className="flex items-center gap-1 text-xs font-medium text-primary-600 mb-1">
                     <span>Tiền thuê nhà</span>
                     <Tooltip content="Chịu thuế như lương. Cộng vào thu nhập tính thuế.">
-                      <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                      <span className="text-primary-400 hover:text-primary-600 cursor-help">
                         <InfoIcon />
                       </span>
                     </Tooltip>
@@ -1111,10 +1111,10 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
 
                 {/* Position allowance */}
                 <div>
-                  <label className="flex items-center gap-1 text-xs font-medium text-gray-700 mb-1">
+                  <label className="flex items-center gap-1 text-xs font-medium text-primary-600 mb-1">
                     <span>Phụ cấp chức vụ/trách nhiệm</span>
                     <Tooltip content="Chịu thuế như lương. Cộng vào thu nhập tính thuế.">
-                      <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                      <span className="text-primary-400 hover:text-primary-600 cursor-help">
                         <InfoIcon />
                       </span>
                     </Tooltip>
@@ -1141,15 +1141,15 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
               const breakdown = calculateAllowancesBreakdown(allowances);
               if (breakdown.total === 0) return null;
               return (
-                <div className="pt-3 border-t border-green-200 bg-white rounded-lg p-3">
-                  <div className="text-sm font-medium text-gray-800 mb-2">
+                <div className="pt-3 border-t border-rise/30 bg-white rounded-lg p-3">
+                  <div className="text-sm font-medium text-primary-700 mb-2">
                     Tổng phụ cấp: {formatCurrency(breakdown.total)}
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="text-green-700">
+                    <div className="text-rise">
                       Miễn thuế: {formatCurrency(breakdown.taxExempt)}
                     </div>
-                    <div className="text-amber-700">
+                    <div className="text-primary-700">
                       Chịu thuế: {formatCurrency(breakdown.taxable)}
                     </div>
                   </div>

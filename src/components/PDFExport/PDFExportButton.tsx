@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { TaxResult as TaxResultType, OtherIncomeTaxResult, NEW_DEDUCTIONS } from '@/lib/taxCalculator';
+import { SITE_NAME } from '@/lib/site';
 
 interface PDFExportButtonProps {
   result: TaxResultType;
@@ -257,7 +258,7 @@ export default function PDFExportButton({
 
           <!-- Footer -->
           <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: 11px;">
-            <p style="margin: 0 0 5px 0;">Báo cáo được tạo từ <strong>Tính Thuế TNCN 2026</strong> - thue.1devops.io</p>
+            <p style="margin: 0 0 5px 0;">Báo cáo được tạo từ <strong>${SITE_NAME}</strong> - thue.1devops.io</p>
             <p style="margin: 0;">Đây là công cụ tham khảo. Vui lòng tư vấn chuyên gia thuế cho các quyết định tài chính quan trọng.</p>
           </div>
         </div>
@@ -324,8 +325,8 @@ export default function PDFExportButton({
       case 'minimal':
         return `${base} px-3 py-2 text-sm rounded-lg ${
           isGenerating
-            ? 'text-gray-400 cursor-not-allowed'
-            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            ? 'text-primary-400 cursor-not-allowed'
+            : 'text-primary-500 hover:text-primary-700 hover:bg-primary-50'
         }`;
       case 'inline':
         return `${base} px-4 py-2 text-sm rounded-lg ${
@@ -336,8 +337,8 @@ export default function PDFExportButton({
       default:
         return `${base} px-4 py-2.5 rounded-lg shadow-sm ${
           isGenerating
-            ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-            : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:border-gray-300'
+            ? 'bg-primary-50 text-primary-400 cursor-not-allowed'
+            : 'bg-white text-primary-600 border border-line hover:bg-primary-50 hover:border-line'
         }`;
     }
   };
@@ -368,7 +369,7 @@ export default function PDFExportButton({
         )}
       </button>
       {error && (
-        <p className="mt-2 text-xs text-red-500" role="alert">
+        <p className="mt-2 text-xs text-seal" role="alert">
           {error}
         </p>
       )}

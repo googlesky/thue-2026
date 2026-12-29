@@ -8,6 +8,7 @@ import { renderToString } from 'react-dom/server';
 import LawInfoModal from '@/components/ui/LawInfoModal';
 import TaxLawHistory from '@/components/TaxLawHistory/TaxLawHistory';
 import ScenarioColumn from '@/components/YearlyComparison/ScenarioColumn';
+import { toolHref } from '@/lib/toolPages';
 import TaxChangesOverview from '@/components/TaxChangesOverview/TaxChangesOverview';
 import { getRegionalMinimumWages, getMaxUnemploymentInsuranceSalary, getEmployerInsuranceRates, getMaxSocialInsuranceSalary } from '@/lib/taxCalculator';
 import { getExciseRate } from '@/lib/exciseTaxCalculator';
@@ -114,16 +115,16 @@ same(item('2028-01-01', 'Bảo hiểm phía công ty đóng').after, company(d20
 
 const html = renderToString(React.createElement(TaxChangesOverview)).replace(/<!-- -->/g, '');
 ok(html.includes('Thuế nào đổi, đổi bao nhiêu') && html.includes('aria-pressed="true"'), 'render tổng quan');
-ok(html.includes('href="#excise-tax"') && html.includes('Từ 01/01/2027') && !html.includes('Từ 01/07/2026'), 'mặc định từ 01/11/2026');
+ok(html.includes(`href="${toolHref('excise-tax')}"`) && html.includes('Từ 01/01/2027') && !html.includes('Từ 01/07/2026'), 'mặc định từ 01/11/2026');
 ok(!/\p{Extended_Pictographic}/u.test(html), 'không emoji');
-ok(html.split('Chờ nghị quyết').length === 3, 'petrol and diesel carry the pending stamp');
+ok(html.split('Chờ nghị quyết').length === 4, 'petrol and diesel rows plus the fuel figure carry the pending stamp');
 ok(html.includes('0,45%') && html.includes('Thuế xăng dầu từ 01/01 đến 31/3/2027'), 'e-ID discount group and fuel draft shown by default');
 const eid = LAW_CHANGES.find((g) => g.effective === '2026-08-15')!;
 ok(lawStatus(eid, new Date(2027, 1, 28, 23)) === 'Đang áp dụng' && lawStatus(eid, new Date(2027, 2, 1)) === 'Đã hết hạn', 'e-ID discount ends 28/02/2027');
 
-// Modal luật: đã đổi và sắp đổi
+// Modal luật: các mốc thay đổi
 const modal = renderToString(React.createElement(LawInfoModal, { isOpen: true, onClose: () => {} }));
-ok(modal.includes('Luật thuế, bảo hiểm: đã đổi và sắp đổi'), 'tiêu đề modal');
+ok(modal.includes('Luật thuế, bảo hiểm: các mốc thay đổi'), 'tiêu đề modal');
 ok(modal.includes('Từ 01/01/2027'), 'khối 2027');
 for (const i of LAW_CHANGES.find((g) => g.effective === '2027-01-01')!.items) {
   const shown = ['wage', 'insurance', 'business', 'vat'].includes(i.tax);
@@ -144,8 +145,8 @@ ok(column(2027).includes('Biểu thuế 5 bậc, trần BHTN 2027'), 'cột 2027
 // Chữ ghi cứng và class nút đã sửa (quét mã nguồn)
 const source = (p: string) => readFileSync(`src/${p}`, 'utf8');
 const texts: [string, string, string?][] = [
-  ['app/tinh-thue/page.tsx', 'Tính thuế, bảo hiểm và lương', 'Tính thuế TNCN 2026'],
-  ['app/tinh-thue/page.tsx', 'Quy định hiện hành · đã có mức 2027', 'luật thuế 2026'],
+  ['app/tinh-thue/ToolsApp.tsx', 'TOOL_META[activeTab].h1', 'Tính thuế TNCN 2026'],
+  ['app/tinh-thue/ToolsApp.tsx', 'aria-label="Breadcrumb"', 'Quy định hiện hành'],
   ['components/Header.tsx', 'Thay đổi luật', 'Thay đổi 2026'],
   ['components/OvertimeCalculator/OvertimeCalculator.tsx', '"Từ 2026"', '2026 (hiện hành)'],
   ['components/SeveranceCalculator/SeveranceCalculator.tsx', '(từ kỳ tính thuế 2026)'],

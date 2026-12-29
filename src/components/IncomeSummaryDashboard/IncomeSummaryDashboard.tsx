@@ -161,60 +161,60 @@ export default function IncomeSummaryDashboard({
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-blue-50 rounded-xl p-4">
-          <div className="text-sm text-blue-600 mb-1">Tổng thu nhập</div>
-          <div className="text-xl lg:text-2xl font-bold text-blue-700">
+        <div className="bg-primary-50 rounded-xl p-4">
+          <div className="text-sm text-primary-600 mb-1">Tổng thu nhập</div>
+          <div className="text-xl lg:text-2xl font-bold text-primary-700">
             {formatShortCurrency(result.totalGrossIncome)}
           </div>
-          <div className="text-xs text-blue-500 mt-1">
+          <div className="text-xs text-primary-600 mt-1">
             {result.totalEntries} khoản
           </div>
         </div>
 
-        <div className="bg-red-50 rounded-xl p-4">
-          <div className="text-sm text-red-600 mb-1">Tổng thuế</div>
-          <div className="text-xl lg:text-2xl font-bold text-red-700">
+        <div className="bg-seal/5 rounded-xl p-4">
+          <div className="text-sm text-seal mb-1">Tổng thuế</div>
+          <div className="text-xl lg:text-2xl font-bold text-seal">
             {formatShortCurrency(result.totalTax)}
           </div>
-          <div className="text-xs text-red-500 mt-1">
+          <div className="text-xs text-seal mt-1">
             {formatPercent(result.effectiveTaxRate)} thực tế
           </div>
         </div>
 
-        <div className="bg-green-50 rounded-xl p-4">
-          <div className="text-sm text-green-600 mb-1">Thu nhập ròng</div>
-          <div className="text-xl lg:text-2xl font-bold text-green-700">
+        <div className="bg-rise/5 rounded-xl p-4">
+          <div className="text-sm text-rise mb-1">Thu nhập ròng</div>
+          <div className="text-xl lg:text-2xl font-bold text-rise">
             {formatShortCurrency(result.totalNetIncome)}
           </div>
-          <div className="text-xs text-green-500 mt-1">
+          <div className="text-xs text-rise mt-1">
             Sau BH và thuế
           </div>
         </div>
 
-        <div className="bg-purple-50 rounded-xl p-4">
-          <div className="text-sm text-purple-600 mb-1">Giảm trừ</div>
-          <div className="text-xl lg:text-2xl font-bold text-purple-700">
+        <div className="bg-primary-50 rounded-xl p-4">
+          <div className="text-sm text-primary-600 mb-1">Giảm trừ</div>
+          <div className="text-xl lg:text-2xl font-bold text-primary-700">
             {formatShortCurrency(result.deductions.total)}
           </div>
-          <div className="text-xs text-purple-500 mt-1">
+          <div className="text-xs text-primary-600 mt-1">
             {input.dependents > 0 ? `${input.dependents} NPT` : 'Chỉ cá nhân'}
           </div>
         </div>
       </div>
 
       {/* Monthly Average */}
-      <div className="bg-gray-50 rounded-xl p-4">
-        <h3 className="font-medium text-gray-900 mb-3">Trung bình hàng tháng</h3>
+      <div className="bg-primary-50 rounded-xl p-4">
+        <h3 className="font-medium text-primary-700 mb-3">Trung bình hàng tháng</h3>
         <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-4">
           <div>
-            <div className="text-sm text-gray-500">Thu nhập</div>
-            <div className="text-lg font-semibold text-gray-900">
+            <div className="text-sm text-primary-400">Thu nhập</div>
+            <div className="text-lg font-semibold text-primary-700">
               {formatCurrency(result.averageMonthlyIncome)}
             </div>
           </div>
           <div>
-            <div className="text-sm text-gray-500">Thuế</div>
-            <div className="text-lg font-semibold text-gray-900">
+            <div className="text-sm text-primary-400">Thuế</div>
+            <div className="text-lg font-semibold text-primary-700">
               {formatCurrency(result.averageMonthlyTax)}
             </div>
           </div>
@@ -223,8 +223,8 @@ export default function IncomeSummaryDashboard({
 
       {/* Top Categories */}
       {result.topCategories.length > 0 && (
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
-          <h3 className="font-medium text-gray-900 mb-4">Nguồn thu nhập chính</h3>
+        <div className="bg-white rounded-xl border border-line p-4">
+          <h3 className="font-medium text-primary-700 mb-4">Nguồn thu nhập chính</h3>
           <div className="space-y-3">
             {result.topCategories.map((cat) => (
               <div key={cat.category} className="flex items-center gap-3">
@@ -236,14 +236,14 @@ export default function IncomeSummaryDashboard({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-medium text-gray-900 truncate">
+                    <span className="text-sm font-medium text-primary-700 truncate">
                       {cat.config.name}
                     </span>
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-primary-400">
                       {formatPercent(cat.percentage)}
                     </span>
                   </div>
-                  <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div className="h-2 bg-primary-100 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
@@ -254,10 +254,10 @@ export default function IncomeSummaryDashboard({
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-medium text-gray-900">
+                  <div className="text-sm font-medium text-primary-700">
                     {formatShortCurrency(cat.totalIncome)}
                   </div>
-                  <div className="text-xs text-red-500">
+                  <div className="text-xs text-seal">
                     -{formatShortCurrency(cat.totalTax)}
                   </div>
                 </div>
@@ -268,33 +268,33 @@ export default function IncomeSummaryDashboard({
       )}
 
       {/* Deduction Breakdown */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4">
-        <h3 className="font-medium text-gray-900 mb-3">Chi tiết giảm trừ</h3>
+      <div className="bg-white rounded-xl border border-line p-4">
+        <h3 className="font-medium text-primary-700 mb-3">Chi tiết giảm trừ</h3>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-500">Giảm trừ bản thân</span>
-            <span className="text-gray-900">{formatCurrency(result.deductions.personal)}</span>
+            <span className="text-primary-400">Giảm trừ bản thân</span>
+            <span className="text-primary-700">{formatCurrency(result.deductions.personal)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-500">Giảm trừ người phụ thuộc ({input.dependents})</span>
-            <span className="text-gray-900">{formatCurrency(result.deductions.dependent)}</span>
+            <span className="text-primary-400">Giảm trừ người phụ thuộc ({input.dependents})</span>
+            <span className="text-primary-700">{formatCurrency(result.deductions.dependent)}</span>
           </div>
           {result.deductions.insurance > 0 && (
             <div className="flex justify-between">
-              <span className="text-gray-500">Bảo hiểm bắt buộc</span>
-              <span className="text-gray-900">{formatCurrency(result.deductions.insurance)}</span>
+              <span className="text-primary-400">Bảo hiểm bắt buộc</span>
+              <span className="text-primary-700">{formatCurrency(result.deductions.insurance)}</span>
             </div>
           )}
-          <div className="flex justify-between font-medium pt-2 border-t border-gray-200">
-            <span className="text-gray-700">Tổng giảm trừ</span>
-            <span className="text-purple-600">{formatCurrency(result.deductions.total)}</span>
+          <div className="flex justify-between font-medium pt-2 border-t border-line">
+            <span className="text-primary-600">Tổng giảm trừ</span>
+            <span className="text-primary-600">{formatCurrency(result.deductions.total)}</span>
           </div>
         </div>
       </div>
 
       {/* Empty state */}
       {result.totalEntries === 0 && (
-        <div className="text-center py-12 text-gray-500">
+        <div className="text-center py-12 text-primary-400">
           <p>Chưa có dữ liệu thu nhập</p>
           <p className="text-sm mt-1">Nhấn &quot;Thêm thu nhập&quot; để bắt đầu</p>
         </div>
@@ -306,7 +306,7 @@ export default function IncomeSummaryDashboard({
   const renderEntries = () => (
     <div className="space-y-3">
       {input.entries.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">
+        <div className="text-center py-12 text-primary-400">
           <p>Chưa có khoản thu nhập nào</p>
         </div>
       ) : (
@@ -317,7 +317,7 @@ export default function IncomeSummaryDashboard({
             return (
               <div
                 key={entry.id}
-                className="bg-white rounded-xl border border-gray-200 p-4"
+                className="bg-white rounded-xl border border-line p-4"
               >
                 <div className="flex items-start gap-3">
                   <div
@@ -328,29 +328,29 @@ export default function IncomeSummaryDashboard({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-medium text-gray-900 truncate">
+                      <span className="font-medium text-primary-700 truncate">
                         {entry.description}
                       </span>
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-primary-50 text-primary-500">
                         T{entry.month}
                       </span>
                     </div>
                     <div className="flex items-center gap-4 text-sm">
-                      <span className="text-gray-900 font-medium">
+                      <span className="text-primary-700 font-medium">
                         {formatCurrency(entry.amount)}
                       </span>
-                      <span className="text-red-500">
+                      <span className="text-seal">
                         Thuế: {formatCurrency(entry.taxAmount)}
                       </span>
                     </div>
                     {entry.notes && (
-                      <p className="text-xs text-gray-500 mt-1">{entry.notes}</p>
+                      <p className="text-xs text-primary-400 mt-1">{entry.notes}</p>
                     )}
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleEditEntry(entry)}
-                      className="p-2 text-gray-400 hover:text-blue-500 transition-colors"
+                      className="p-2 text-primary-400 hover:text-primary-600 transition-colors"
                       title="Sửa"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -359,7 +359,7 @@ export default function IncomeSummaryDashboard({
                     </button>
                     <button
                       onClick={() => handleDeleteEntry(entry.id)}
-                      className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                      className="p-2 text-primary-400 hover:text-seal transition-colors"
                       title="Xóa"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -381,21 +381,21 @@ export default function IncomeSummaryDashboard({
       {result.byMonth.map((month) => (
         <div
           key={month.month}
-          className={`bg-white rounded-xl border border-gray-200 p-4 ${
+          className={`bg-white rounded-xl border border-line p-4 ${
             month.totalIncome === 0 ? 'opacity-50' : ''
           }`}
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="font-medium text-gray-900">{month.monthName}</span>
-            <span className="text-sm text-gray-500">{month.entries} khoản</span>
+            <span className="font-medium text-primary-700">{month.monthName}</span>
+            <span className="text-sm text-primary-400">{month.entries} khoản</span>
           </div>
           {month.totalIncome > 0 ? (
             <>
               <div className="flex items-center justify-between text-sm mb-2">
-                <span className="text-green-600">
+                <span className="text-rise">
                   +{formatCurrency(month.totalIncome)}
                 </span>
-                <span className="text-red-500">
+                <span className="text-seal">
                   -{formatCurrency(month.totalTax)}
                 </span>
               </div>
@@ -420,7 +420,7 @@ export default function IncomeSummaryDashboard({
               )}
             </>
           ) : (
-            <div className="text-sm text-gray-400">Không có thu nhập</div>
+            <div className="text-sm text-primary-400">Không có thu nhập</div>
           )}
         </div>
       ))}
@@ -433,7 +433,7 @@ export default function IncomeSummaryDashboard({
       {result.byCategory.map((cat) => (
         <div
           key={cat.category}
-          className="bg-white rounded-xl border border-gray-200 p-4"
+          className="bg-white rounded-xl border border-line p-4"
         >
           <div className="flex items-center gap-3 mb-3">
             <div
@@ -443,29 +443,29 @@ export default function IncomeSummaryDashboard({
               <CategoryDot color={cat.config.color} />
             </div>
             <div className="flex-1">
-              <div className="font-medium text-gray-900">{cat.config.name}</div>
-              <div className="text-xs text-gray-500">{describeCategory(cat.config, input.year)}</div>
+              <div className="font-medium text-primary-700">{cat.config.name}</div>
+              <div className="text-xs text-primary-400">{describeCategory(cat.config, input.year)}</div>
             </div>
             <div className="text-right">
-              <div className="font-medium text-gray-900">
+              <div className="font-medium text-primary-700">
                 {formatCurrency(cat.totalIncome)}
               </div>
-              <div className="text-xs text-gray-500">{formatPercent(cat.percentage)}</div>
+              <div className="text-xs text-primary-400">{formatPercent(cat.percentage)}</div>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-sm">
-            <div className="text-center p-2 bg-gray-50 rounded-lg">
-              <div className="text-gray-500 text-xs">Số khoản</div>
-              <div className="font-medium text-gray-900">{cat.entries}</div>
+            <div className="text-center p-2 bg-primary-50 rounded-lg">
+              <div className="text-primary-400 text-xs">Số khoản</div>
+              <div className="font-medium text-primary-700">{cat.entries}</div>
             </div>
-            <div className="text-center p-2 bg-gray-50 rounded-lg">
-              <div className="text-gray-500 text-xs">Thuế</div>
-              <div className="font-medium text-red-500">{formatCurrency(cat.totalTax)}</div>
+            <div className="text-center p-2 bg-primary-50 rounded-lg">
+              <div className="text-primary-400 text-xs">Thuế</div>
+              <div className="font-medium text-seal">{formatCurrency(cat.totalTax)}</div>
             </div>
-            <div className="text-center p-2 bg-gray-50 rounded-lg">
-              <div className="text-gray-500 text-xs">Phương pháp</div>
-              <div className="font-medium text-gray-900 text-xs">
+            <div className="text-center p-2 bg-primary-50 rounded-lg">
+              <div className="text-primary-400 text-xs">Phương pháp</div>
+              <div className="font-medium text-primary-700 text-xs">
                 {formatTaxMethod(cat.config, input.year)}
               </div>
             </div>
@@ -474,7 +474,7 @@ export default function IncomeSummaryDashboard({
       ))}
 
       {result.byCategory.length === 0 && (
-        <div className="text-center py-12 text-gray-500">
+        <div className="text-center py-12 text-primary-400">
           <p>Chưa có dữ liệu theo danh mục</p>
         </div>
       )}
@@ -486,10 +486,10 @@ export default function IncomeSummaryDashboard({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-900">
+          <h2 className="text-xl font-bold text-primary-700">
             Tổng hợp thu nhập năm {input.year}
           </h2>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-primary-400">
             Quản lý và theo dõi thu nhập từ nhiều nguồn
           </p>
         </div>
@@ -498,7 +498,7 @@ export default function IncomeSummaryDashboard({
           <select
             value={input.year}
             onChange={(e) => handleYearChange(parseInt(e.target.value))}
-            className="px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 text-sm"
+            className="px-3 py-2 border border-line rounded-lg bg-white text-primary-700 text-sm"
           >
             {[2025, 2026, 2027, 2028].map(year => (
               <option key={year} value={year}>{year}</option>
@@ -507,7 +507,7 @@ export default function IncomeSummaryDashboard({
 
           <button
             onClick={() => setShowAddForm(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+            className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium"
           >
             + Thêm thu nhập
           </button>
@@ -515,23 +515,23 @@ export default function IncomeSummaryDashboard({
       </div>
 
       {/* Settings */}
-      <div className="bg-gray-50 rounded-xl p-4">
+      <div className="bg-primary-50 rounded-xl p-4">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600">Người phụ thuộc:</label>
+            <label className="text-sm text-primary-500">Người phụ thuộc:</label>
             <div className="flex items-center">
               <button
                 onClick={() => handleDependentsChange(input.dependents - 1)}
-                className="px-2 py-1 border border-gray-300 rounded-l-lg bg-white text-gray-900"
+                className="px-2 py-1 border border-line rounded-l-lg bg-white text-primary-700"
               >
                 -
               </button>
-              <span className="px-4 py-1 border-y border-gray-300 bg-white text-gray-900 min-w-[40px] text-center">
+              <span className="px-4 py-1 border-y border-line bg-white text-primary-700 min-w-[40px] text-center">
                 {input.dependents}
               </span>
               <button
                 onClick={() => handleDependentsChange(input.dependents + 1)}
-                className="px-2 py-1 border border-gray-300 rounded-r-lg bg-white text-gray-900"
+                className="px-2 py-1 border border-line rounded-r-lg bg-white text-primary-700"
               >
                 +
               </button>
@@ -543,15 +543,15 @@ export default function IncomeSummaryDashboard({
               type="checkbox"
               checked={input.hasInsurance}
               onChange={(e) => handleInsuranceChange(e.target.checked)}
-              className="w-4 h-4 text-blue-600 rounded"
+              className="w-4 h-4 text-primary-600 rounded"
             />
-            <span className="text-sm text-gray-600">Có đóng BHXH</span>
+            <span className="text-sm text-primary-500">Có đóng BHXH</span>
           </label>
 
           {input.entries.length > 0 && (
             <button
               onClick={handleClearAll}
-              className="text-sm text-red-500 hover:text-red-600 ml-auto"
+              className="text-sm text-seal hover:text-seal ml-auto"
             >
               Xóa tất cả
             </button>
@@ -560,7 +560,7 @@ export default function IncomeSummaryDashboard({
       </div>
 
       {result.percentageLimitExceeded && (
-        <p className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+        <p className="p-3 rounded-lg bg-seal/5 border border-seal/20 text-sm text-primary-700">
           {input.year === 2026 ? (
             <>
               Doanh thu kinh doanh năm 2026 (không kể cho thuê) trên {formatShortCurrency(result.percentageLimitExceeded)}: số trên đúng nếu bạn đã theo tỷ lệ % từ đầu năm (Công văn 9929/CT-QLNT).
@@ -577,7 +577,7 @@ export default function IncomeSummaryDashboard({
       )}
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-gray-100 p-1 rounded-xl overflow-x-auto">
+      <div className="flex gap-1 bg-primary-50 p-1 rounded-xl overflow-x-auto">
         {[
           { id: 'overview', label: 'Tổng quan' },
           { id: 'entries', label: 'Chi tiết' },
@@ -589,8 +589,8 @@ export default function IncomeSummaryDashboard({
             onClick={() => setActiveTab(tab.id as typeof activeTab)}
             className={`flex-1 min-w-0 px-2 sm:px-3 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors ${
               activeTab === tab.id
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'bg-white text-primary-700 shadow-sm'
+                : 'text-primary-400 hover:text-primary-600'
             }`}
           >
             {tab.label}
@@ -610,8 +610,8 @@ export default function IncomeSummaryDashboard({
       {showAddForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-            <div className="p-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">
+            <div className="p-4 border-b border-line">
+              <h3 className="text-lg font-semibold text-primary-700">
                 {editingEntry ? 'Sửa thu nhập' : 'Thêm thu nhập'}
               </h3>
             </div>
@@ -619,7 +619,7 @@ export default function IncomeSummaryDashboard({
             <div className="p-4 space-y-4">
               {/* Category */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-primary-600 mb-2">
                   Loại thu nhập
                 </label>
                 <div className="grid grid-cols-3 gap-2 max-h-[200px] overflow-y-auto">
@@ -629,13 +629,13 @@ export default function IncomeSummaryDashboard({
                       onClick={() => setFormCategory(cat.id)}
                       className={`p-2 rounded-lg border text-center transition-colors ${
                         formCategory === cat.id
-                          ? 'border-blue-500 bg-blue-50'
-                          : 'border-gray-200 hover:border-gray-300'
+                          ? 'border-primary-500 bg-primary-50'
+                          : 'border-line hover:border-line'
                       }`}
                     >
                       <div className="flex items-center justify-center gap-1.5">
                         <CategoryDot color={cat.color} />
-                        <span className="text-xs text-gray-600 leading-tight">{cat.name}</span>
+                        <span className="text-xs text-primary-500 leading-tight">{cat.name}</span>
                       </div>
                     </button>
                   ))}
@@ -644,7 +644,7 @@ export default function IncomeSummaryDashboard({
 
               {/* Amount */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Số tiền (VND)
                 </label>
                 <input
@@ -652,10 +652,10 @@ export default function IncomeSummaryDashboard({
                   value={formAmount}
                   onChange={(e) => setFormAmount(e.target.value.replace(/[^0-9]/g, ''))}
                   placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                  className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                 />
                 {formAmount && (
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-xs text-primary-400 mt-1">
                     {formatCurrency(parseFloat(formAmount) || 0)}
                   </div>
                 )}
@@ -663,13 +663,13 @@ export default function IncomeSummaryDashboard({
 
               {/* Month */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Tháng
                 </label>
                 <select
                   value={formMonth}
                   onChange={(e) => setFormMonth(parseInt(e.target.value))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                  className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                 >
                   {Array.from({ length: 12 }, (_, i) => (
                     <option key={i + 1} value={i + 1}>Tháng {i + 1}</option>
@@ -679,7 +679,7 @@ export default function IncomeSummaryDashboard({
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Mô tả (tùy chọn)
                 </label>
                 <input
@@ -687,51 +687,51 @@ export default function IncomeSummaryDashboard({
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder={getCategoryConfig(formCategory).name}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900"
+                  className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700"
                 />
               </div>
 
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-primary-600 mb-1">
                   Ghi chú (tùy chọn)
                 </label>
                 <textarea
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 resize-none"
+                  className="w-full px-3 py-2 border border-line rounded-lg bg-white text-primary-700 resize-none"
                 />
               </div>
 
               {/* Tax info */}
-              <div className="bg-gray-50 rounded-lg p-3 text-sm">
-                <div className="text-gray-600">
+              <div className="bg-primary-50 rounded-lg p-3 text-sm">
+                <div className="text-primary-500">
                   Phương pháp tính thuế: {' '}
-                  <span className="text-gray-900 font-medium">
+                  <span className="text-primary-700 font-medium">
                     {formatTaxMethod(getCategoryConfig(formCategory), input.year)}
                   </span>
                 </div>
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-primary-400 mt-1">
                   {describeCategory(getCategoryConfig(formCategory), input.year)}
                 </div>
               </div>
             </div>
 
-            <div className="p-4 border-t border-gray-200 flex gap-3">
+            <div className="p-4 border-t border-line flex gap-3">
               <button
                 onClick={() => {
                   setShowAddForm(false);
                   resetForm();
                 }}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                className="flex-1 px-4 py-2 border border-line rounded-lg text-primary-600 hover:bg-primary-50"
               >
                 Hủy
               </button>
               <button
                 onClick={handleSaveEntry}
                 disabled={!formAmount || parseFloat(formAmount) <= 0}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {editingEntry ? 'Cập nhật' : 'Thêm'}
               </button>
@@ -741,7 +741,7 @@ export default function IncomeSummaryDashboard({
       )}
 
       {/* Legal Note */}
-      <div className="text-xs text-gray-500 bg-gray-50 rounded-lg p-3">
+      <div className="text-xs text-primary-400 bg-primary-50 rounded-lg p-3">
         <p className="font-medium mb-1">Lưu ý:</p>
         <ul className="list-disc list-inside space-y-1">
           <li>Lương, thưởng, thù lao dịch vụ (không đăng ký kinh doanh) gộp cả năm tính lũy tiến; BH bắt buộc tính trên lương, không tính trên thưởng</li>

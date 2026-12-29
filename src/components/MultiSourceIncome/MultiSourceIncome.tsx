@@ -83,25 +83,25 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-line">
+        <h2 className="text-lg font-semibold text-primary-700 mb-2">
           Tổng hợp thu nhập từ nhiều nguồn
         </h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-primary-500">
           Thêm các nguồn thu nhập để tính tổng thuế TNCN phải nộp trong năm.
         </p>
       </div>
 
       {/* General Settings */}
-      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200">
-        <h3 className="text-md font-medium text-gray-900 mb-4">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-line">
+        <h3 className="text-md font-medium text-primary-700 mb-4">
           Thông tin chung
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Dependents */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Số người phụ thuộc
             </label>
             <input
@@ -110,13 +110,13 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
               max="20"
               value={tabState.dependents}
               onChange={(e) => updateField('dependents', Math.max(0, Math.min(20, parseInt(e.target.value) || 0)))}
-              className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2"
+              className="w-full rounded-lg border border-line bg-white text-primary-700 px-3 py-2"
             />
           </div>
 
           {/* Tax Year */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Năm thuế
             </label>
             <div className="flex gap-2">
@@ -127,8 +127,8 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                   aria-pressed={tabState.taxYear === y}
                   className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors
                     ${tabState.taxYear === y
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-gray-100 text-gray-700'
+                      ? 'bg-primary-600 text-white'
+                      : 'bg-primary-50 text-primary-600'
                     }`}
                 >
                   {y}
@@ -144,9 +144,9 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                 type="checkbox"
                 checked={tabState.hasInsurance}
                 onChange={(e) => updateField('hasInsurance', e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300"
+                className="w-4 h-4 rounded border-line"
               />
-              <span className="text-sm text-gray-700">
+              <span className="text-sm text-primary-600">
                 Có đóng BHXH, BHYT, BHTN bắt buộc (10,5% lương, được trừ trước khi tính thuế)
               </span>
             </label>
@@ -154,7 +154,7 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
 
           {/* Pension Contribution */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Hưu trí tự nguyện, BH nhân thọ (VND/năm)
             </label>
             <input
@@ -166,16 +166,16 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                 updateField('pensionContribution', value ? parseInt(value, 10) : 0);
               }}
               placeholder="0"
-              className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2"
+              className="w-full rounded-lg border border-line bg-white text-primary-700 px-3 py-2"
             />
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-primary-400">
               Được trừ tối đa {formatCurrency(pensionCapYearly)}/năm (tính chung cả phần công ty đóng)
             </p>
           </div>
 
           {/* Charitable Contribution */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-primary-600 mb-2">
               Từ thiện (VND/năm)
             </label>
             <input
@@ -187,16 +187,16 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                 updateField('charitableContribution', value ? parseInt(value, 10) : 0);
               }}
               placeholder="0"
-              className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2"
+              className="w-full rounded-lg border border-line bg-white text-primary-700 px-3 py-2"
             />
           </div>
         </div>
       </div>
 
       {/* Income Sources */}
-      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200">
+      <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-line">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-md font-medium text-gray-900">
+          <h3 className="text-md font-medium text-primary-700">
             Các nguồn thu nhập ({tabState.incomeSources.length})
           </h3>
         </div>
@@ -211,7 +211,7 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                 e.target.value = '';
               }
             }}
-            className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2"
+            className="w-full rounded-lg border border-line bg-white text-primary-700 px-3 py-2"
           >
             <option value="">+ Thêm nguồn thu nhập...</option>
             {sourceOptions.map((opt) => (
@@ -224,7 +224,7 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
 
         {/* Source List */}
         {tabState.incomeSources.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-primary-400">
             Chưa có nguồn thu nhập nào. Chọn loại thu nhập ở trên để thêm.
           </div>
         ) : (
@@ -236,18 +236,18 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
               return (
                 <div
                   key={source.id}
-                  className="border border-gray-200 rounded-lg overflow-hidden"
+                  className="border border-line rounded-lg overflow-hidden"
                 >
                   {/* Header */}
                   <div
-                    className="flex items-center justify-between gap-3 p-3 bg-gray-50 cursor-pointer"
+                    className="flex items-center justify-between gap-3 p-3 bg-primary-50 cursor-pointer"
                     onClick={() => setExpandedSourceId(isExpanded ? null : source.id)}
                   >
                     <div className="min-w-0">
-                      <div className="font-medium text-gray-900">
+                      <div className="font-medium text-primary-700">
                         {INCOME_SOURCE_LABELS[source.type]}
                       </div>
-                      <div className="text-sm text-gray-500">
+                      <div className="text-sm text-primary-400">
                         {source.amount > 0
                           ? `${formatCurrency(source.amount)} / ${FREQUENCY_LABELS[source.frequency]}`
                           : 'Chưa nhập số tiền'}
@@ -255,7 +255,7 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                     </div>
                     <div className="flex items-center gap-2">
                       {sourceResult && sourceResult.taxAmount > 0 && (
-                        <span className="text-sm font-medium text-red-600">
+                        <span className="text-sm font-medium text-seal">
                           Thuế: {formatCurrency(sourceResult.taxAmount)}
                         </span>
                       )}
@@ -264,7 +264,7 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                           e.stopPropagation();
                           removeSource(source.id);
                         }}
-                        className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                        className="p-1 text-primary-400 hover:text-seal transition-colors"
                         title="Xóa"
                       >
                         ✕
@@ -274,12 +274,12 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
 
                   {/* Expanded Content */}
                   {isExpanded && (
-                    <div className="p-4 space-y-4 border-t border-gray-200">
-                      <p className="text-xs text-gray-500">{INCOME_SOURCE_DESCRIPTIONS[source.type]}</p>
+                    <div className="p-4 space-y-4 border-t border-line">
+                      <p className="text-xs text-primary-400">{INCOME_SOURCE_DESCRIPTIONS[source.type]}</p>
 
                       {/* Amount */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-primary-600 mb-2">
                           Số tiền (VND)
                         </label>
                         <input
@@ -291,13 +291,13 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                             updateSource(source.id, { amount: value ? parseInt(value, 10) : 0 });
                           }}
                           placeholder="Nhập số tiền..."
-                          className="w-full rounded-lg border border-gray-300 bg-white text-gray-900 px-3 py-2"
+                          className="w-full rounded-lg border border-line bg-white text-primary-700 px-3 py-2"
                         />
                       </div>
 
                       {/* Frequency */}
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-primary-600 mb-2">
                           Tần suất
                         </label>
                         <div className="grid grid-cols-3 gap-2">
@@ -307,8 +307,8 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
                               onClick={() => updateSource(source.id, { frequency: freq })}
                               className={`py-2 px-3 rounded-lg text-sm font-medium transition-colors
                                 ${source.frequency === freq
-                                  ? 'bg-blue-600 text-white'
-                                  : 'bg-gray-100 text-gray-700'
+                                  ? 'bg-primary-600 text-white'
+                                  : 'bg-primary-50 text-primary-600'
                                 }`}
                             >
                               {FREQUENCY_LABELS[freq]}
@@ -319,42 +319,42 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
 
                       {/* Type-specific options */}
                       {source.type === 'freelance' && (
-                        <label className="flex items-center gap-3 p-3 bg-yellow-50 rounded-lg">
+                        <label className="flex items-center gap-3 p-3 bg-seal/5 rounded-lg">
                           <input
                             type="checkbox"
                             checked={source.isBusiness || false}
                             onChange={(e) => updateSource(source.id, { isBusiness: e.target.checked })}
-                            className="w-4 h-4 rounded border-gray-300"
+                            className="w-4 h-4 rounded border-line"
                           />
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-primary-600">
                             Có đăng ký kinh doanh (hộ, cá nhân kinh doanh): tính thuế theo doanh thu năm. Bỏ chọn nếu là thù lao dịch vụ không đăng ký kinh doanh (tính như tiền công)
                           </span>
                         </label>
                       )}
 
                       {source.type === 'inheritance' && (
-                        <label className="flex items-center gap-3 p-3 bg-yellow-50 rounded-lg">
+                        <label className="flex items-center gap-3 p-3 bg-seal/5 rounded-lg">
                           <input
                             type="checkbox"
                             checked={source.isFromFamily || false}
                             onChange={(e) => updateSource(source.id, { isFromFamily: e.target.checked })}
-                            className="w-4 h-4 rounded border-gray-300"
+                            className="w-4 h-4 rounded border-line"
                           />
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-primary-600">
                             Là bất động sản nhận từ vợ/chồng, cha mẹ (kể cả cha mẹ nuôi, cha mẹ vợ/chồng), con, ông bà, cháu, anh chị em ruột - được miễn thuế
                           </span>
                         </label>
                       )}
 
                       {source.type === 'interest' && (
-                        <label className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                        <label className="flex items-center gap-3 p-3 bg-rise/5 rounded-lg">
                           <input
                             type="checkbox"
                             checked={source.isGovBond || false}
                             onChange={(e) => updateSource(source.id, { isGovBond: e.target.checked })}
-                            className="w-4 h-4 rounded border-gray-300"
+                            className="w-4 h-4 rounded border-line"
                           />
-                          <span className="text-sm text-gray-700">
+                          <span className="text-sm text-primary-600">
                             Lãi tiền gửi tại tổ chức tín dụng, trái phiếu Chính phủ, trái phiếu chính quyền địa phương hoặc hợp đồng BH nhân thọ - được miễn thuế. Bỏ chọn nếu là lãi cho vay, trái phiếu doanh nghiệp (5%)
                           </span>
                         </label>
@@ -362,29 +362,29 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
 
                       {/* Tax Info */}
                       {sourceResult && (
-                        <div className="p-3 bg-gray-50 rounded-lg">
+                        <div className="p-3 bg-primary-50 rounded-lg">
                           <div className="grid grid-cols-2 gap-2 text-sm">
                             <div>
-                              <span className="text-gray-500">Thu nhập năm:</span>
+                              <span className="text-primary-400">Thu nhập năm:</span>
                               <span className="ml-2 font-medium">{formatCurrency(sourceResult.annualAmount)}</span>
                             </div>
                             <div>
-                              <span className="text-gray-500">Cách tính:</span>
+                              <span className="text-primary-400">Cách tính:</span>
                               <span className="ml-2 font-medium">{sourceResult.method}</span>
                             </div>
                             <div>
-                              <span className="text-gray-500">Thuế phải nộp:</span>
-                              <span className="ml-2 font-medium text-red-600">{formatCurrency(sourceResult.taxAmount)}</span>
+                              <span className="text-primary-400">Thuế phải nộp:</span>
+                              <span className="ml-2 font-medium text-seal">{formatCurrency(sourceResult.taxAmount)}</span>
                             </div>
                             <div>
-                              <span className="text-gray-500">Thực nhận:</span>
-                              <span className="ml-2 font-medium text-green-600">
+                              <span className="text-primary-400">Thực nhận:</span>
+                              <span className="ml-2 font-medium text-rise">
                                 {formatCurrency(sourceResult.annualAmount - sourceResult.insuranceAmount - sourceResult.taxAmount)}
                               </span>
                             </div>
                           </div>
                           {sourceResult.notes.length > 0 && (
-                            <ul className="mt-2 text-xs text-gray-500">
+                            <ul className="mt-2 text-xs text-primary-400">
                               {sourceResult.notes.map((note, idx) => (
                                 <li key={idx}>• {note}</li>
                               ))}
@@ -403,23 +403,23 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
 
       {/* Results Summary */}
       {tabState.incomeSources.length > 0 && (
-        <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-line">
+          <h3 className="text-lg font-semibold text-primary-700 mb-4">
             Tổng hợp thuế năm {tabState.taxYear}
           </h3>
 
           <div className="space-y-3">
             {/* Total Gross Income */}
-            <div className="flex items-center justify-between py-2 border-b border-gray-200">
-              <span className="text-gray-600">Tổng thu nhập:</span>
-              <span className="font-medium text-gray-900">
+            <div className="flex items-center justify-between py-2 border-b border-line">
+              <span className="text-primary-500">Tổng thu nhập:</span>
+              <span className="font-medium text-primary-700">
                 {formatCurrency(result.totalGrossIncome)}
               </span>
             </div>
 
             {/* Category Breakdown */}
-            <div className="py-2 border-b border-gray-200">
-              <div className="text-sm text-gray-500 mb-2">Phân loại:</div>
+            <div className="py-2 border-b border-line">
+              <div className="text-sm text-primary-400 mb-2">Phân loại:</div>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 {result.categoryBreakdown.salary.gross > 0 && (
                   <div className="flex justify-between">
@@ -450,26 +450,26 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
 
             {/* Insurance */}
             {result.totalInsurance > 0 && (
-              <div className="flex items-center justify-between py-2 border-b border-gray-200">
-                <span className="text-gray-600">BH bắt buộc (người lao động):</span>
-                <span className="font-medium text-gray-900">
+              <div className="flex items-center justify-between py-2 border-b border-line">
+                <span className="text-primary-500">BH bắt buộc (người lao động):</span>
+                <span className="font-medium text-primary-700">
                   {formatCurrency(result.totalInsurance)}
                 </span>
               </div>
             )}
 
             {/* Total Tax */}
-            <div className="flex items-center justify-between py-2 border-b border-gray-200">
-              <span className="font-medium text-gray-700">Tổng thuế TNCN:</span>
-              <span className="text-xl font-bold text-red-600">
+            <div className="flex items-center justify-between py-2 border-b border-line">
+              <span className="font-medium text-primary-600">Tổng thuế TNCN:</span>
+              <span className="text-xl font-bold text-seal">
                 {formatCurrency(result.totalTax)}
               </span>
             </div>
 
             {/* Tax Breakdown */}
             {result.progressiveTax > 0 && result.flatTax > 0 && (
-              <div className="flex items-center justify-between py-2 border-b border-gray-200 text-sm">
-                <div className="text-gray-500">
+              <div className="flex items-center justify-between py-2 border-b border-line text-sm">
+                <div className="text-primary-400">
                   <div>Thuế lũy tiến (tiền lương, tiền công): {formatCurrency(result.progressiveTax)}</div>
                   <div>Thuế khác: {formatCurrency(result.flatTax)}</div>
                 </div>
@@ -477,17 +477,17 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
             )}
 
             {/* Effective Rate */}
-            <div className="flex items-center justify-between py-2 border-b border-gray-200">
-              <span className="text-gray-600">Thuế suất hiệu quả:</span>
-              <span className="font-medium text-orange-600">
+            <div className="flex items-center justify-between py-2 border-b border-line">
+              <span className="text-primary-500">Thuế suất hiệu quả:</span>
+              <span className="font-medium text-primary-700">
                 {formatPercent(result.overallEffectiveRate)}
               </span>
             </div>
 
             {/* Net Income */}
-            <div className="flex items-center justify-between py-3 bg-green-50 rounded-lg px-3">
-              <span className="font-medium text-gray-700">Thu nhập thực nhận:</span>
-              <span className="text-2xl font-bold text-green-600">
+            <div className="flex items-center justify-between py-3 bg-rise/5 rounded-lg px-3">
+              <span className="font-medium text-primary-600">Thu nhập thực nhận:</span>
+              <span className="text-2xl font-bold text-rise">
                 {formatCurrency(result.totalNetIncome)}
               </span>
             </div>
@@ -497,13 +497,13 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
 
       {/* Optimization Tips */}
       {result.optimizationTips.length > 0 && (
-        <div className="bg-blue-50 rounded-xl p-4 sm:p-6 border border-blue-200">
-          <h3 className="text-md font-medium text-blue-900 mb-3">
+        <div className="bg-primary-50 rounded-xl p-4 sm:p-6 border border-primary-200">
+          <h3 className="text-md font-medium text-primary-700 mb-3">
             Gợi ý tối ưu thuế
           </h3>
           <ul className="space-y-2">
             {result.optimizationTips.map((tip, idx) => (
-              <li key={idx} className="flex items-start gap-2 text-sm text-blue-800">
+              <li key={idx} className="flex items-start gap-2 text-sm text-primary-700">
                 <span className="mt-0.5">•</span>
                 <span>{tip}</span>
               </li>
@@ -513,7 +513,7 @@ export function MultiSourceIncome({ tabState, onTabStateChange }: MultiSourceInc
       )}
 
       {/* Legal Reference */}
-      <div className="bg-gray-50 rounded-xl p-4 text-xs text-gray-500">
+      <div className="bg-primary-50 rounded-xl p-4 text-xs text-primary-400">
         <p className="font-medium mb-2">Căn cứ pháp lý:</p>
         <ul className="list-disc list-inside space-y-1">
           <li>Luật Thuế TNCN số 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16)</li>

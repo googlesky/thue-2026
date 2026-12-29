@@ -31,14 +31,14 @@ export default function SaveSharePanel({ snapshot, onLoadSnapshot, onClose }: Sa
       />
 
       {/* Panel - Full screen on mobile, dropdown on desktop */}
-      <div className="fixed inset-4 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-96 bg-white rounded-xl shadow-xl border border-gray-200 z-50 max-h-[calc(100vh-2rem)] sm:max-h-[80vh] overflow-hidden flex flex-col">
+      <div className="fixed inset-4 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-96 bg-white rounded-xl shadow-xl border border-line z-50 max-h-[calc(100vh-2rem)] sm:max-h-[80vh] overflow-hidden flex flex-col">
         {/* Header with tabs */}
-        <div className="border-b bg-gray-50">
+        <div className="border-b bg-primary-50">
           <div className="flex items-center justify-between p-4 pb-0">
-            <h3 className="font-bold text-gray-800">Lưu & Chia sẻ</h3>
+            <h3 className="font-bold text-primary-700">Lưu & Chia sẻ</h3>
             <button
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+              className="text-primary-400 hover:text-primary-600 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
               title="Đóng"
               aria-label="Đóng panel lưu và chia sẻ"
             >
@@ -57,7 +57,7 @@ export default function SaveSharePanel({ snapshot, onLoadSnapshot, onClose }: Sa
               className={`flex-1 px-4 py-3 font-medium text-sm transition-colors ${
                 activeTab === 'share'
                   ? 'text-primary-700 border-b-2 border-primary-600'
-                  : 'text-gray-600 hover:text-gray-800'
+                  : 'text-primary-500 hover:text-primary-700'
               }`}
             >
               Chia sẻ
@@ -69,7 +69,7 @@ export default function SaveSharePanel({ snapshot, onLoadSnapshot, onClose }: Sa
               className={`flex-1 px-4 py-3 font-medium text-sm transition-colors ${
                 activeTab === 'saves'
                   ? 'text-primary-700 border-b-2 border-primary-600'
-                  : 'text-gray-600 hover:text-gray-800'
+                  : 'text-primary-500 hover:text-primary-700'
               }`}
             >
               Đã lưu
@@ -81,7 +81,7 @@ export default function SaveSharePanel({ snapshot, onLoadSnapshot, onClose }: Sa
               className={`flex-1 px-4 py-3 font-medium text-sm transition-colors ${
                 activeTab === 'importexport'
                   ? 'text-primary-700 border-b-2 border-primary-600'
-                  : 'text-gray-600 hover:text-gray-800'
+                  : 'text-primary-500 hover:text-primary-700'
               }`}
             >
               Xuất/Nhập

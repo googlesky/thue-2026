@@ -123,7 +123,7 @@ function TabButton({ active, onClick, icon, label }: TabButtonProps) {
       className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
         active
           ? 'bg-primary-100 text-primary-700'
-          : 'text-gray-600 hover:bg-gray-100'
+          : 'text-primary-500 hover:bg-primary-50'
       }`}
     >
       {icon}
@@ -157,52 +157,52 @@ const ResultCard = memo(function ResultCard({
   comparison,
 }: ResultCardProps) {
   return (
-    <div className="p-4 rounded-lg border transition-all bg-white border-gray-200">
+    <div className="p-4 rounded-lg border transition-all bg-white border-line">
       <div className="flex items-start justify-between mb-3">
         <div>
-          <h4 className="font-semibold text-gray-800">{title}</h4>
+          <h4 className="font-semibold text-primary-700">{title}</h4>
           {subtitle && (
-            <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>
+            <p className="text-xs text-primary-400 mt-0.5">{subtitle}</p>
           )}
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 [overflow-wrap:anywhere]">
         <div>
-          <div className="text-xs text-gray-500">Thu nhập</div>
-          <div className="font-semibold text-gray-800">
+          <div className="text-xs text-primary-400">Thu nhập</div>
+          <div className="font-semibold text-primary-700">
             {formatNumber(grossIncome)}
           </div>
         </div>
         <div>
-          <div className="text-xs text-gray-500">Thuế/tháng</div>
-          <div className="font-semibold text-red-600">
+          <div className="text-xs text-primary-400">Thuế/tháng</div>
+          <div className="font-semibold text-seal">
             {formatNumber(taxAmount)}
           </div>
         </div>
         <div>
-          <div className="text-xs text-gray-500">Thực nhận</div>
-          <div className="font-semibold text-green-600">
+          <div className="text-xs text-primary-400">Thực nhận</div>
+          <div className="font-semibold text-rise">
             {formatNumber(netIncome)}
           </div>
         </div>
         <div>
-          <div className="text-xs text-gray-500">Thuế suất</div>
-          <div className="font-semibold text-gray-800">
+          <div className="text-xs text-primary-400">Thuế suất</div>
+          <div className="font-semibold text-primary-700">
             {effectiveRate.toFixed(1).replace('.', ',')}%
           </div>
         </div>
       </div>
 
       {comparison && (comparison.taxChange !== 0 || comparison.netChange !== 0) && (
-        <div className="mt-3 pt-3 border-t border-gray-200">
+        <div className="mt-3 pt-3 border-t border-line">
           <div className="flex flex-wrap gap-2 text-xs">
             {comparison.taxChange !== 0 && (
               <span
                 className={`px-2 py-1 rounded ${
                   comparison.taxChange < 0
-                    ? 'bg-green-100 text-green-700'
-                    : 'bg-red-100 text-red-700'
+                    ? 'bg-rise/10 text-rise'
+                    : 'bg-seal/10 text-seal'
                 }`}
               >
                 Thuế: {comparison.taxChange > 0 ? '+' : ''}
@@ -213,8 +213,8 @@ const ResultCard = memo(function ResultCard({
               <span
                 className={`px-2 py-1 rounded ${
                   comparison.netChange > 0
-                    ? 'bg-green-100 text-green-700'
-                    : 'bg-red-100 text-red-700'
+                    ? 'bg-rise/10 text-rise'
+                    : 'bg-seal/10 text-seal'
                 }`}
               >
                 Thực nhận: {comparison.netChange > 0 ? '+' : ''}
@@ -256,24 +256,24 @@ function SalaryAdjustmentTab({ input, baselineResult }: SalaryAdjustmentTabProps
   return (
     <div className="space-y-4">
       {/* Custom adjustment input */}
-      <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-        <h4 className="font-medium text-gray-800 mb-3">
+      <div className="p-4 bg-primary-50 rounded-lg border border-line">
+        <h4 className="font-medium text-primary-700 mb-3">
           Tùy chỉnh mức điều chỉnh
         </h4>
         <div className="flex flex-wrap gap-3">
           <div className="flex-1 min-w-[150px]">
-            <label className="block text-xs text-gray-500 mb-1">Loại</label>
+            <label className="block text-xs text-primary-400 mb-1">Loại</label>
             <select
               value={adjustmentType}
               onChange={(e) => setAdjustmentType(e.target.value as 'percentage' | 'amount')}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
             >
               <option value="percentage">Phần trăm (%)</option>
               <option value="amount">Số tiền (VND)</option>
             </select>
           </div>
           <div className="flex-1 min-w-[150px]">
-            <label className="block text-xs text-gray-500 mb-1">
+            <label className="block text-xs text-primary-400 mb-1">
               Giá trị
             </label>
             <input
@@ -283,7 +283,7 @@ function SalaryAdjustmentTab({ input, baselineResult }: SalaryAdjustmentTabProps
                 const value = Number(e.target.value);
                 setCustomAdjustment(Number.isFinite(value) ? value : 0);
               }}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
               placeholder={adjustmentType === 'percentage' ? 'VD: 15' : 'VD: 5000000'}
             />
           </div>
@@ -342,8 +342,8 @@ function DependentChangesTab({ input, baselineResult }: DependentChangesTabProps
   return (
     <div className="space-y-4">
       {/* Current dependents info */}
-      <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-        <div className="flex items-center gap-2 text-blue-700">
+      <div className="p-4 bg-primary-50 rounded-lg border border-primary-200">
+        <div className="flex items-center gap-2 text-primary-700">
           <UsersIcon className="w-5 h-5" />
           <span className="font-medium">
             Hiện tại: {input.dependents} người phụ thuộc
@@ -352,31 +352,31 @@ function DependentChangesTab({ input, baselineResult }: DependentChangesTabProps
       </div>
 
       {/* Custom change input */}
-      <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-        <h4 className="font-medium text-gray-800 mb-3">
+      <div className="p-4 bg-primary-50 rounded-lg border border-line">
+        <h4 className="font-medium text-primary-700 mb-3">
           Tùy chỉnh thay đổi
         </h4>
         <div className="flex flex-wrap gap-3">
           <div className="flex-1 min-w-[150px]">
-            <label className="block text-xs text-gray-500 mb-1">Loại</label>
+            <label className="block text-xs text-primary-400 mb-1">Loại</label>
             <select
               value={changeType}
               onChange={(e) => setChangeType(e.target.value as 'add' | 'remove')}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
             >
               <option value="add">Thêm người phụ thuộc</option>
               <option value="remove">Bớt người phụ thuộc</option>
             </select>
           </div>
           <div className="flex-1 min-w-[150px]">
-            <label className="block text-xs text-gray-500 mb-1">Số người</label>
+            <label className="block text-xs text-primary-400 mb-1">Số người</label>
             <input
               type="number"
               min={1}
               max={10}
               value={customChange}
               onChange={(e) => setCustomChange(Math.min(10, Math.max(1, Number(e.target.value) || 1)))}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
             />
           </div>
         </div>
@@ -425,8 +425,8 @@ function BonusScenariosTab({ input }: BonusScenariosTabProps) {
   return (
     <div className="space-y-4">
       {/* Bonus input */}
-      <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-        <h4 className="font-medium text-gray-800 mb-3">
+      <div className="p-4 bg-primary-50 rounded-lg border border-line">
+        <h4 className="font-medium text-primary-700 mb-3">
           Tổng thưởng năm
         </h4>
         <div className="flex flex-wrap gap-3 items-end">
@@ -437,32 +437,32 @@ function BonusScenariosTab({ input }: BonusScenariosTabProps) {
               aria-label="Tổng thưởng năm (VND)"
               value={annualBonus > 0 ? annualBonus.toLocaleString('vi-VN') : ''}
               onChange={(e) => setAnnualBonus(parseCurrency(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700"
               placeholder="VD: 50.000.000"
             />
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setAnnualBonus(input.grossIncome)}
-              className="px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-3 py-2 text-sm bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors"
             >
               1 tháng
             </button>
             <button
               onClick={() => setAnnualBonus(input.grossIncome * 2)}
-              className="px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-3 py-2 text-sm bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors"
             >
               2 tháng
             </button>
             <button
               onClick={() => setAnnualBonus(input.grossIncome * 3)}
-              className="px-3 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-3 py-2 text-sm bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors"
             >
               3 tháng
             </button>
           </div>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-primary-400 mt-2">
           = {formatNumber(annualBonus)} VND
           {input.grossIncome > 0 &&
             ` (${(annualBonus / input.grossIncome).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tháng lương)`}
@@ -470,18 +470,18 @@ function BonusScenariosTab({ input }: BonusScenariosTabProps) {
       </div>
 
       {/* Thuế năm sau quyết toán: con số chính, như nhau với mọi cách chia */}
-      <div className="p-4 bg-white rounded-lg border border-gray-200">
+      <div className="p-4 bg-white rounded-lg border border-line">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <div className="text-xs text-gray-500">Thuế năm sau quyết toán</div>
-            <div className="font-semibold text-red-600">{formatNumber(annualTax)} VND</div>
+            <div className="text-xs text-primary-400">Thuế năm sau quyết toán</div>
+            <div className="font-semibold text-seal">{formatNumber(annualTax)} VND</div>
           </div>
           <div>
-            <div className="text-xs text-gray-500">Thực nhận cả năm sau quyết toán</div>
-            <div className="font-semibold text-green-600">{formatNumber(annualNetIncome)} VND</div>
+            <div className="text-xs text-primary-400">Thực nhận cả năm sau quyết toán</div>
+            <div className="font-semibold text-rise">{formatNumber(annualNetIncome)} VND</div>
           </div>
         </div>
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-primary-400 mt-3">
           Thuế tiền lương tính theo năm và quyết toán, nên chia hay dời thưởng trong cùng năm không làm thay đổi
           thuế năm. Các cách chia dưới đây chỉ khác số thuế tạm khấu trừ hằng tháng; phần chênh lệch được hoàn hoặc
           nộp thêm khi quyết toán.
@@ -491,18 +491,18 @@ function BonusScenariosTab({ input }: BonusScenariosTabProps) {
       {/* Tạm khấu trừ theo từng cách chia (thông tin phụ) */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {scenarios.map((result) => (
-          <div key={result.scenario} className="p-4 rounded-lg border bg-white border-gray-200">
-            <h4 className="font-semibold text-gray-800 text-sm mb-2">{result.scenario}</h4>
-            <p className="text-xs text-gray-500 mb-3">{result.description}</p>
+          <div key={result.scenario} className="p-4 rounded-lg border bg-white border-line">
+            <h4 className="font-semibold text-primary-700 text-sm mb-2">{result.scenario}</h4>
+            <p className="text-xs text-primary-400 mb-3">{result.description}</p>
             <div className="space-y-1">
               <div className="flex justify-between gap-2 text-sm">
-                <span className="text-gray-600">Tạm khấu trừ trong năm:</span>
-                <span className="font-semibold text-gray-800">
+                <span className="text-primary-500">Tạm khấu trừ trong năm:</span>
+                <span className="font-semibold text-primary-700">
                   {formatNumber(result.withheldTax)}
                 </span>
               </div>
               <div className="flex justify-between gap-2 text-sm">
-                <span className="text-gray-600">
+                <span className="text-primary-500">
                   {result.settlementDiff > 0
                     ? 'Được hoàn khi quyết toán:'
                     : result.settlementDiff < 0
@@ -512,10 +512,10 @@ function BonusScenariosTab({ input }: BonusScenariosTabProps) {
                 <span
                   className={`font-semibold ${
                     result.settlementDiff > 0
-                      ? 'text-green-600'
+                      ? 'text-rise'
                       : result.settlementDiff < 0
-                        ? 'text-red-600'
-                        : 'text-gray-800'
+                        ? 'text-seal'
+                        : 'text-primary-700'
                   }`}
                 >
                   {formatNumber(Math.abs(result.settlementDiff))}
@@ -555,17 +555,17 @@ function MultiYearProjectionTab({ input }: MultiYearProjectionTabProps) {
   return (
     <div className="space-y-4">
       {/* Settings */}
-      <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-        <h4 className="font-medium text-gray-800 mb-3">Tham số dự báo</h4>
+      <div className="p-4 bg-primary-50 rounded-lg border border-line">
+        <h4 className="font-medium text-primary-700 mb-3">Tham số dự báo</h4>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">
+            <label className="block text-xs text-primary-400 mb-1">
               Số năm dự báo
             </label>
             <select
               value={yearsToProject}
               onChange={(e) => setYearsToProject(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
             >
               {[1, 2, 3, 4, 5].map((year) => (
                 <option key={year} value={year}>
@@ -575,7 +575,7 @@ function MultiYearProjectionTab({ input }: MultiYearProjectionTabProps) {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">
+            <label className="block text-xs text-primary-400 mb-1">
               Tăng lương hàng năm (%)
             </label>
             <input
@@ -584,11 +584,11 @@ function MultiYearProjectionTab({ input }: MultiYearProjectionTabProps) {
               max={50}
               value={annualSalaryIncrease}
               onChange={(e) => setAnnualSalaryIncrease(Math.min(50, Math.max(-50, Number(e.target.value) || 0)))}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">
+            <label className="block text-xs text-primary-400 mb-1">
               Lạm phát (%)
             </label>
             <input
@@ -597,7 +597,7 @@ function MultiYearProjectionTab({ input }: MultiYearProjectionTabProps) {
               max={20}
               value={inflationRate}
               onChange={(e) => setInflationRate(Math.min(20, Math.max(0, Number(e.target.value) || 0)))}
-              className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-800 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-line bg-white text-primary-700 text-sm"
             />
           </div>
         </div>
@@ -607,24 +607,24 @@ function MultiYearProjectionTab({ input }: MultiYearProjectionTabProps) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-200">
-              <th className="px-3 py-2 text-left text-gray-600 font-medium">
+            <tr className="border-b border-line">
+              <th className="px-3 py-2 text-left text-primary-500 font-medium">
                 Năm
               </th>
-              <th className="px-3 py-2 text-right text-gray-600 font-medium">
+              <th className="px-3 py-2 text-right text-primary-500 font-medium">
                 Thu nhập/tháng
               </th>
-              <th className="px-3 py-2 text-right text-gray-600 font-medium">
+              <th className="px-3 py-2 text-right text-primary-500 font-medium">
                 Thuế hiện hành/tháng
               </th>
-              <th className="px-3 py-2 text-right text-gray-600 font-medium">
+              <th className="px-3 py-2 text-right text-primary-500 font-medium">
                 Thuế suất
               </th>
-              <th className="px-3 py-2 text-right text-gray-600 font-medium">
+              <th className="px-3 py-2 text-right text-primary-500 font-medium">
                 Tiết kiệm/năm
               </th>
               {inflationRate > 0 && (
-                <th className="px-3 py-2 text-right text-gray-600 font-medium">
+                <th className="px-3 py-2 text-right text-primary-500 font-medium">
                   Giá trị thực
                 </th>
               )}
@@ -634,25 +634,25 @@ function MultiYearProjectionTab({ input }: MultiYearProjectionTabProps) {
             {projection.map((year) => (
               <tr
                 key={year.year}
-                className="border-b border-gray-100 hover:bg-gray-50"
+                className="border-b border-line hover:bg-primary-50"
               >
-                <td className="px-3 py-3 font-medium text-gray-800">
+                <td className="px-3 py-3 font-medium text-primary-700">
                   {year.year}
                 </td>
-                <td className="px-3 py-3 text-right text-gray-800">
+                <td className="px-3 py-3 text-right text-primary-700">
                   {formatNumber(year.grossIncome)}
                 </td>
-                <td className="px-3 py-3 text-right text-red-600">
+                <td className="px-3 py-3 text-right text-seal">
                   {formatNumber(year.newTax.monthly)}
                 </td>
-                <td className="px-3 py-3 text-right text-gray-600">
+                <td className="px-3 py-3 text-right text-primary-500">
                   {year.newTax.effectiveRate.toFixed(1).replace('.', ',')}%
                 </td>
-                <td className="px-3 py-3 text-right text-green-600 font-medium">
+                <td className="px-3 py-3 text-right text-rise font-medium">
                   {formatNumber(year.taxSavings)}
                 </td>
                 {inflationRate > 0 && (
-                  <td className="px-3 py-3 text-right text-gray-500">
+                  <td className="px-3 py-3 text-right text-primary-400">
                     {year.realValue ? formatNumber(year.realValue) : '-'}
                   </td>
                 )}
@@ -660,14 +660,14 @@ function MultiYearProjectionTab({ input }: MultiYearProjectionTabProps) {
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-gray-50">
+            <tr className="bg-primary-50">
               <td
                 colSpan={4}
-                className="px-3 py-3 text-right font-medium text-gray-800"
+                className="px-3 py-3 text-right font-medium text-primary-700"
               >
                 Tổng tiết kiệm (so với Luật cũ):
               </td>
-              <td className="px-3 py-3 text-right font-bold text-green-600">
+              <td className="px-3 py-3 text-right font-bold text-rise">
                 {formatNumber(totalSavings)}
               </td>
               {inflationRate > 0 && <td></td>}
@@ -677,17 +677,17 @@ function MultiYearProjectionTab({ input }: MultiYearProjectionTabProps) {
       </div>
 
       {/* Summary */}
-      <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-        <h4 className="font-semibold text-blue-800 mb-2">Tóm tắt dự báo</h4>
+      <div className="p-4 bg-primary-50 rounded-lg border border-primary-200">
+        <h4 className="font-semibold text-primary-700 mb-2">Tóm tắt dự báo</h4>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
-          <div className="text-blue-700">
-            <span className="text-blue-600">Lương năm cuối:</span>{' '}
+          <div className="text-primary-700">
+            <span className="text-primary-600">Lương năm cuối:</span>{' '}
             <span className="font-semibold">
               {formatNumber(projection[projection.length - 1]?.grossIncome || 0)} VND/tháng
             </span>
           </div>
-          <div className="text-blue-700">
-            <span className="text-blue-600">Tổng tiết kiệm {yearsToProject} năm:</span>{' '}
+          <div className="text-primary-700">
+            <span className="text-primary-600">Tổng tiết kiệm {yearsToProject} năm:</span>{' '}
             <span className="font-semibold">{formatNumber(totalSavings)} VND</span>
           </div>
         </div>
@@ -719,7 +719,7 @@ function TaxPlanningSimulatorComponent({ input }: TaxPlanningSimulatorProps) {
   ];
 
   return (
-    <div className="card bg-gradient-to-br from-indigo-50/50 to-purple-50/30 border border-indigo-100">
+    <div className="card bg-primary-50 border border-primary-100">
       {/* Header */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
@@ -727,19 +727,19 @@ function TaxPlanningSimulatorComponent({ input }: TaxPlanningSimulatorProps) {
         aria-expanded={!isCollapsed}
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md shadow-indigo-200/50">
+          <div className="w-10 h-10 rounded-xl bg-primary-700 flex items-center justify-center shadow-md">
             <ChartIcon className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-800">
+            <h3 className="text-lg font-bold text-primary-700">
               Mô phỏng kế hoạch thuế
             </h3>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-primary-500">
               Phân tích What-If cho các kịch bản thuế
             </p>
           </div>
         </div>
-        <div className="text-gray-400">
+        <div className="text-primary-400">
           {isCollapsed ? (
             <ChevronDownIcon className="w-6 h-6" />
           ) : (
@@ -752,7 +752,7 @@ function TaxPlanningSimulatorComponent({ input }: TaxPlanningSimulatorProps) {
       {!isCollapsed && (
         <div className="mt-4 space-y-4">
           {/* Tab navigation */}
-          <div className="flex flex-wrap gap-2 p-1 bg-gray-100 rounded-lg">
+          <div className="flex flex-wrap gap-2 p-1 bg-primary-50 rounded-lg">
             {tabs.map((tab) => (
               <TabButton
                 key={tab.id}
@@ -777,8 +777,8 @@ function TaxPlanningSimulatorComponent({ input }: TaxPlanningSimulatorProps) {
           </div>
 
           {/* Disclaimer */}
-          <div className="pt-3 border-t border-indigo-200/50">
-            <p className="text-xs text-gray-500 italic text-center">
+          <div className="pt-3 border-t border-primary-200/50">
+            <p className="text-xs text-primary-400 italic text-center">
               Đây chỉ là mô phỏng ước tính. Kết quả thực tế có thể khác do nhiều yếu tố.
             </p>
           </div>

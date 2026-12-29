@@ -34,7 +34,7 @@ function MoneyField({ id, label, value, onChange, suffix = 'đ', placeholder = '
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-primary-600 mb-1">{label}</label>
       <div className="relative">
         <input
           id={id}
@@ -45,14 +45,14 @@ function MoneyField({ id, label, value, onChange, suffix = 'đ', placeholder = '
           className="input-field pr-16 font-data"
           placeholder={placeholder}
         />
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">{suffix}</span>
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 text-sm">{suffix}</span>
       </div>
-      {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-primary-400 mt-1">{hint}</p>}
     </div>
   );
 }
 
-function Row({ label, value, note, strong, valueClass = 'text-gray-900' }: {
+function Row({ label, value, note, strong, valueClass = 'text-primary-700' }: {
   label: string;
   value: number;
   note?: string;
@@ -62,13 +62,13 @@ function Row({ label, value, note, strong, valueClass = 'text-gray-900' }: {
   return (
     <div>
       <div className="leader-row">
-        <span className={`leader-label ${strong ? 'font-semibold text-gray-900' : 'text-gray-600'}`}>{label}</span>
+        <span className={`leader-label ${strong ? 'font-semibold text-primary-700' : 'text-primary-500'}`}>{label}</span>
         <span className="leader-dots" aria-hidden />
         <span className={`font-data whitespace-nowrap ${strong ? 'font-bold' : ''} ${valueClass}`}>
           {formatNumber(value)} đ
         </span>
       </div>
-      {note && <p className="text-xs text-gray-500 mt-0.5">{note}</p>}
+      {note && <p className="text-xs text-primary-400 mt-0.5">{note}</p>}
     </div>
   );
 }
@@ -105,8 +105,8 @@ export default function ESOPCalculator({
     <div className="space-y-6">
       {/* Header */}
       <div className="card">
-        <h2 className="text-xl font-bold text-gray-900">Thuế cổ phiếu ESOP, cổ phiếu thưởng</h2>
-        <p className="text-sm text-gray-600 mt-1">
+        <h2 className="text-xl font-bold text-primary-700">Thuế cổ phiếu ESOP, cổ phiếu thưởng</h2>
+        <p className="text-sm text-primary-500 mt-1">
           Nhận cổ phiếu chưa phải tính thuế. Khi bán: thuế thu nhập từ tiền lương (khấu trừ 10%, quyết toán
           theo biểu lũy tiến) và thuế chuyển nhượng chứng khoán 0,1% – Nghị định 253/2026/NĐ-CP Điều 50
           khoản 3 điểm a.
@@ -115,7 +115,7 @@ export default function ESOPCalculator({
 
       {/* Input Section */}
       <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-4">Cổ phiếu chuyển nhượng</h3>
+        <h3 className="font-semibold text-primary-700 mb-4">Cổ phiếu chuyển nhượng</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4" role="radiogroup" aria-label="Loại cổ phiếu">
           {SHARE_TYPES.map((t) => (
@@ -128,11 +128,11 @@ export default function ESOPCalculator({
               className={`text-left px-3 py-3 min-h-[44px] rounded-lg border text-sm transition-colors ${
                 shareType === t.value
                   ? 'border-primary-500 bg-primary-50 text-primary-700'
-                  : 'border-line bg-white text-gray-700 hover:bg-gray-50'
+                  : 'border-line bg-white text-primary-600 hover:bg-primary-50'
               }`}
             >
               <span className="block font-medium">{t.label}</span>
-              <span className="block text-xs text-gray-500 mt-0.5">{t.hint}</span>
+              <span className="block text-xs text-primary-400 mt-0.5">{t.hint}</span>
             </button>
           ))}
         </div>
@@ -176,7 +176,7 @@ export default function ESOPCalculator({
           />
         </div>
 
-        <h3 className="font-semibold text-gray-900 mt-6 mb-4">Tiền lương (để ước tính quyết toán năm)</h3>
+        <h3 className="font-semibold text-primary-700 mt-6 mb-4">Tiền lương (để ước tính quyết toán năm)</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <MoneyField
             id="esop-salary"
@@ -197,7 +197,7 @@ export default function ESOPCalculator({
 
       {hasValidInput ? (
         <div className="card">
-          <h3 className="font-semibold text-gray-900 mb-4">Thuế khi bán cổ phiếu</h3>
+          <h3 className="font-semibold text-primary-700 mb-4">Thuế khi bán cổ phiếu</h3>
 
           <div className="space-y-3 text-sm">
             <Row label="Giá trị bán" value={result.saleValue} />
@@ -217,7 +217,7 @@ export default function ESOPCalculator({
               label={result.settlementBalance >= 0 ? 'Nộp thêm khi quyết toán' : 'Được hoàn/bù trừ khi quyết toán'}
               value={Math.abs(result.settlementBalance)}
               note="So với số 10% đã bị khấu trừ"
-              valueClass={result.settlementBalance > 0 ? 'text-seal' : result.settlementBalance < 0 ? 'text-rise' : 'text-gray-900'}
+              valueClass={result.settlementBalance > 0 ? 'text-seal' : result.settlementBalance < 0 ? 'text-rise' : 'text-primary-700'}
             />
           </div>
 
@@ -233,15 +233,15 @@ export default function ESOPCalculator({
         </div>
       ) : (
         <div className="card text-center py-10">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Nhập thông tin cổ phiếu</h3>
-          <p className="text-gray-500">Điền số cổ phiếu bán và giá bán để tính thuế</p>
+          <h3 className="text-lg font-semibold text-primary-700 mb-2">Nhập thông tin cổ phiếu</h3>
+          <p className="text-primary-400">Điền số cổ phiếu bán và giá bán để tính thuế</p>
         </div>
       )}
 
       {/* Notes */}
       <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-3">Lưu ý</h3>
-        <ul className="space-y-2 text-sm text-gray-700 list-disc pl-5">
+        <h3 className="font-semibold text-primary-700 mb-3">Lưu ý</h3>
+        <ul className="space-y-2 text-sm text-primary-600 list-disc pl-5">
           <li>
             Nhận cổ phiếu ESOP, cổ phiếu thưởng chưa phải tính thuế; thuế phát sinh khi chuyển nhượng
             (Nghị định 253/2026/NĐ-CP Điều 50 khoản 3 điểm a, áp dụng từ 01/7/2026).

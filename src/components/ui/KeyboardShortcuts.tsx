@@ -111,7 +111,7 @@ export function KeyboardShortcuts({
         <div className="flex items-center justify-between mb-6">
           <h2
             id="shortcuts-title"
-            className="text-xl font-bold text-gray-900 flex items-center gap-2"
+            className="text-xl font-bold text-primary-700 flex items-center gap-2"
           >
             <svg
               className="w-6 h-6"
@@ -132,11 +132,11 @@ export function KeyboardShortcuts({
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-2 rounded-lg hover:bg-primary-50 transition-colors"
             aria-label="Đóng"
           >
             <svg
-              className="w-5 h-5 text-gray-500"
+              className="w-5 h-5 text-primary-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -156,19 +156,19 @@ export function KeyboardShortcuts({
         <div className="space-y-6">
           {Array.from(groupedShortcuts.entries()).map(([category, categoryShortcuts]) => (
             <div key={category}>
-              <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
+              <h3 className="text-sm font-semibold text-primary-400 uppercase tracking-wide mb-3">
                 {category}
               </h3>
               <div className="space-y-2">
                 {categoryShortcuts.map((shortcut, index) => (
                   <div
                     key={`${shortcut.key}-${index}`}
-                    className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors"
+                    className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-primary-50 transition-colors"
                   >
-                    <span className="text-gray-700">
+                    <span className="text-primary-600">
                       {shortcut.description}
                     </span>
-                    <kbd className="ml-4 px-2 py-1 text-xs font-mono font-semibold bg-gray-100 text-gray-700 rounded border border-gray-300 shadow-sm">
+                    <kbd className="ml-4 px-2 py-1 text-xs font-mono font-semibold bg-primary-50 text-primary-600 rounded border border-line shadow-sm">
                       {getShortcutKey(shortcut)}
                     </kbd>
                   </div>
@@ -179,9 +179,9 @@ export function KeyboardShortcuts({
         </div>
 
         {/* Footer */}
-        <div className="mt-6 pt-4 border-t border-gray-200">
-          <p className="text-xs text-gray-500 text-center">
-            Nhấn <kbd className="px-1.5 py-0.5 text-xs font-mono bg-gray-100 rounded">Esc</kbd> hoặc <kbd className="px-1.5 py-0.5 text-xs font-mono bg-gray-100 rounded">?</kbd> để đóng
+        <div className="mt-6 pt-4 border-t border-line">
+          <p className="text-xs text-primary-400 text-center">
+            Nhấn <kbd className="px-1.5 py-0.5 text-xs font-mono bg-primary-50 rounded">Esc</kbd> hoặc <kbd className="px-1.5 py-0.5 text-xs font-mono bg-primary-50 rounded">?</kbd> để đóng
           </p>
         </div>
       </div>
@@ -201,7 +201,7 @@ export function ShortcutHint({
 }) {
   return (
     <kbd
-      className={`px-1.5 py-0.5 text-xs font-mono bg-gray-100 text-gray-500 rounded border border-gray-200 ${className}`}
+      className={`px-1.5 py-0.5 text-xs font-mono bg-primary-50 text-primary-400 rounded border border-line ${className}`}
     >
       {getShortcutKey(shortcut)}
     </kbd>
@@ -242,9 +242,9 @@ export function ShortcutHelpHint() {
 
   return (
     // Chỉ hiện trên màn hình lớn có chuột/bàn phím (ẩn trên cảm ứng/màn hình nhỏ)
-    <div className="hidden md:[@media(pointer:fine)]:block fixed bottom-4 right-4 z-50 px-4 py-2 bg-white rounded-lg shadow-lg border border-gray-200 text-sm text-gray-600 animate-fade-in">
+    <div className="hidden md:[@media(pointer:fine)]:block fixed bottom-4 right-4 z-50 px-4 py-2 bg-white rounded-lg shadow-lg border border-line text-sm text-primary-500 animate-fade-in">
       Nhấn{' '}
-      <kbd className="px-1.5 py-0.5 font-mono bg-gray-100 text-gray-700 rounded">
+      <kbd className="px-1.5 py-0.5 font-mono bg-primary-50 text-primary-600 rounded">
         ?
       </kbd>{' '}
       để xem phím tắt

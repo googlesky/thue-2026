@@ -81,8 +81,8 @@ function ReminderBannerComponent({
 
   // Determine banner style based on urgency
   const bannerStyle = isVeryUrgent
-    ? 'bg-gradient-to-r from-red-500 to-red-600'
-    : 'bg-gradient-to-r from-amber-500 to-orange-500';
+    ? 'bg-seal'
+    : 'bg-primary-700';
 
   return (
     <div className={`${bannerStyle} text-white shadow-lg`}>

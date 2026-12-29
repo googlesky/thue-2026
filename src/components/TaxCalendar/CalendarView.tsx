@@ -110,21 +110,21 @@ function CalendarViewComponent({
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div className="bg-white rounded-xl border border-line overflow-hidden">
       {/* Calendar Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-100">
+      <div className="flex items-center justify-between p-4 border-b border-line">
         <button
           onClick={handlePrevMonth}
-          className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-primary-50 rounded-lg transition-colors"
           aria-label="Tháng trước"
         >
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
 
         <div className="flex items-center gap-3">
-          <h3 className="text-lg font-semibold text-gray-900">
+          <h3 className="text-lg font-semibold text-primary-700">
             {MONTH_NAMES[month - 1]} {year}
           </h3>
           <button
@@ -137,22 +137,22 @@ function CalendarViewComponent({
 
         <button
           onClick={handleNextMonth}
-          className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-primary-50 rounded-lg transition-colors"
           aria-label="Tháng sau"
         >
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </button>
       </div>
 
       {/* Day Headers */}
-      <div className="grid grid-cols-7 border-b border-gray-100">
+      <div className="grid grid-cols-7 border-b border-line">
         {DAY_NAMES.map((day, index) => (
           <div
             key={day}
             className={`py-2 text-center text-xs font-medium ${
-              index === 6 ? 'text-red-500' : 'text-gray-500'
+              index === 6 ? 'text-seal' : 'text-primary-400'
             }`}
           >
             {day}
@@ -172,12 +172,12 @@ function CalendarViewComponent({
               key={index}
               onClick={() => handleDateClick(day)}
               className={`
-                relative p-1 sm:p-2 min-h-[48px] sm:min-h-[64px] border-b border-r border-gray-100
+                relative p-1 sm:p-2 min-h-[48px] sm:min-h-[64px] border-b border-r border-line
                 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500
-                ${day.isCurrentMonth ? 'bg-white' : 'bg-gray-50'}
+                ${day.isCurrentMonth ? 'bg-white' : 'bg-primary-50'}
                 ${isSelectedDay ? 'bg-primary-50 ring-2 ring-inset ring-primary-500' : ''}
-                ${day.isToday && !isSelectedDay ? 'bg-blue-50' : ''}
-                hover:bg-gray-100
+                ${day.isToday && !isSelectedDay ? 'bg-primary-100' : ''}
+                hover:bg-primary-50
               `}
               aria-label={`Ngày ${day.date.getDate()} tháng ${day.date.getMonth() + 1} năm ${day.date.getFullYear()}${
                 day.deadlines.length > 0 ? `, ${day.deadlines.length} sự kiện` : ''
@@ -188,9 +188,9 @@ function CalendarViewComponent({
                 className={`
                   inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 text-xs sm:text-sm rounded-full
                   ${day.isToday ? 'bg-primary-600 text-white font-bold' : ''}
-                  ${!day.isToday && day.isCurrentMonth ? 'text-gray-900' : ''}
-                  ${!day.isToday && !day.isCurrentMonth ? 'text-gray-400' : ''}
-                  ${day.date.getDay() === 0 && !day.isToday ? 'text-red-500' : ''}
+                  ${!day.isToday && day.isCurrentMonth ? 'text-primary-700' : ''}
+                  ${!day.isToday && !day.isCurrentMonth ? 'text-primary-400' : ''}
+                  ${day.date.getDay() === 0 && !day.isToday ? 'text-seal' : ''}
                 `}
               >
                 {day.date.getDate()}
@@ -207,7 +207,7 @@ function CalendarViewComponent({
                     />
                   ))}
                   {day.deadlines.length > 3 && (
-                    <span className="text-[10px] text-gray-500 ml-0.5">+{day.deadlines.length - 3}</span>
+                    <span className="text-[10px] text-primary-400 ml-0.5">+{day.deadlines.length - 3}</span>
                   )}
                 </div>
               )}
@@ -217,16 +217,16 @@ function CalendarViewComponent({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-4 p-3 bg-gray-50 border-t border-gray-100">
-        <div className="flex items-center gap-1.5 text-xs text-gray-600">
+      <div className="flex flex-wrap items-center justify-center gap-4 p-3 bg-primary-50 border-t border-line">
+        <div className="flex items-center gap-1.5 text-xs text-primary-500">
           <span className={`w-2 h-2 rounded-full ${PRIORITY_COLORS.critical.dot}`}></span>
           <span>Quan trọng</span>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-gray-600">
+        <div className="flex items-center gap-1.5 text-xs text-primary-500">
           <span className={`w-2 h-2 rounded-full ${PRIORITY_COLORS.important.dot}`}></span>
           <span>Cần lưu ý</span>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-gray-600">
+        <div className="flex items-center gap-1.5 text-xs text-primary-500">
           <span className={`w-2 h-2 rounded-full ${PRIORITY_COLORS.normal.dot}`}></span>
           <span>Bình thường</span>
         </div>

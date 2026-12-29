@@ -117,11 +117,11 @@ export function TaxExemptionChecker() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl p-6 text-white">
+      <div className="bg-primary-700 rounded-xl p-6 text-white">
         <h2 className="text-2xl font-bold mb-2">
           Kiểm tra miễn thuế TNCN
         </h2>
-        <p className="text-purple-100">
+        <p className="text-primary-100">
           Thu nhập miễn thuế theo Điều 4, Điều 5 Luật Thuế TNCN 109/2025/QH15 (NĐ 253/2026/NĐ-CP) và các khoản
           không tính vào thu nhập chịu thuế
         </p>
@@ -129,27 +129,27 @@ export function TaxExemptionChecker() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 text-center">
-          <div className="text-2xl sm:text-3xl font-bold text-purple-600">
+        <div className="bg-white rounded-xl border border-line p-3 sm:p-4 text-center">
+          <div className="text-2xl sm:text-3xl font-bold text-primary-600">
             {EXEMPTION_RULES.length}
           </div>
-          <div className="text-xs sm:text-sm text-gray-600">
+          <div className="text-xs sm:text-sm text-primary-500">
             Khoản tra cứu
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 text-center">
-          <div className="text-2xl sm:text-3xl font-bold text-indigo-600">
+        <div className="bg-white rounded-xl border border-line p-3 sm:p-4 text-center">
+          <div className="text-2xl sm:text-3xl font-bold text-primary-600">
             {getOriginalExemptions().length}
           </div>
-          <div className="text-xs sm:text-sm text-gray-600">
+          <div className="text-xs sm:text-sm text-primary-500">
             Có từ trước
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 text-center">
-          <div className="text-2xl sm:text-3xl font-bold text-green-600">
+        <div className="bg-white rounded-xl border border-line p-3 sm:p-4 text-center">
+          <div className="text-2xl sm:text-3xl font-bold text-rise">
             {getNew2026Exemptions().length + getExemptionsFrom2027().length}
           </div>
-          <div className="text-xs sm:text-sm text-gray-600">
+          <div className="text-xs sm:text-sm text-primary-500">
             Mới từ 2026
           </div>
         </div>
@@ -161,8 +161,8 @@ export function TaxExemptionChecker() {
           onClick={() => setViewMode('list')}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             viewMode === 'list'
-              ? 'bg-purple-600 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-primary-600 text-white'
+              : 'bg-primary-50 text-primary-600 hover:bg-primary-100'
           }`}
         >
           Danh sách miễn thuế
@@ -171,8 +171,8 @@ export function TaxExemptionChecker() {
           onClick={() => setViewMode('check')}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             viewMode === 'check'
-              ? 'bg-purple-600 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-primary-600 text-white'
+              : 'bg-primary-50 text-primary-600 hover:bg-primary-100'
           }`}
         >
           Kiểm tra điều kiện
@@ -190,7 +190,7 @@ export function TaxExemptionChecker() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Tìm kiếm khoản miễn thuế..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-purple-500"
+                className="w-full px-4 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -199,11 +199,11 @@ export function TaxExemptionChecker() {
                 id="showNew2026"
                 checked={showNew2026Only}
                 onChange={(e) => setShowNew2026Only(e.target.checked)}
-                className="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                className="rounded border-line text-primary-600 focus:ring-primary-500"
               />
               <label
                 htmlFor="showNew2026"
-                className="text-sm text-gray-700"
+                className="text-sm text-primary-600"
               >
                 Chỉ hiện quy định mới từ 2026
               </label>
@@ -212,7 +212,7 @@ export function TaxExemptionChecker() {
 
           {/* New 2026 banner */}
           {!showNew2026Only && (
-            <div className="bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl p-4 text-white">
+            <div className="bg-primary-700 rounded-xl p-4 text-white">
               <h3 className="font-bold mb-2">
                 {getNew2026Exemptions().length} khoản miễn thuế mới hoặc mở rộng theo Luật 109/2025/QH15
               </h3>
@@ -234,24 +234,24 @@ export function TaxExemptionChecker() {
             {filteredExemptions.map((rule) => (
               <div
                 key={rule.id}
-                className="bg-white rounded-xl border border-gray-200 p-4 hover:border-purple-500 transition-colors"
+                className="bg-white rounded-xl border border-line p-4 hover:border-primary-500 transition-colors"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <h3 className="font-semibold text-gray-900">
+                      <h3 className="font-semibold text-primary-700">
                         {rule.name}
                       </h3>
                       {(rule.isNew2026 || isFrom2027(rule)) && (
-                        <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-medium shrink-0 whitespace-nowrap">
+                        <span className="bg-rise/10 text-rise px-2 py-0.5 rounded-full text-xs font-medium shrink-0 whitespace-nowrap">
                           {isFrom2027(rule) ? 'Từ 01/01/2027' : 'Mới 2026'}
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-gray-600 mb-2">
+                    <p className="text-sm text-primary-500 mb-2">
                       {rule.description}
                     </p>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-primary-400">
                       {rule.legalReference}
                       {rule.effectiveFrom && ` · áp dụng từ ${formatDate(rule.effectiveFrom)}`}
                     </div>
@@ -261,7 +261,7 @@ export function TaxExemptionChecker() {
                       handleCategorySelect(rule.id);
                       setViewMode('check');
                     }}
-                    className="px-3 py-1.5 bg-purple-100 text-purple-700 rounded-lg text-sm font-medium hover:bg-purple-200 transition-colors shrink-0"
+                    className="px-3 py-1.5 bg-primary-100 text-primary-700 rounded-lg text-sm font-medium hover:bg-primary-100 transition-colors shrink-0"
                   >
                     Kiểm tra
                   </button>
@@ -274,19 +274,19 @@ export function TaxExemptionChecker() {
                 ]
                   .filter((group) => group.items.length > 0)
                   .map((group) => (
-                    <div key={group.title} className="mt-3 pt-3 border-t border-gray-100">
-                      <div className="text-xs font-medium text-gray-700 mb-2">
+                    <div key={group.title} className="mt-3 pt-3 border-t border-line">
+                      <div className="text-xs font-medium text-primary-600 mb-2">
                         {group.title}
                       </div>
-                      <ul className="text-xs text-gray-600 space-y-1">
+                      <ul className="text-xs text-primary-500 space-y-1">
                         {group.items.slice(0, 3).map((cond, i) => (
                           <li key={i} className="flex items-start gap-1">
-                            <span className="text-purple-500">•</span>
+                            <span className="text-primary-600">•</span>
                             {cond}
                           </li>
                         ))}
                         {group.items.length > 3 && (
-                          <li className="text-purple-600">
+                          <li className="text-primary-600">
                             +{group.items.length - 3} mục khác...
                           </li>
                         )}
@@ -297,7 +297,7 @@ export function TaxExemptionChecker() {
             ))}
 
             {filteredExemptions.length === 0 && (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-primary-400">
                 Không tìm thấy khoản miễn thuế phù hợp
               </div>
             )}
@@ -310,8 +310,8 @@ export function TaxExemptionChecker() {
         <div className="space-y-4">
           {/* Category selector */}
           {!selectedCategory && (
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">
+            <div className="bg-white rounded-xl border border-line p-6">
+              <h3 className="font-semibold text-primary-700 mb-4">
                 Chọn khoản miễn thuế để kiểm tra
               </h3>
               <select
@@ -319,7 +319,7 @@ export function TaxExemptionChecker() {
                 onChange={(e) =>
                   handleCategorySelect(e.target.value as ExemptionCategory)
                 }
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-purple-500"
+                className="w-full px-4 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">-- Chọn loại miễn thuế --</option>
                 <optgroup label="Có từ trước 2026">
@@ -349,18 +349,18 @@ export function TaxExemptionChecker() {
 
           {/* Check form */}
           {selectedRule && !checkResult && (
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="bg-white rounded-xl border border-line p-6">
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <h3 className="font-semibold text-gray-900">
+                  <h3 className="font-semibold text-primary-700">
                     {selectedRule.name}
                   </h3>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p className="text-sm text-primary-500 mt-1">
                     {selectedRule.description}
                   </p>
                 </div>
                 {(selectedRule.isNew2026 || isFrom2027(selectedRule)) && (
-                  <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-medium shrink-0 whitespace-nowrap">
+                  <span className="bg-rise/10 text-rise px-2 py-0.5 rounded-full text-xs font-medium shrink-0 whitespace-nowrap">
                     {isFrom2027(selectedRule) ? 'Từ 01/01/2027' : 'Mới 2026'}
                   </span>
                 )}
@@ -368,7 +368,7 @@ export function TaxExemptionChecker() {
 
               {/* Income amount */}
               <div className="mb-6">
-                <label htmlFor="exemption-income" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="exemption-income" className="block text-sm font-medium text-primary-600 mb-1">
                   Số tiền thu nhập (VNĐ)
                 </label>
                 <input
@@ -379,7 +379,7 @@ export function TaxExemptionChecker() {
                     setIncomeAmount(parseCurrency(e.target.value))
                   }
                   placeholder="Nhập số tiền thu nhập"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-4 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
                 />
               </div>
 
@@ -391,7 +391,7 @@ export function TaxExemptionChecker() {
                 .filter((group) => group.items.length > 0)
                 .map((group) => (
                   <div key={group.prefix} className="mb-6">
-                    <div className="text-sm font-medium text-gray-700 mb-3">
+                    <div className="text-sm font-medium text-primary-600 mb-3">
                       {group.title}
                     </div>
                     <div className="space-y-3">
@@ -400,15 +400,15 @@ export function TaxExemptionChecker() {
                         return (
                           <label
                             key={key}
-                            className="flex items-start gap-3 p-3 rounded-lg bg-gray-50 cursor-pointer hover:bg-gray-100"
+                            className="flex items-start gap-3 p-3 rounded-lg bg-primary-50 cursor-pointer hover:bg-primary-50"
                           >
                             <input
                               type="checkbox"
                               checked={conditionAnswers[key] || false}
                               onChange={() => handleConditionToggle(key)}
-                              className="mt-0.5 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                              className="mt-0.5 rounded border-line text-primary-600 focus:ring-primary-500"
                             />
-                            <span className="text-sm text-gray-700">
+                            <span className="text-sm text-primary-600">
                               {condition}
                             </span>
                           </label>
@@ -421,7 +421,7 @@ export function TaxExemptionChecker() {
               {/* Phần vượt mức luật định (chịu thuế) */}
               {selectedRule.excessLabel && (
                 <div className="mb-6">
-                  <label htmlFor="exemption-excess" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="exemption-excess" className="block text-sm font-medium text-primary-600 mb-1">
                     {selectedRule.excessLabel}
                   </label>
                   <input
@@ -431,17 +431,17 @@ export function TaxExemptionChecker() {
                     value={excessAmount > 0 ? excessAmount.toLocaleString('vi-VN') : ''}
                     onChange={(e) => setExcessAmount(parseCurrency(e.target.value))}
                     placeholder="Để trống nếu không vượt mức"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-purple-500"
+                    className="w-full px-4 py-2 border border-line rounded-lg bg-white text-primary-700 focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
               )}
 
               {/* Required documents */}
-              <div className="mb-6 bg-amber-50 rounded-lg p-4">
-                <div className="text-sm font-medium text-amber-800 mb-2">
+              <div className="mb-6 bg-seal/5 rounded-lg p-4">
+                <div className="text-sm font-medium text-primary-700 mb-2">
                   Hồ sơ cần chuẩn bị:
                 </div>
-                <ul className="text-sm text-amber-700 space-y-1">
+                <ul className="text-sm text-primary-700 space-y-1">
                   {selectedRule.requiredDocuments.map((doc, i) => (
                     <li key={i} className="flex items-start gap-2">
                       <span>•</span>
@@ -456,13 +456,13 @@ export function TaxExemptionChecker() {
                 <button
                   onClick={handleCheck}
                   disabled={incomeAmount <= 0}
-                  className="flex-1 py-2.5 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="flex-1 py-2.5 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   Kiểm tra điều kiện
                 </button>
                 <button
                   onClick={resetCheck}
-                  className="px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                  className="px-4 py-2.5 bg-primary-50 text-primary-600 rounded-lg font-medium hover:bg-primary-100 transition-colors"
                 >
                   Đổi loại
                 </button>
@@ -477,24 +477,24 @@ export function TaxExemptionChecker() {
               <div
                 className={`rounded-xl border-2 p-6 ${
                   checkResult.status === 'exempt'
-                    ? 'border-green-500 bg-green-50'
+                    ? 'border-rise bg-rise/5'
                     : checkResult.status === 'partial'
-                    ? 'border-amber-500 bg-amber-50'
+                    ? 'border-seal/30 bg-seal/5'
                     : checkResult.status === 'needs_review'
-                    ? 'border-blue-500 bg-blue-50'
-                    : 'border-red-500 bg-red-50'
+                    ? 'border-primary-500 bg-primary-50'
+                    : 'border-seal bg-seal/5'
                 }`}
               >
                 <div className="flex items-center gap-3 mb-4">
                   <div
                     className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl ${
                       checkResult.status === 'exempt'
-                        ? 'bg-green-500 text-white'
+                        ? 'bg-rise text-white'
                         : checkResult.status === 'partial'
-                        ? 'bg-amber-500 text-white'
+                        ? 'bg-primary-600 text-white'
                         : checkResult.status === 'needs_review'
-                        ? 'bg-blue-500 text-white'
-                        : 'bg-red-500 text-white'
+                        ? 'bg-primary-600 text-white'
+                        : 'bg-seal text-white'
                     }`}
                   >
                     {checkResult.status === 'exempt'
@@ -509,17 +509,17 @@ export function TaxExemptionChecker() {
                     <div
                       className={`font-bold text-xl ${
                         checkResult.status === 'exempt'
-                          ? 'text-green-700'
+                          ? 'text-rise'
                           : checkResult.status === 'partial'
-                          ? 'text-amber-700'
+                          ? 'text-primary-700'
                           : checkResult.status === 'needs_review'
-                          ? 'text-blue-700'
-                          : 'text-red-700'
+                          ? 'text-primary-700'
+                          : 'text-seal'
                       }`}
                     >
                       {getStatusLabel(checkResult.status)}
                     </div>
-                    <div className="text-sm text-gray-600">
+                    <div className="text-sm text-primary-500">
                       {checkResult.categoryName}
                     </div>
                   </div>
@@ -528,12 +528,12 @@ export function TaxExemptionChecker() {
                 <p
                   className={`text-sm mb-4 ${
                     checkResult.status === 'exempt'
-                      ? 'text-green-700'
+                      ? 'text-rise'
                       : checkResult.status === 'partial'
-                      ? 'text-amber-700'
+                      ? 'text-primary-700'
                       : checkResult.status === 'needs_review'
-                      ? 'text-blue-700'
-                      : 'text-red-700'
+                      ? 'text-primary-700'
+                      : 'text-seal'
                   }`}
                 >
                   {checkResult.explanation}
@@ -542,26 +542,26 @@ export function TaxExemptionChecker() {
                 {/* Amount breakdown */}
                 <div className="bg-white rounded-lg p-4 space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">
+                    <span className="text-primary-500">
                       Thu nhập:
                     </span>
-                    <span className="font-medium text-gray-900">
+                    <span className="font-medium text-primary-700">
                       {formatCurrency(incomeAmount)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">
+                    <span className="text-primary-500">
                       Số tiền được miễn:
                     </span>
-                    <span className="font-medium text-green-600">
+                    <span className="font-medium text-rise">
                       {formatCurrency(checkResult.exemptAmount)}
                     </span>
                   </div>
-                  <div className="flex justify-between border-t border-gray-200 pt-2">
-                    <span className="text-gray-800 font-medium">
+                  <div className="flex justify-between border-t border-line pt-2">
+                    <span className="text-primary-700 font-medium">
                       Số tiền chịu thuế:
                     </span>
-                    <span className="font-bold text-red-600">
+                    <span className="font-bold text-seal">
                       {formatCurrency(checkResult.taxableAmount)}
                     </span>
                   </div>
@@ -569,8 +569,8 @@ export function TaxExemptionChecker() {
               </div>
 
               {/* Conditions check */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4">
-                <h4 className="font-semibold text-gray-900 mb-3">
+              <div className="bg-white rounded-xl border border-line p-4">
+                <h4 className="font-semibold text-primary-700 mb-3">
                   Kết quả kiểm tra điều kiện
                 </h4>
                 <div className="space-y-2">
@@ -579,15 +579,15 @@ export function TaxExemptionChecker() {
                       key={i}
                       className={`flex items-start gap-2 p-2 rounded-lg ${
                         cond.met
-                          ? 'bg-green-50'
-                          : 'bg-gray-50'
+                          ? 'bg-rise/5'
+                          : 'bg-primary-50'
                       }`}
                     >
                       <span
                         className={`w-5 h-5 rounded-full flex items-center justify-center text-xs shrink-0 ${
                           cond.met
-                            ? 'bg-green-500 text-white'
-                            : 'bg-gray-300 text-gray-600'
+                            ? 'bg-rise text-white'
+                            : 'bg-primary-100 text-primary-500'
                         }`}
                       >
                         {cond.met ? '✓' : '?'}
@@ -596,14 +596,14 @@ export function TaxExemptionChecker() {
                         <div
                           className={`text-sm ${
                             cond.met
-                              ? 'text-green-700'
-                              : 'text-gray-600'
+                              ? 'text-rise'
+                              : 'text-primary-500'
                           }`}
                         >
                           {cond.condition}
                         </div>
                         {cond.note && (
-                          <div className="text-xs text-gray-500 mt-0.5">
+                          <div className="text-xs text-primary-400 mt-0.5">
                             {cond.note}
                           </div>
                         )}
@@ -614,14 +614,14 @@ export function TaxExemptionChecker() {
               </div>
 
               {/* Legal reference */}
-              <div className="bg-gray-50 rounded-lg p-4 text-sm text-gray-600">
+              <div className="bg-primary-50 rounded-lg p-4 text-sm text-primary-500">
                 <strong>Căn cứ pháp lý:</strong> {checkResult.legalReference}
               </div>
 
               {/* Action */}
               <button
                 onClick={resetCheck}
-                className="w-full py-2.5 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 transition-colors"
+                className="w-full py-2.5 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
               >
                 Kiểm tra khoản miễn thuế khác
               </button>
@@ -631,7 +631,7 @@ export function TaxExemptionChecker() {
       )}
 
       {/* Info footer */}
-      <div className="text-xs text-gray-500 space-y-1">
+      <div className="text-xs text-primary-400 space-y-1">
         <p>Lưu ý:</p>
         <ul className="list-disc list-inside space-y-0.5">
           <li>

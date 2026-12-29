@@ -33,7 +33,7 @@ function formatMoney(amount: number): string {
 
 function InfoIcon() {
   return (
-    <span className="text-gray-400 cursor-help">
+    <span className="text-primary-400 cursor-help">
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
@@ -75,10 +75,10 @@ function MoneyInput({
           onValue(amount);
         }}
         onBlur={() => setText(null)}
-        className={`input-field pr-10 ${small ? 'text-sm' : ''} ${readOnly ? 'bg-gray-50 text-gray-600' : ''}`}
+        className={`input-field pr-10 ${small ? 'text-sm' : ''} ${readOnly ? 'bg-primary-50 text-primary-500' : ''}`}
         placeholder="0"
       />
-      <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 ${small ? 'text-xs' : 'text-sm'}`}>đ</span>
+      <span className={`absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 ${small ? 'text-xs' : 'text-sm'}`}>đ</span>
     </div>
   );
 }
@@ -238,7 +238,7 @@ export default function SalarySlipForm({
       {/* Company Information */}
       <div className="card">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-gray-900">Thông tin công ty</h3>
+          <h3 className="font-semibold text-primary-700">Thông tin công ty</h3>
           <div className="flex gap-2">
             <button
               type="button"
@@ -251,7 +251,7 @@ export default function SalarySlipForm({
             <button
               type="button"
               onClick={handleClearSavedData}
-              className="text-xs px-2 py-1 text-gray-500 hover:bg-gray-100 rounded transition-colors"
+              className="text-xs px-2 py-1 text-primary-400 hover:bg-primary-50 rounded transition-colors"
               title="Xóa dữ liệu đã lưu"
             >
               Xóa
@@ -261,8 +261,8 @@ export default function SalarySlipForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
-            <label htmlFor="company-name" className="block text-sm font-medium text-gray-700 mb-1">
-              Tên công ty <span className="text-red-500">*</span>
+            <label htmlFor="company-name" className="block text-sm font-medium text-primary-600 mb-1">
+              Tên công ty <span className="text-seal">*</span>
             </label>
             <input
               id="company-name"
@@ -274,8 +274,8 @@ export default function SalarySlipForm({
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="company-address" className="block text-sm font-medium text-gray-700 mb-1">
-              Địa chỉ <span className="text-red-500">*</span>
+            <label htmlFor="company-address" className="block text-sm font-medium text-primary-600 mb-1">
+              Địa chỉ <span className="text-seal">*</span>
             </label>
             <input
               id="company-address"
@@ -292,7 +292,7 @@ export default function SalarySlipForm({
       {/* Employee Information */}
       <div className="card">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-gray-900">Thông tin nhân viên</h3>
+          <h3 className="font-semibold text-primary-700">Thông tin nhân viên</h3>
           <button
             type="button"
             onClick={saveEmployeeInfo}
@@ -305,8 +305,8 @@ export default function SalarySlipForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="employee-name" className="block text-sm font-medium text-gray-700 mb-1">
-              Họ tên nhân viên <span className="text-red-500">*</span>
+            <label htmlFor="employee-name" className="block text-sm font-medium text-primary-600 mb-1">
+              Họ tên nhân viên <span className="text-seal">*</span>
             </label>
             <input
               id="employee-name"
@@ -318,7 +318,7 @@ export default function SalarySlipForm({
             />
           </div>
           <div>
-            <label htmlFor="employee-id" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="employee-id" className="block text-sm font-medium text-primary-600 mb-1">
               Mã nhân viên
             </label>
             <input
@@ -331,7 +331,7 @@ export default function SalarySlipForm({
             />
           </div>
           <div>
-            <label htmlFor="employee-position" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="employee-position" className="block text-sm font-medium text-primary-600 mb-1">
               Chức vụ
             </label>
             <input
@@ -344,7 +344,7 @@ export default function SalarySlipForm({
             />
           </div>
           <div>
-            <label htmlFor="employee-department" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="employee-department" className="block text-sm font-medium text-primary-600 mb-1">
               Phòng ban
             </label>
             <input
@@ -357,7 +357,7 @@ export default function SalarySlipForm({
             />
           </div>
           <div>
-            <label htmlFor="bank-account" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="bank-account" className="block text-sm font-medium text-primary-600 mb-1">
               Số tài khoản
             </label>
             <input
@@ -370,7 +370,7 @@ export default function SalarySlipForm({
             />
           </div>
           <div>
-            <label htmlFor="bank-name" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="bank-name" className="block text-sm font-medium text-primary-600 mb-1">
               Ngân hàng
             </label>
             <input
@@ -387,12 +387,12 @@ export default function SalarySlipForm({
 
       {/* Pay Period */}
       <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-4">Kỳ lương</h3>
+        <h3 className="font-semibold text-primary-700 mb-4">Kỳ lương</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="pay-month" className="block text-sm font-medium text-gray-700 mb-1">
-              Tháng <span className="text-red-500">*</span>
+            <label htmlFor="pay-month" className="block text-sm font-medium text-primary-600 mb-1">
+              Tháng <span className="text-seal">*</span>
             </label>
             <select
               id="pay-month"
@@ -408,8 +408,8 @@ export default function SalarySlipForm({
             </select>
           </div>
           <div>
-            <label htmlFor="pay-year" className="block text-sm font-medium text-gray-700 mb-1">
-              Năm <span className="text-red-500">*</span>
+            <label htmlFor="pay-year" className="block text-sm font-medium text-primary-600 mb-1">
+              Năm <span className="text-seal">*</span>
             </label>
             <select
               id="pay-year"
@@ -429,13 +429,13 @@ export default function SalarySlipForm({
 
       {/* Earnings Section */}
       <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-4">Thu nhập</h3>
+        <h3 className="font-semibold text-primary-700 mb-4">Thu nhập</h3>
 
         <div className="space-y-4">
           {/* Basic Salary */}
           <div>
-            <label htmlFor="basic-salary" className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
-              Lương cơ bản <span className="text-red-500">*</span>
+            <label htmlFor="basic-salary" className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
+              Lương cơ bản <span className="text-seal">*</span>
               <Tooltip content="Mức lương hàng tháng trước thuế, dùng làm lương đóng BH nếu tab Tính thuế không khai báo lương đóng BH riêng">
                 <InfoIcon />
               </Tooltip>
@@ -450,7 +450,7 @@ export default function SalarySlipForm({
           {/* Allowances */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium text-gray-700">Phụ cấp</label>
+              <label className="block text-sm font-medium text-primary-600">Phụ cấp</label>
               <button
                 type="button"
                 onClick={() => setShowAllowanceSelector(!showAllowanceSelector)}
@@ -465,8 +465,8 @@ export default function SalarySlipForm({
 
             {/* Allowance Selector Dropdown */}
             {showAllowanceSelector && (
-              <div className="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
-                <div className="text-xs text-gray-500 mb-2">Chọn loại phụ cấp:</div>
+              <div className="mb-3 p-3 bg-primary-50 rounded-lg border border-line">
+                <div className="text-xs text-primary-400 mb-2">Chọn loại phụ cấp:</div>
                 <div className="flex flex-wrap gap-2 mb-3">
                   {ALLOWANCE_PRESETS.filter(
                     (p) => !data.earnings.allowances.some((a) => a.id === p.id)
@@ -475,7 +475,7 @@ export default function SalarySlipForm({
                       key={preset.id}
                       type="button"
                       onClick={() => handleAddAllowance(preset)}
-                      className="px-2 py-1 text-xs bg-white border border-gray-200 rounded hover:border-primary-300 hover:bg-primary-50 transition-colors"
+                      className="px-2 py-1 text-xs bg-white border border-line rounded hover:border-primary-300 hover:bg-primary-50 transition-colors"
                     >
                       {preset.label}
                     </button>
@@ -498,7 +498,7 @@ export default function SalarySlipForm({
                     Thêm
                   </button>
                 </div>
-                <p className="text-xs text-gray-500 mt-2">
+                <p className="text-xs text-primary-400 mt-2">
                   Phụ cấp tự đặt tên và &quot;Phụ cấp khác&quot; được tính là thu nhập chịu thuế.
                 </p>
               </div>
@@ -523,7 +523,7 @@ export default function SalarySlipForm({
                   <button
                     type="button"
                     onClick={() => handleRemoveAllowance(allowance.id)}
-                    className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                    className="p-2 text-primary-400 hover:text-seal transition-colors"
                     title="Xóa phụ cấp"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -533,14 +533,14 @@ export default function SalarySlipForm({
                 </div>
               ))}
               {data.earnings.allowances.length === 0 && (
-                <p className="text-sm text-gray-400 italic">Chưa có phụ cấp nào</p>
+                <p className="text-sm text-primary-400 italic">Chưa có phụ cấp nào</p>
               )}
             </div>
           </div>
 
           {/* Overtime */}
           <div>
-            <label htmlFor="overtime" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="overtime" className="block text-sm font-medium text-primary-600 mb-1">
               Làm thêm giờ
             </label>
             <MoneyInput
@@ -552,7 +552,7 @@ export default function SalarySlipForm({
 
           {/* Bonus */}
           <div>
-            <label htmlFor="bonus" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="bonus" className="block text-sm font-medium text-primary-600 mb-1">
               Thưởng
             </label>
             <MoneyInput
@@ -564,7 +564,7 @@ export default function SalarySlipForm({
 
           {/* Other Earnings */}
           <div>
-            <label htmlFor="other-earnings" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="other-earnings" className="block text-sm font-medium text-primary-600 mb-1">
               Thu nhập khác
             </label>
             <MoneyInput
@@ -578,7 +578,7 @@ export default function SalarySlipForm({
 
       {/* Deductions Section */}
       <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-4">Các khoản khấu trừ</h3>
+        <h3 className="font-semibold text-primary-700 mb-4">Các khoản khấu trừ</h3>
 
         <label htmlFor="auto-deductions" className="flex items-start gap-3 cursor-pointer min-h-[44px] mb-2">
           <input
@@ -588,16 +588,16 @@ export default function SalarySlipForm({
             onChange={(e) => onAutoDeductionsChange(e.target.checked)}
             className="w-4 h-4 mt-0.5 text-primary-600 rounded"
           />
-          <span className="text-sm font-medium text-gray-700">
+          <span className="text-sm font-medium text-primary-600">
             Tự tính BH và thuế TNCN theo kỳ lương
-            <span className="block text-xs font-normal text-gray-500">
+            <span className="block text-xs font-normal text-primary-400">
               Bỏ chọn để nhập tay theo bảng lương của công ty
             </span>
           </span>
         </label>
 
         {deductionNotes.length > 0 && (
-          <ul className="mb-4 p-3 bg-gray-50 rounded-lg text-xs text-gray-600 space-y-1 list-disc list-inside">
+          <ul className="mb-4 p-3 bg-primary-50 rounded-lg text-xs text-primary-500 space-y-1 list-disc list-inside">
             {deductionNotes.map((note) => (
               <li key={note}>{note}</li>
             ))}
@@ -607,7 +607,7 @@ export default function SalarySlipForm({
         <div className="space-y-4">
           {deductionFields.map(({ field, id, label, tooltip }) => (
             <div key={field}>
-              <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-1">
+              <label htmlFor={id} className="block text-sm font-medium text-primary-600 mb-1 flex items-center gap-1">
                 {label}
                 <Tooltip content={tooltip}>
                   <InfoIcon />
@@ -624,7 +624,7 @@ export default function SalarySlipForm({
 
           {/* Other Deductions */}
           <div>
-            <label htmlFor="other-deductions" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="other-deductions" className="block text-sm font-medium text-primary-600 mb-1">
               Khấu trừ khác
             </label>
             <MoneyInput

@@ -152,28 +152,28 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
     <div className="card">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-lg flex-shrink-0">
+        <div className="w-12 h-12 rounded-xl bg-primary-700 flex items-center justify-center shadow-lg flex-shrink-0">
           <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
         <div>
-          <h2 className="text-xl font-bold text-gray-900">Tính tiền chậm nộp thuế</h2>
-          <p className="text-sm text-gray-500">Mức 0,03%/ngày theo Luật Quản lý thuế 108/2025/QH15</p>
+          <h2 className="text-xl font-bold text-primary-700">Tính tiền chậm nộp thuế</h2>
+          <p className="text-sm text-primary-400">Mức 0,03%/ngày theo Luật Quản lý thuế 108/2025/QH15</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Input Section */}
         <div className="space-y-5">
-          <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">Thông tin nộp thuế</h3>
+          <h3 className="text-lg font-semibold text-primary-700 border-b pb-2">Thông tin nộp thuế</h3>
 
           {/* Tax Type */}
           <div>
-            <label className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2">
+            <label className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2">
               <span>Loại thuế</span>
               <Tooltip content="Chọn loại thuế để xem hạn nộp theo quy định">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <InfoIcon />
                 </span>
               </Tooltip>
@@ -189,17 +189,17 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
                 </option>
               ))}
             </select>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-primary-400 mt-1">
               {selectedTaxType.defaultDeadlineDescription}
             </p>
           </div>
 
           {/* Tax Amount */}
           <div>
-            <label className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2">
+            <label className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2">
               <span>Số tiền thuế phải nộp (VNĐ)</span>
               <Tooltip content="Số tiền thuế gốc, chưa gồm tiền chậm nộp">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <InfoIcon />
                 </span>
               </Tooltip>
@@ -212,16 +212,16 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
               placeholder="Nhập số tiền thuế"
             />
             {taxAmountWarning && (
-              <p className="text-xs text-amber-600 mt-1">{taxAmountWarning}</p>
+              <p className="text-xs text-primary-700 mt-1">{taxAmountWarning}</p>
             )}
           </div>
 
           {/* Due Date */}
           <div>
-            <label className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2">
+            <label className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2">
               <span>Hạn nộp thuế</span>
               <Tooltip content="Hạn nộp theo quy định; nếu trùng thứ Bảy, Chủ nhật hoặc ngày nghỉ lễ thì tự dời sang ngày làm việc tiếp theo">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <InfoIcon />
                 </span>
               </Tooltip>
@@ -236,10 +236,10 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
 
           {/* Payment Date */}
           <div>
-            <label className="flex items-center gap-1 text-sm font-medium text-gray-700 mb-2">
+            <label className="flex items-center gap-1 text-sm font-medium text-primary-600 mb-2">
               <span>Ngày dự kiến nộp</span>
               <Tooltip content="Ngày bạn dự định nộp thuế (hoặc ngày đã nộp thực tế)">
-                <span className="text-gray-500 hover:text-gray-700 cursor-help">
+                <span className="text-primary-400 hover:text-primary-600 cursor-help">
                   <InfoIcon />
                 </span>
               </Tooltip>
@@ -258,8 +258,8 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
               onClick={() => setShowMilestones(!showMilestones)}
               className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
                 showMilestones
-                  ? 'bg-blue-100 text-blue-700'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-primary-100 text-primary-700'
+                  : 'bg-primary-50 text-primary-600 hover:bg-primary-100'
               }`}
             >
               Bảng tiền chậm nộp theo thời gian
@@ -268,8 +268,8 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
               onClick={() => setShowDeadlines(!showDeadlines)}
               className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
                 showDeadlines
-                  ? 'bg-blue-100 text-blue-700'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-primary-100 text-primary-700'
+                  : 'bg-primary-50 text-primary-600 hover:bg-primary-100'
               }`}
             >
               Hạn nộp sắp tới
@@ -279,34 +279,34 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
 
         {/* Result Section */}
         <div className="space-y-5">
-          <h3 className="text-lg font-semibold text-gray-800 border-b pb-2">Kết quả tính toán</h3>
+          <h3 className="text-lg font-semibold text-primary-700 border-b pb-2">Kết quả tính toán</h3>
 
           {result && (
             <>
               {/* Status Badge */}
               <div className={`rounded-lg p-4 border ${
                 result.isLate
-                  ? 'bg-red-50 border-red-200'
-                  : 'bg-green-50 border-green-200'
+                  ? 'bg-seal/5 border-seal/30'
+                  : 'bg-rise/5 border-rise/30'
               }`}>
                 <div className="flex items-center gap-2 mb-2">
                   {result.isLate ? (
                     <>
-                      <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-seal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      <h4 className="font-semibold text-red-900">Chậm nộp thuế</h4>
+                      <h4 className="font-semibold text-seal">Chậm nộp thuế</h4>
                     </>
                   ) : (
                     <>
-                      <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-rise" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      <h4 className="font-semibold text-green-900">Không phát sinh tiền chậm nộp</h4>
+                      <h4 className="font-semibold text-rise">Không phát sinh tiền chậm nộp</h4>
                     </>
                   )}
                 </div>
-                <p className={`text-sm ${result.isLate ? 'text-red-700' : 'text-green-700'}`}>
+                <p className={`text-sm ${result.isLate ? 'text-seal' : 'text-rise'}`}>
                   {result.isLate && `Tính tiền chậm nộp ${result.daysLate} ngày. `}
                   Hạn nộp thực tế: <span className="font-data">{formatDate(result.effectiveDueDate)}</span>
                   {tentativeNote(result.effectiveDueDate)}
@@ -317,50 +317,50 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
               {/* Calculation Details */}
               {result.isLate && (
                 <>
-                  <div className="bg-orange-50 rounded-lg p-4 border border-orange-200">
+                  <div className="bg-seal/5 rounded-lg p-4 border border-seal/20">
                     <div className="flex items-center gap-2 mb-3">
-                      <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-primary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                       </svg>
-                      <h4 className="font-semibold text-orange-900">Chi tiết tiền chậm nộp</h4>
+                      <h4 className="font-semibold text-primary-700">Chi tiết tiền chậm nộp</h4>
                     </div>
                     <div className="space-y-2 text-sm">
                       <div className="flex justify-between gap-3">
-                        <span className="text-gray-600">Số tiền thuế gốc:</span>
+                        <span className="text-primary-500">Số tiền thuế gốc:</span>
                         <span className="font-medium">{formatCurrency(result.taxAmount)}</span>
                       </div>
                       <div className="flex justify-between gap-3">
-                        <span className="text-gray-600">Số ngày tính tiền chậm nộp:</span>
-                        <span className="font-semibold text-orange-700">{result.daysLate} ngày</span>
+                        <span className="text-primary-500">Số ngày tính tiền chậm nộp:</span>
+                        <span className="font-semibold text-primary-700">{result.daysLate} ngày</span>
                       </div>
                       <div className="flex justify-between gap-3">
-                        <span className="text-gray-600">Mức tính:</span>
+                        <span className="text-primary-500">Mức tính:</span>
                         <span className="font-medium">{formatPercent(result.interestRatePerDay)}/ngày</span>
                       </div>
                       <div className="flex justify-between gap-3">
-                        <span className="text-gray-600">Mỗi ngày:</span>
+                        <span className="text-primary-500">Mỗi ngày:</span>
                         <span className="font-medium">{formatCurrency(result.dailyInterest)}</span>
                       </div>
-                      <div className="flex justify-between gap-3 pt-2 border-t border-orange-200">
-                        <span className="text-gray-700 font-medium">Tiền chậm nộp:</span>
-                        <span className="font-bold text-orange-700">{formatCurrency(result.interestAmount)}</span>
+                      <div className="flex justify-between gap-3 pt-2 border-t border-seal/20">
+                        <span className="text-primary-600 font-medium">Tiền chậm nộp:</span>
+                        <span className="font-bold text-primary-700">{formatCurrency(result.interestAmount)}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Total Amount */}
-                  <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-lg p-4 border-2 border-red-300">
+                  <div className="bg-seal/5 rounded-lg p-4 border-2 border-seal/30">
                     <div className="flex items-center gap-2 mb-3">
-                      <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-5 h-5 text-seal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      <h4 className="font-semibold text-red-900">Tổng tiền phải nộp</h4>
+                      <h4 className="font-semibold text-seal">Tổng tiền phải nộp</h4>
                     </div>
                     <div className="space-y-2">
-                      <div className="text-3xl font-bold text-red-700">
+                      <div className="text-3xl font-bold text-seal">
                         {formatCurrency(result.totalAmount)}
                       </div>
-                      <div className="text-sm text-gray-600">
+                      <div className="text-sm text-primary-500">
                         = {formatCurrency(result.taxAmount)} (thuế) + {formatCurrency(result.interestAmount)} (tiền chậm nộp)
                       </div>
                     </div>
@@ -370,24 +370,24 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
 
               {/* Warning */}
               {result.warning && (
-                <div className="bg-amber-50 rounded-lg p-4 border border-amber-200">
+                <div className="bg-seal/5 rounded-lg p-4 border border-seal/20">
                   <div className="flex items-start gap-2">
-                    <svg className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 text-primary-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
-                    <p className="text-sm text-amber-800">{result.warning}</p>
+                    <p className="text-sm text-primary-700">{result.warning}</p>
                   </div>
                 </div>
               )}
 
               {/* Legal Note */}
               {result.legalNote && (
-                <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                <div className="bg-primary-50 rounded-lg p-4 border border-primary-200">
                   <div className="flex items-start gap-2">
-                    <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 text-primary-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <p className="text-sm text-blue-800">{result.legalNote}</p>
+                    <p className="text-sm text-primary-700">{result.legalNote}</p>
                   </div>
                 </div>
               )}
@@ -395,11 +395,11 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
           )}
 
           {!result && (
-            <div className="bg-gray-50 rounded-lg p-6 text-center border border-gray-200">
-              <svg className="w-12 h-12 text-gray-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="bg-primary-50 rounded-lg p-6 text-center border border-line">
+              <svg className="w-12 h-12 text-primary-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
               </svg>
-              <p className="text-gray-500">Nhập thông tin để tính tiền chậm nộp</p>
+              <p className="text-primary-400">Nhập thông tin để tính tiền chậm nộp</p>
             </div>
           )}
         </div>
@@ -407,31 +407,31 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
 
       {/* Milestones Table */}
       {showMilestones && milestones.length > 0 && (
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        <div className="mt-6 pt-6 border-t border-line">
+          <h3 className="text-lg font-semibold text-primary-700 mb-4">
             Bảng tiền chậm nộp theo thời gian
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-100">
-                  <th className="px-4 py-2 text-left font-medium text-gray-700">Thời gian chậm</th>
-                  <th className="px-4 py-2 text-right font-medium text-gray-700">Số ngày</th>
-                  <th className="px-4 py-2 text-right font-medium text-gray-700">Tỷ lệ</th>
-                  <th className="px-4 py-2 text-right font-medium text-gray-700">Tiền chậm nộp</th>
-                  <th className="px-4 py-2 text-right font-medium text-gray-700">Tổng phải nộp</th>
+                <tr className="bg-primary-50">
+                  <th className="px-4 py-2 text-left font-medium text-primary-600">Thời gian chậm</th>
+                  <th className="px-4 py-2 text-right font-medium text-primary-600">Số ngày</th>
+                  <th className="px-4 py-2 text-right font-medium text-primary-600">Tỷ lệ</th>
+                  <th className="px-4 py-2 text-right font-medium text-primary-600">Tiền chậm nộp</th>
+                  <th className="px-4 py-2 text-right font-medium text-primary-600">Tổng phải nộp</th>
                 </tr>
               </thead>
               <tbody>
                 {milestones.map((m, i) => (
-                  <tr key={m.days} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-                    <td className="px-4 py-2 text-gray-800">{m.label}</td>
-                    <td className="px-4 py-2 text-right text-gray-600">{m.days}</td>
-                    <td className="px-4 py-2 text-right text-gray-600">{formatPercent(m.interestPercent)}</td>
-                    <td className="px-4 py-2 text-right text-orange-600 font-medium">
+                  <tr key={m.days} className={i % 2 === 0 ? 'bg-white' : 'bg-primary-50'}>
+                    <td className="px-4 py-2 text-primary-700">{m.label}</td>
+                    <td className="px-4 py-2 text-right text-primary-500">{m.days}</td>
+                    <td className="px-4 py-2 text-right text-primary-500">{formatPercent(m.interestPercent)}</td>
+                    <td className="px-4 py-2 text-right text-primary-700 font-medium">
                       {formatCurrency(m.interestAmount)}
                     </td>
-                    <td className="px-4 py-2 text-right text-red-600 font-semibold">
+                    <td className="px-4 py-2 text-right text-seal font-semibold">
                       {formatCurrency(m.totalAmount)}
                     </td>
                   </tr>
@@ -439,7 +439,7 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-primary-400 mt-2">
             * Bảng tính dựa trên số tiền thuế: {formatCurrency(parseCurrency(taxAmountInput))}
           </p>
         </div>
@@ -447,26 +447,26 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
 
       {/* Upcoming Deadlines */}
       {showDeadlines && upcomingDeadlines.length > 0 && (
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">
+        <div className="mt-6 pt-6 border-t border-line">
+          <h3 className="text-lg font-semibold text-primary-700 mb-4">
             Hạn nộp thuế sắp tới
           </h3>
           <div className="space-y-3">
             {upcomingDeadlines.map((deadline, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between gap-3 p-3 bg-blue-50 rounded-lg border border-blue-200"
+                className="flex items-center justify-between gap-3 p-3 bg-primary-50 rounded-lg border border-primary-200"
               >
                 <div className="min-w-0">
-                  <h4 className="font-medium text-blue-900">{deadline.name}</h4>
-                  <p className="text-sm text-blue-700">{deadline.description}</p>
+                  <h4 className="font-medium text-primary-700">{deadline.name}</h4>
+                  <p className="text-sm text-primary-700">{deadline.description}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <div className="font-semibold text-blue-800">{formatDate(deadline.date)}</div>
-                  {tentativeNote(deadline.date) && <div className="text-xs text-blue-700">Dự kiến</div>}
+                  <div className="font-semibold text-primary-700">{formatDate(deadline.date)}</div>
+                  {tentativeNote(deadline.date) && <div className="text-xs text-primary-700">Dự kiến</div>}
                   <button
                     onClick={() => setDueDateInput(formatDateForInput(deadline.date))}
-                    className="text-xs text-blue-600 hover:text-blue-800 underline"
+                    className="text-xs text-primary-600 hover:text-primary-700 underline"
                   >
                     Áp dụng
                   </button>
@@ -478,19 +478,19 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
       )}
 
       {/* Legal Info */}
-      <div className="mt-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-        <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+      <div className="mt-6 p-4 bg-primary-50 border border-line rounded-lg">
+        <h4 className="font-semibold text-primary-700 mb-2 flex items-center gap-2">
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           Căn cứ pháp lý
         </h4>
-        <ul className="text-sm text-gray-700 space-y-1">
+        <ul className="text-sm text-primary-600 space-y-1">
           <li>• <strong>Luật Quản lý thuế 108/2025/QH15, Điều 16</strong>: tiền chậm nộp 0,03%/ngày</li>
           <li>• <strong>Nghị định 252/2026/NĐ-CP</strong>: Điều 26.1.a tính từ ngày tiếp theo hạn nộp đến ngày liền trước ngày nộp tiền; Điều 3.7 hạn trùng ngày nghỉ được dời sang ngày làm việc liền kề sau</li>
           <li>• <strong>Nghị định 125/2020/NĐ-CP</strong> (sửa đổi bởi NĐ 102/2021/NĐ-CP, NĐ 310/2025/NĐ-CP): xử phạt vi phạm hành chính về thuế</li>
         </ul>
-        <div className="mt-3 p-3 bg-amber-50 rounded border border-amber-200 text-sm text-amber-800 space-y-1">
+        <div className="mt-3 p-3 bg-seal/5 rounded border border-seal/20 text-sm text-primary-700 space-y-1">
           <p>
             <strong>Lưu ý:</strong> Chậm nộp tiền thuế không bị phạt tiền, chỉ phải nộp tiền chậm nộp.
           </p>

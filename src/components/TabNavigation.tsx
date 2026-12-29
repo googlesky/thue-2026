@@ -169,8 +169,6 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
     }
   };
 
-  const activeTabInfo = getTabInfo(activeTab);
-
   return (
     <nav className="mb-6" aria-label="Công cụ tính thuế">
       {/* Navigation bar */}
@@ -256,7 +254,7 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
                     >
                       {/* Handle bar */}
                       <div className="flex justify-center pt-3 pb-2">
-                        <div className="w-10 h-1 bg-gray-300 rounded-full" />
+                        <div className="w-10 h-1 bg-primary-100 rounded-full" />
                       </div>
 
                       {/* Header with close button */}
@@ -266,10 +264,10 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
                         </span>
                         <button
                           onClick={() => setOpenDropdown(null)}
-                          className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+                          className="p-2 rounded-full hover:bg-primary-50 transition-colors"
                           aria-label="Đóng menu"
                         >
-                          <svg className="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-6 h-6 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                           </svg>
                         </button>
@@ -415,20 +413,6 @@ function TabNavigationComponent({ activeTab, onTabChange }: TabNavigationProps) 
         </div>
       </div>
 
-      {/* Breadcrumb: nhóm / công cụ đang mở */}
-      {activeTabInfo && (
-        <div className="flex justify-center mt-3" aria-label="Breadcrumb">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white rounded-md border border-line text-xs">
-            <span className="text-primary-400">{findTabGroup(activeTab)?.label}</span>
-            <span className="text-line" aria-hidden>
-              /
-            </span>
-            <span className="font-semibold text-primary-700" aria-current="page">
-              {activeTabInfo.label}
-            </span>
-          </div>
-        </div>
-      )}
     </nav>
   );
 }

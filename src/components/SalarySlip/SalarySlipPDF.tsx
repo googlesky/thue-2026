@@ -6,6 +6,7 @@ import {
   SalarySlipSummary,
   VIETNAMESE_MONTHS,
 } from './types';
+import { SITE_NAME } from '@/lib/site';
 
 interface SalarySlipPDFProps {
   data: SalarySlipData;
@@ -298,7 +299,7 @@ function generatePDFHTML(data: SalarySlipData, summary: SalarySlipSummary): stri
       </div>
 
       <div class="footer">
-        Tạo bởi Tính Thuế TNCN 2026 - thue.1devops.io
+        Tạo bởi ${SITE_NAME} - thue.1devops.io
       </div>
     </div>
   `;
@@ -399,8 +400,8 @@ export default function SalarySlipPDF({ data, summary, onGenerating }: SalarySli
           rounded-xl font-semibold transition-all duration-200
           ${
             isGenerating
-              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-              : 'bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 shadow-lg hover:shadow-xl'
+              ? 'bg-primary-50 text-primary-400 cursor-not-allowed'
+              : 'bg-primary-700 text-white hover:bg-primary-600 shadow-lg hover:shadow-xl'
           }
         `}
         aria-label={isGenerating ? 'Đang tạo PDF...' : 'Tải phiếu lương PDF'}
@@ -439,7 +440,7 @@ export default function SalarySlipPDF({ data, summary, onGenerating }: SalarySli
         )}
       </button>
       {error && (
-        <p className="mt-3 text-sm text-red-500" role="alert">
+        <p className="mt-3 text-sm text-seal" role="alert">
           {error}
         </p>
       )}

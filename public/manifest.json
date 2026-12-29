@@ -1,11 +1,11 @@
 {
-  "name": "Tính Thuế TNCN 2026",
-  "short_name": "Thuế TNCN",
-  "description": "Tính thuế, lương, bảo hiểm ở Việt Nam. So sánh mức đang áp dụng với mức từ 2027.",
+  "name": "Thuế 2027",
+  "short_name": "Thuế 2027",
+  "description": "Tính thuế, lương, bảo hiểm ở Việt Nam. So sánh mức năm 2026 với mức từ 2027.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1e40af",
+  "background_color": "#FBFBF9",
+  "theme_color": "#223349",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -34,11 +34,11 @@
   "id": "thue-2026-pwa",
   "screenshots": [
     {
-      "src": "/og-image.png",
+      "src": "/og-2027.png",
       "type": "image/png",
       "sizes": "1200x630",
       "form_factor": "wide",
-      "label": "Giao diện tính thuế TNCN"
+      "label": "Thuế, bảo hiểm trước và sau 01/01/2027"
     }
   ],
   "shortcuts": [

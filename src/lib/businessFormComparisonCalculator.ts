@@ -13,6 +13,7 @@
 
 import {
   calculateEmployerInsurance,
+  getBaseSalary,
   getReferenceDate,
   DEFAULT_INSURANCE_OPTIONS,
   RegionType,
@@ -83,6 +84,7 @@ export interface HouseholdBusinessResult {
   vatTax: number;             // Thuế GTGT
   totalTax: number;           // Tổng thuế
   selfInsurance: number;      // Tự mua BHYT
+  compulsoryInsurance: number; // Owner's compulsory social insurance, lowest base
   netIncome: number;          // Thu nhập sau thuế
   effectiveTaxRate: number;   // Thuế suất thực tế
   isExempt: boolean;          // Doanh thu không vượt ngưỡng
@@ -216,6 +218,15 @@ function calculateFreelancerOption(
 }
 
 /**
+ * Compulsory social insurance of a household owner above the revenue threshold: 25% (22% pension, 3% sickness)
+ * of a self-chosen base, at least the reference salary (Law 41/2024/QH15 art. 31, 33; Official Letter 2220/BHXH-QLT).
+ * Uses the lowest base. Owners already insured through a job or past retirement age do not pay it.
+ */
+export function getOwnerSocialInsuranceAnnual(year: number): number {
+  return Array.from({ length: 12 }, (_, m) => 0.25 * getBaseSalary(new Date(year, m, 1))).reduce((a, b) => a + b, 0);
+}
+
+/**
  * Hộ kinh doanh: DT ≤ 1 tỷ không nộp thuế; trên 1 tỷ đến mức được chọn tỷ lệ
  * (3 tỷ; từ 2027 là 10 tỷ) lấy phương pháp có lợi hơn; vượt mức đó bắt buộc phương pháp thu nhập
  */
@@ -235,6 +246,7 @@ function calculateHouseholdTax(
   const best = annualRevenue > getPercentageMethodMaxRevenue(year) ? income : percentage.pit <= income.pit ? percentage : income;
   const totalTax = best.pit + best.vat;
   const isExempt = !best.isAboveThreshold;
+  const compulsoryInsurance = isExempt ? 0 : getOwnerSocialInsuranceAnnual(year);
 
   return {
     grossIncome: annualRevenue,
@@ -243,7 +255,8 @@ function calculateHouseholdTax(
     vatTax: best.vat,
     totalTax,
     selfInsurance,
-    netIncome: annualRevenue - expenses - totalTax - selfInsurance,
+    compulsoryInsurance,
+    netIncome: annualRevenue - expenses - totalTax - selfInsurance - compulsoryInsurance,
     effectiveTaxRate: safeRate(totalTax, annualRevenue),
     isExempt,
     method: best.method,
@@ -272,7 +285,7 @@ function calculateHouseholdTax(
             'Chi phí tuân thủ thấp hơn công ty',
           ],
           cons: [
-            'Không có BHXH, BHTN tự động',
+            'Chủ hộ tự đóng BHXH bắt buộc 25%, không có BHTN',
             'Kê khai GTGT, TNCN theo quý từ quý doanh thu lũy kế vượt 1 tỷ',
             'Trách nhiệm vô hạn với nợ',
             'Khó huy động vốn từ bên ngoài',
