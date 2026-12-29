@@ -34,8 +34,21 @@ for (const [name, s] of Object.entries(screens)) {
 const salary = verdictOf(screens.salary);
 ok(salary.includes('Công ty A thực nhận cả năm nhiều hơn Công ty B 11.736.000 đ, dù lương tháng về tài khoản của Công ty B cao hơn 3.222.000 đ.'), 'offer verdict, word for word');
 const empty = html(<SalaryComparison />);
-ok(empty.includes('Nhập lương hai công ty, hoặc xem một ví dụ.') && empty.includes('Điền ví dụ'), 'empty state invites an example');
-ok(!empty.includes('<figure'), 'empty state draws nothing');
+ok(empty.includes('Nhập lương hai công ty của bạn để thay.') && empty.includes('Điền ví dụ'), 'empty state invites an example');
+// Empty inputs: the example result is shown, labelled, and is the same figure as the real result
+const figureOf = (h: string) => h.slice(h.indexOf('<figure'), h.indexOf('</figure>') + 9);
+// The verdict box alone (verdictOf also runs over the input grid)
+const verdictBox = (h: string) => { const at = h.indexOf('>Kết luận<'); return h.slice(at, h.indexOf('</div></div>', at) + 12); };
+ok(empty.split('>Ví dụ<').length === 3 && empty.includes('Đây là ví dụ.'), 'example is labelled and explained');
+ok(figureOf(empty) === figureOf(screens.salary), 'example figure is the real figure');
+ok(verdictBox(empty) === verdictBox(screens.salary), 'example verdict is the real verdict');
+ok(!empty.includes('Nhập lương cho ít nhất 2 công ty'), 'old placeholder gone');
+const real = html(<SalaryComparison tabState={{ companies: EXAMPLE_OFFERS, useNewLaw: true }} />);
+ok(!real.includes('>Ví dụ<') && !real.includes('Đây là ví dụ'), 'real result carries no example label');
+ok(!verdictBox(real).includes('Ví dụ'), 'no example label inside the real verdict');
+// One real salary entered: the example must not pose as that company
+const half = html(<SalaryComparison tabState={{ companies: [EXAMPLE_OFFERS[0], { ...EXAMPLE_OFFERS[1], grossSalary: 0 }], useNewLaw: true }} />);
+ok(!half.includes('>Ví dụ<') && !half.includes('<figure') && half.includes('Nhập thêm lương một công ty nữa để so sánh.'), 'one company missing asks for the other');
 
 ok(/thuế năm 2026 thấp hơn năm 2025/.test(verdictOf(screens.yearly)), 'yearly verdict in money');
 ok(/thực nhận nhiều hơn .+ đ\/tháng/.test(verdictOf(screens.freelancer)), 'freelancer verdict in money');

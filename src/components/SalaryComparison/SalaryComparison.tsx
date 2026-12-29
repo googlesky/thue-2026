@@ -132,6 +132,11 @@ export default function SalaryComparison({
     return compareCompanyOffers(validCompanies, dependents, true);
   }, [companies, dependents]);
 
+  // Shown while no salary is entered; never written to state, URL or snapshot
+  const exampleResult = useMemo(() => compareCompanyOffers(EXAMPLE_OFFERS, dependents, true), [dependents]);
+  const untouched = companies.every(c => !c.grossSalary);
+  const shown = result ?? (untouched ? exampleResult : null);
+
   const addCompany = () => {
     if (companies.length >= 4) return;
     const newId = `company-${Date.now()}`;
@@ -186,10 +191,9 @@ export default function SalaryComparison({
   };
 
   // Verdict: the best annual take-home against the runner-up, all from numeric result fields
-  const ranked = result
-    ? result.companies.map((c, i) => ({ ...c, label: c.companyName || `Công ty ${i + 1}`, index: i }))
-        .sort((x, y) => y.annualNet - x.annualNet)
-    : [];
+  const ranked = (shown?.companies ?? [])
+    .map((c, i) => ({ ...c, label: c.companyName || `Công ty ${i + 1}`, index: i }))
+    .sort((x, y) => y.annualNet - x.annualNet);
   const [best, second] = ranked;
   const gap = best && second ? best.annualNet - second.annualNet : 0;
   const monthlyGap = best && second ? second.monthlyTotal - best.monthlyTotal : 0;
@@ -198,7 +202,23 @@ export default function SalaryComparison({
     <div className="card">
       <h3 className="text-xl font-bold text-primary-700 mb-4">So sánh lương giữa các công ty</h3>
 
-      {best && second ? (
+      {untouched && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-dashed border-primary-300 px-4 py-3">
+          <p className="min-w-0 flex-1 basis-60 text-primary-700">
+            <span className="stamp stamp-flat mr-2">Ví dụ</span>
+            Đây là ví dụ. Nhập lương hai công ty của bạn để thay.
+          </p>
+          <button
+            type="button"
+            onClick={fillExample}
+            className="min-h-[44px] px-4 rounded-lg border border-primary-600 text-sm font-semibold text-primary-700 hover:bg-primary-50"
+          >
+            Điền ví dụ vào ô
+          </button>
+        </div>
+      )}
+
+      {best && second && (
         <Verdict
           why={
             monthlyGap > 0
@@ -214,17 +234,6 @@ export default function SalaryComparison({
                   : '.'
               }`}
         </Verdict>
-      ) : (
-        <div className="rounded-[10px] border border-dashed border-primary-300 p-4 sm:p-6">
-          <p className="text-lg font-semibold text-primary-700">Nhập lương hai công ty, hoặc xem một ví dụ.</p>
-          <button
-            type="button"
-            onClick={fillExample}
-            className="mt-3 min-h-[44px] px-4 rounded-lg bg-primary-600 text-sm font-semibold text-white hover:bg-primary-700"
-          >
-            Điền ví dụ
-          </button>
-        </div>
       )}
 
       {inputWarning && (
@@ -353,8 +362,9 @@ export default function SalaryComparison({
         </div>
 
         <div className="min-w-0 space-y-6 lg:col-span-8">
-          {result ? (
+          {shown ? (
             <>
+              {untouched && <span className="stamp stamp-flat">Ví dụ</span>}
               <CompareBars
                 caption="Thu nhập cả năm của từng công ty, chia thành thực nhận, bảo hiểm và thuế"
                 better="higher"
@@ -363,7 +373,7 @@ export default function SalaryComparison({
                   { key: 'insurance', label: 'Bảo hiểm' },
                   { key: 'tax', label: 'Thuế' },
                 ]}
-                rows={result.companies.map((c, i) => ({
+                rows={shown.companies.map((c, i) => ({
                   label: c.companyName || `Công ty ${i + 1}`,
                   note: 'thực nhận cả năm',
                   segments: [
@@ -372,13 +382,13 @@ export default function SalaryComparison({
                     { key: 'tax', value: c.annualTax },
                   ],
                   value: c.annualNet,
-                  delta: i === 0 ? undefined : c.annualNet - result.companies[0].annualNet,
+                  delta: i === 0 ? undefined : c.annualNet - shown.companies[0].annualNet,
                   emphasis: i === best.index,
                 }))}
               />
               <DetailTable
                 best={best.index}
-                columns={result.companies.map((c, i) => c.companyName || `Công ty ${i + 1}`)}
+                columns={shown.companies.map((c, i) => c.companyName || `Công ty ${i + 1}`)}
                 rows={([
                   ['Lương GROSS/tháng', c => c.monthlyGross],
                   ['Bảo hiểm/tháng', c => -c.monthlyInsurance],
@@ -394,16 +404,16 @@ export default function SalaryComparison({
                 ] as [string, (c: ComparisonResult['companies'][number]) => number, boolean?][]).map(([label, get, strong]) => ({
                   label,
                   strong,
-                  values: result.companies.map(c => formatNumber(get(c) || 0)),
+                  values: shown.companies.map(c => formatNumber(get(c) || 0)),
                 })).concat({
                   label: 'Thuế suất thực tế',
                   strong: undefined,
-                  values: result.companies.map(c => `${c.effectiveRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`),
+                  values: shown.companies.map(c => `${c.effectiveRate.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`),
                 })}
               />
             </>
           ) : (
-            <p className="text-sm text-primary-400">Nhập lương cho ít nhất 2 công ty để thấy hình so sánh.</p>
+            <p className="text-sm text-primary-500">Nhập thêm lương một công ty nữa để so sánh.</p>
           )}
         </div>
       </div>

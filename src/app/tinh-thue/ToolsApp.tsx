@@ -68,6 +68,9 @@ const RegistrationFee = lazy(() => import('@/components/OtherTaxes/RegistrationF
 const LandTax = lazy(() => import('@/components/OtherTaxes/LandTax').then(m => ({ default: m.LandTax })));
 const ImportTax = lazy(() => import('@/components/OtherTaxes/ImportTax').then(m => ({ default: m.ImportTax })));
 const EnvironmentTax = lazy(() => import('@/components/OtherTaxes/EnvironmentTax').then(m => ({ default: m.EnvironmentTax })));
+const SettlementCheck = lazy(() => import('@/components/SettlementCheck').then(m => ({ default: m.SettlementCheck })));
+const PayrollBatch = lazy(() => import('@/components/PayrollBatch').then(m => ({ default: m.PayrollBatch })));
+const UnemploymentBenefit = lazy(() => import('@/components/UnemploymentBenefit').then(m => ({ default: m.UnemploymentBenefit })));
 const TaxChangesOverview = lazy(() => import('@/components/TaxChangesOverview/TaxChangesOverview'));
 import Footer from '@/components/Footer';
 import {
@@ -530,7 +533,7 @@ export default function ToolsApp({ initialTab }: { initialTab: TabType }) {
     : null;
 
   return (
-    <main id="main-content" className="min-h-screen overflow-x-hidden" tabIndex={-1} onClickCapture={handleLinkClick}>
+    <main id="main-content" className="min-h-screen overflow-x-clip" tabIndex={-1} onClickCapture={handleLinkClick}>
       {/* Shared Header */}
       <Header variant="solid" />
 
@@ -1143,6 +1146,30 @@ export default function ToolsApp({ initialTab }: { initialTab: TabType }) {
           <div className="mb-8">
             <Suspense fallback={<TabLoadingSkeleton />}>
               <EnvironmentTax />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'settlement-check' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <SettlementCheck />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'payroll-batch' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <PayrollBatch />
+            </Suspense>
+          </div>
+        )}
+
+        {activeTab === 'unemployment-benefit' && (
+          <div className="mb-8">
+            <Suspense fallback={<TabLoadingSkeleton />}>
+              <UnemploymentBenefit />
             </Suspense>
           </div>
         )}

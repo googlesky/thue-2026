@@ -1,9 +1,11 @@
 // Smoke render (SSR) các component UI đã sửa: không lỗi runtime, không emoji, chữ tiếng Việt, a11y cơ bản.
 // Chạy: npm run test:golden (hoặc node --import tsx scripts/golden/<file> từ thư mục gốc)
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { DEFAULT_SNAPSHOT } from '@/lib/snapshotTypes';
+import { UNSAVED_TABS } from '@/lib/tabCatalog';
 import SaveDialog from '@/components/SaveShare/SaveDialog';
 import QRCodeModal from '@/components/SaveShare/QRCodeModal';
 import ImportExportSection from '@/components/SaveShare/ImportExportSection';
@@ -39,12 +41,25 @@ const saves = r(<NamedSavesSection currentSnapshot={DEFAULT_SNAPSHOT} onLoadSnap
 assert.ok(saves.includes('Lưu tính toán hiện tại'));
 
 const panel = r(<SaveSharePanel snapshot={DEFAULT_SNAPSHOT} onLoadSnapshot={noop} onClose={noop} />);
+// Tools that keep their inputs to themselves say so, instead of promising a link with the result in it
+const localPanel = r(<SaveSharePanel snapshot={{ ...DEFAULT_SNAPSHOT, activeTab: 'payroll-batch' }} onLoadSnapshot={noop} onClose={noop} />);
+assert.ok(localPanel.includes('không kèm số bạn đã nhập') && !localPanel.includes('xem kết quả tính thuế của bạn'));
+assert.ok(!panel.includes('không kèm số bạn đã nhập') && panel.includes('xem kết quả tính thuế của bạn'));
+// The list follows ToolsApp: a tool rendered without shared or tab state is either listed or has no inputs to lose
+const NO_INPUTS = ['table', 'tax-changes', 'tax-history', 'tax-calendar'];
+const blocks = [...readFileSync('src/app/tinh-thue/ToolsApp.tsx', 'utf8').matchAll(/\{activeTab === '([a-z-]+)' && \(([\s\S]*?)\n        \)\}/g)];
+assert.ok(blocks.length >= 50);
+assert.deepEqual(
+  blocks.filter(([, id, body]) => !/State\b/.test(body) && !NO_INPUTS.includes(id)).map(([, id]) => id).sort(),
+  [...UNSAVED_TABS].sort(),
+);
 assert.ok(panel.includes('aria-pressed="true"'), 'tab đang chọn có aria-pressed');
 
 // Bảng phím tắt đóng lúc đầu → không render; gợi ý chỉ hiện trên màn hình lớn có chuột
 assert.equal(r(<KeyboardShortcuts onTabChange={noop} onSave={noop} onToggleDarkMode={noop} totalTabs={9} />), '');
-const hint = r(<ShortcutHelpHint />);
-assert.ok(hint.includes('hidden md:[@media(pointer:fine)]:block'));
+// The hint is decided after mount (once per browser), so the static HTML must not contain it
+assert.equal(r(<ShortcutHelpHint />), '');
+assert.ok(readFileSync('src/components/ui/KeyboardShortcuts.tsx', 'utf8').includes('hidden md:[@media(pointer:fine)]:block'));
 
 const spin = r(<LoadingSpinner />) + r(<TabLoadingSkeleton />) + r(<ChartLoadingSkeleton />) + r(<ResultLoadingSkeleton />);
 assert.ok(!/Loading/.test(spin) && spin.includes('aria-label="Đang tải..."'));

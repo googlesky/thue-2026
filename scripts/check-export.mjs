@@ -31,7 +31,7 @@ const collect = (html, what) => {
 collect(read('index.html'), '/');
 
 const tabs = Object.keys(TOOL_META);
-assert.equal(tabs.length, 48);
+assert.equal(tabs.length, 51);
 for (const tab of tabs) {
   const path = toolPath(tab);
   const file = `${path.slice(1)}index.html`;
@@ -62,9 +62,9 @@ for (const tab of tabs) {
   assert.deepEqual(ofType('FAQPage')[0].mainEntity.map((x) => x.name), faq.map((x) => x.q));
 }
 
-assert.equal(new Set(titles).size, 49, 'titles must be unique');
-assert.equal(new Set(descriptions).size, 49, 'descriptions must be unique');
-assert.equal(read('sitemap.xml').match(/<loc>/g)?.length, 49, 'sitemap urls');
+assert.equal(new Set(titles).size, 52, 'titles must be unique');
+assert.equal(new Set(descriptions).size, 52, 'descriptions must be unique');
+assert.equal(read('sitemap.xml').match(/<loc>/g)?.length, 52, 'sitemap urls');
 assert.ok(!existsSync(new URL('og-image.png', out)), 'old share image is gone');
 
-console.log('export OK: 48 tool pages + home');
+console.log('export OK: 51 tool pages + home');

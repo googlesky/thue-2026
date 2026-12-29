@@ -42,7 +42,7 @@ const ROLES: { name: string; change: string; links: [TabType, string][] }[] = [
   {
     name: 'Người đi làm',
     change: 'Biểu thuế 5 bậc và giảm trừ 15,5 triệu đồng giữ nguyên trong 2027. Lương trên 106,2 triệu đồng ở vùng I đóng thêm bảo hiểm thất nghiệp.',
-    links: [['calculator', 'Tính thuế từ lương'], ['gross-net', 'Đổi GROSS ⇄ NET'], ['annual-settlement', 'Quyết toán thuế']],
+    links: [['calculator', 'Tính thuế từ lương'], ['gross-net', 'Đổi GROSS ⇄ NET'], ['annual-settlement', 'Quyết toán thuế'], ['settlement-check', 'Ai phải quyết toán']],
   },
   {
     name: 'Hộ kinh doanh',
@@ -52,7 +52,7 @@ const ROLES: { name: string; change: string; links: [TabType, string][] }[] = [
   {
     name: 'Chủ doanh nghiệp nhỏ',
     change: 'Doanh thu đến 10 tỷ đồng tự chọn nộp thuế TNDN theo tỷ lệ % từ kỳ 2027. Bảo hiểm phía công ty đóng từ 21,5% còn 21,3% từ 01/02 đến 31/12/2027.',
-    links: [['corporate-tax', 'Thuế TNDN'], ['employer-cost', 'Chi phí nhà tuyển dụng'], ['vat', 'Thuế GTGT']],
+    links: [['corporate-tax', 'Thuế TNDN'], ['employer-cost', 'Chi phí nhà tuyển dụng'], ['vat', 'Thuế GTGT'], ['payroll-batch', 'Bảng lương nhiều người']],
   },
   {
     name: 'Sắp mua xe hoặc nhà',

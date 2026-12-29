@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { calculateBonusComparison, BonusInput, getBonusScenarios } from '@/lib/bonusCalculator';
+import BonusCalculator from '@/components/BonusCalculator/BonusCalculator';
+import { DEFAULT_BONUS_STATE, DEFAULT_SHARED_STATE } from '@/lib/snapshotTypes';
+import { toolHref } from '@/lib/toolPages';
 
 const NOW = new Date(2026, 11, 25); // ghim ngày: cặp 2026/2027
 
 let n = 0;
 const eq = (a: number, b: number, msg: string) => { assert.ok(Math.abs(a - b) < 0.01, `${msg}: ${a} vs ${b}`); n++; };
+const ok = (v: unknown, msg: string) => { assert.ok(v, msg); n++; };
 const base: BonusInput = { monthlySalary: 30e6, thirteenthMonthSalary: 30e6, tetBonus: 0, otherBonuses: 0, dependents: 0, region: 1, hasInsurance: true };
 const run = (extra: Partial<BonusInput> = {}) => {
   const r = calculateBonusComparison({ ...base, ...extra }, NOW);
@@ -77,5 +83,28 @@ eq(run({ dependents: 1 }).y26.finalTax, 1_500_000, 'B7 1 NPT: TNTT năm 61,8tr -
 eq(run({ tetBonus: NaN }).y26.totalBonus, 30e6, 'B7 NaN -> 0');
 const zero = run({ thirteenthMonthSalary: 0 });
 eq(zero.r.maxSavings, 0, 'không thưởng'); eq(zero.y26.effectiveTaxRate, 0, 'không chia 0');
+
+// B8: money back on the tab: ca B1, kịch bản T1/2027 (identity: netBonus = total - finalTax)
+eq(b1.y27.totalBonus - b1.y27.withholdingTax, 25_865_000, 'B8 bonus received in the payday month');
+eq(b1.y27.withholdingTax - b1.y27.finalTax, 1_135_000, 'B8 refunded or offset at settlement');
+eq(b1.y27.totalBonus - b1.y27.finalTax, b1.y27.netBonus, 'B8 netBonus unchanged');
+
+// Render: the two new lines and the settlement link (client component, static markup)
+const page = (grossIncome: number, bonus: Record<string, number>) => renderToStaticMarkup(React.createElement(BonusCalculator, {
+  sharedState: { ...DEFAULT_SHARED_STATE, grossIncome },
+  onStateChange: () => {},
+  tabState: { ...DEFAULT_BONUS_STATE, ...bonus },
+  onTabStateChange: () => {},
+})).replace(/\u00a0/g, ' ');
+const shown = page(30e6, { thirteenthMonthSalary: 30e6 });
+ok(shown.includes('25.865.000') && shown.includes('1.135.000'), 'B8 page shows 25.865.000 and 1.135.000');
+ok(shown.includes('Thưởng về tài khoản tháng nhận') && shown.includes('Được hoàn hoặc bù trừ khi quyết toán'), 'B8 page labels');
+ok(shown.includes(`href="${toolHref('settlement-check')}"`) && shown.includes('Ai phải tự quyết toán để được hoàn?'), 'B8 settlement link');
+// Nothing received, nothing refunded: the refund line is hidden (gap 0), the payday line is shown
+const flat = page(0, { thirteenthMonthSalary: 5e6 });
+ok(!flat.includes('Được hoàn hoặc bù trừ') && !flat.includes('Nộp thêm khi quyết toán'), 'B8 zero gap hides the refund line');
+ok(flat.includes('Thưởng về tài khoản tháng nhận'), 'B8 payday line still shown');
+// No bonus: no scenario block, no new lines
+ok(!page(30e6, {}).includes('Thưởng về tài khoản'), 'B8 hidden without a bonus');
 
 console.log(`bonus golden OK: ${n} asserts`);

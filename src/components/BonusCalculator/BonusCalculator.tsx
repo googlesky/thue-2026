@@ -10,6 +10,7 @@ import { SharedTaxState } from '@/lib/taxCalculator';
 import { BonusTabState } from '@/lib/snapshotTypes';
 import { MAX_MONTHLY_INCOME, parseCurrencyInput } from '@/utils/inputSanitizers';
 import Tooltip from '@/components/ui/Tooltip';
+import { toolHref } from '@/lib/toolPages';
 
 interface BonusCalculatorProps {
   sharedState: SharedTaxState;
@@ -26,6 +27,9 @@ const parseMoney = (raw: string) => parseCurrencyInput(raw, { max: MAX_MONTHLY_I
 
 const formatPercent = (value: number) =>
   `${value.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+
+// Tạm khấu trừ thừa so với thuế thật: > 0 được hoàn, < 0 phải nộp thêm
+const settlementGap = (s: BonusScenarioResult) => Math.round(s.withholdingTax - s.finalTax);
 
 function ScenarioCard({
   result,
@@ -78,9 +82,23 @@ function ScenarioCard({
           <span className="text-primary-500">{formatMoney(result.withholdingTax)} đ</span>
         </div>
         <div className="flex justify-between gap-2 text-sm">
+          <span className="text-primary-400">Thưởng về tài khoản tháng nhận:</span>
+          <span className="whitespace-nowrap text-primary-600">{formatMoney(result.totalBonus - result.withholdingTax)} đ</span>
+        </div>
+        <div className="flex justify-between gap-2 text-sm">
           <span className="text-primary-400">Thuế sau quyết toán:</span>
           <span className="font-medium text-seal">{formatMoney(result.finalTax)} đ</span>
         </div>
+        {settlementGap(result) !== 0 && (
+          <div className="flex justify-between gap-2 text-sm">
+            <span className={settlementGap(result) > 0 ? 'text-rise' : 'text-seal'}>
+              {settlementGap(result) > 0 ? 'Được hoàn hoặc bù trừ khi quyết toán:' : 'Nộp thêm khi quyết toán:'}
+            </span>
+            <span className={`whitespace-nowrap font-medium ${settlementGap(result) > 0 ? 'text-rise' : 'text-seal'}`}>
+              {formatMoney(Math.abs(settlementGap(result)))} đ
+            </span>
+          </div>
+        )}
         <div className="flex justify-between text-sm">
           <span className="text-primary-400">Thưởng thực nhận:</span>
           <span className="font-semibold text-rise">{formatMoney(result.netBonus)} đ</span>
@@ -421,6 +439,14 @@ export default function BonusCalculator({
                   ))}
                 </tr>
                 <tr className="border-b border-line">
+                  <td className="py-2 px-3 text-primary-500">Thưởng về tài khoản tháng nhận</td>
+                  {result.scenarios.map((s) => (
+                    <td key={s.scenario.id} className="text-right py-2 px-3 text-primary-600">
+                      {formatMoney(s.totalBonus - s.withholdingTax)} đ
+                    </td>
+                  ))}
+                </tr>
+                <tr className="border-b border-line">
                   <td className="py-2 px-3 text-primary-500">Thuế sau quyết toán năm</td>
                   {result.scenarios.map((s) => (
                     <td key={s.scenario.id} className="text-right py-2 px-3 font-medium text-seal">
@@ -428,6 +454,21 @@ export default function BonusCalculator({
                     </td>
                   ))}
                 </tr>
+                {result.scenarios.some((s) => settlementGap(s) !== 0) && (
+                  <tr className="border-b border-line">
+                    <td className="py-2 px-3 text-primary-500">Hoàn hoặc nộp thêm khi quyết toán</td>
+                    {result.scenarios.map((s) => (
+                      <td
+                        key={s.scenario.id}
+                        className={`text-right py-2 px-3 font-medium ${settlementGap(s) > 0 ? 'text-rise' : settlementGap(s) < 0 ? 'text-seal' : 'text-primary-400'}`}
+                      >
+                        {settlementGap(s) === 0
+                          ? '0 đ'
+                          : `${settlementGap(s) > 0 ? 'Hoàn' : 'Nộp thêm'} ${formatMoney(Math.abs(settlementGap(s)))} đ`}
+                      </td>
+                    ))}
+                  </tr>
+                )}
                 <tr className="border-b border-line bg-primary-50">
                   <td className="py-2 px-3 text-primary-700 font-medium">Thưởng thực nhận</td>
                   {result.scenarios.map((s) => (
@@ -447,6 +488,12 @@ export default function BonusCalculator({
               </tbody>
             </table>
           </div>
+          <a
+            href={toolHref('settlement-check')}
+            className="mt-3 inline-flex min-h-[44px] items-center text-sm font-medium text-primary-600 underline underline-offset-2 hover:text-primary-800"
+          >
+            Ai phải tự quyết toán để được hoàn?
+          </a>
         </div>
       )}
 

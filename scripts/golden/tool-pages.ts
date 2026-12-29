@@ -9,19 +9,19 @@ import sitemap from '@/app/sitemap';
 const tabs = TAB_GROUPS.flatMap((g) => g.tabs.map((t) => t.id));
 const unique = (values: string[], what: string) => assert.equal(new Set(values).size, values.length, `${what} must be unique`);
 
-// Table: 48 tools, pinned slugs, unique titles and H1
-assert.equal(tabs.length, 48);
+// Table: 51 tools, pinned slugs, unique titles and H1
+assert.equal(tabs.length, 51);
 assert.deepEqual(Object.keys(TOOL_META).sort(), [...tabs].sort());
 const metas = tabs.map((t) => TOOL_META[t]);
 assert.deepEqual(metas.map((m) => m.slug).filter(Boolean).sort(), (
-  'bao-cao-thue-tncn bao-hiem-xa-hoi bieu-thue-tncn chi-phi-tuyen-dung freelancer-hay-nhan-vien giam-tru-vo-chong ' +
+  'ai-phai-quyet-toan-thue bang-luong-nhieu-nguoi bao-cao-thue-tncn bao-hiem-xa-hoi bieu-thue-tncn chi-phi-tuyen-dung freelancer-hay-nhan-vien giam-tru-vo-chong ' +
   'han-nop-thue hiep-dinh-thue ke-hoach-luong-12-thang khau-tru-thue-tai-nguon le-phi-truoc-ba lich-nop-thue ' +
   'lich-su-luat-thue luong-gross-net luong-huu luong-tang-ca luong-toi-thieu-vung phieu-luong quyet-toan-thue-tncn ' +
   'so-sanh-hinh-thuc-kinh-doanh so-sanh-offer-luong so-sanh-thue-theo-nam thay-doi-thue-2027 thu-nhap-mien-thue ' +
   'thu-nhap-nhieu-nguon thue-ban-nha-dat thue-bao-ve-moi-truong thue-cho-thue-nha thue-chung-khoan ' +
   'thue-dat-phi-nong-nghiep thue-esop thue-gtgt thue-ho-kinh-doanh thue-nguoi-nuoc-ngoai thue-nhap-khau ' +
   'thue-ten-mien-bien-so-carbon thue-thu-nhap-khac thue-thuong-tet thue-tien-ma-hoa thue-tieu-thu-dac-biet thue-tndn ' +
-  'thue-vang-mieng thue-youtube-tiktok tien-cham-nop-thue tong-hop-thu-nhap-nam tro-cap-thoi-viec vay-mua-nha'
+  'thue-vang-mieng thue-youtube-tiktok tien-cham-nop-thue tong-hop-thu-nhap-nam tro-cap-that-nghiep tro-cap-thoi-viec vay-mua-nha'
 ).split(' '));
 assert.equal(TOOL_META.calculator.slug, '');
 for (const m of metas) {
@@ -90,7 +90,7 @@ assert.equal(decodeSnapshot(old.encoded!)!.sharedState.grossIncome, 45_000_000);
 
 // Sitemap
 const urls = sitemap().map((e) => e.url);
-assert.equal(urls.length, 49);
+assert.equal(urls.length, 52);
 unique(urls, 'sitemap url');
 assert.ok(urls.every((u) => u.startsWith('https://thue.1devops.io/') && u.endsWith('/')));
 for (const tab of tabs) assert.ok(urls.includes(`https://thue.1devops.io${toolPath(tab)}`), tab);

@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { CalculatorSnapshot } from '@/lib/snapshotTypes';
+import { UNSAVED_TABS } from '@/lib/tabCatalog';
 import ShareSection from './ShareSection';
 import NamedSavesSection from './NamedSavesSection';
 import ImportExportSection from './ImportExportSection';
@@ -91,6 +92,11 @@ export default function SaveSharePanel({ snapshot, onLoadSnapshot, onClose }: Sa
 
         {/* Tab content */}
         <div className="flex-1 overflow-y-auto">
+          {activeTab !== 'importexport' && UNSAVED_TABS.has(snapshot.activeTab) && (
+            <p className="mx-4 mt-4 rounded-lg border border-line bg-paper px-3 py-2 text-sm text-primary-600">
+              Với công cụ này, link và bản lưu chỉ mở đúng trang, không kèm số bạn đã nhập. Muốn gửi kết quả, hãy chụp màn hình.
+            </p>
+          )}
           {activeTab === 'share' && <ShareSection snapshot={snapshot} />}
           {activeTab === 'saves' && (
             <NamedSavesSection

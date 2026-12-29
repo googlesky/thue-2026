@@ -508,4 +508,36 @@ export const TOOL_CONTENT: Record<TabType, ToolContent> = {
         a: 'Hồ sơ theo Thông tư 89/2026/TT-BTC Điều 76, gồm mẫu 01/HTQT, nộp cùng hồ sơ khai thuế lần đầu.' },
     ],
   },
+  // src: NĐ 253/2026/NĐ-CP Điều 51; NĐ 252/2026/NĐ-CP Điều 10.5, 32.2.a
+  'settlement-check': {
+    lede: 'Trả lời vài câu về nơi làm việc và thu nhập trong năm để biết bạn phải tự quyết toán, được ủy quyền cho công ty hay không phải làm, kèm hạn nộp.',
+    faq: [
+      { q: 'Đổi việc giữa năm thì có được ủy quyền quyết toán thuế không?',
+        a: 'Không, nếu cả hai nơi đều ký hợp đồng lao động từ 3 tháng trở lên: bạn có hai nguồn lương nên phải tự quyết toán khi còn thiếu thuế hoặc muốn hoàn thuế. Ngoại lệ: chuyển nơi làm do công ty cũ sáp nhập, hợp nhất, chia, tách, đổi loại hình hoặc hai nơi cùng một hệ thống.' },
+      { q: 'Thu nhập vãng lai đã khấu trừ 10% thì có phải quyết toán không?',
+        a: 'Không bắt buộc với phần đó, nếu bình quân cả năm không quá 15 triệu đồng mỗi tháng và đã bị khấu trừ 10%. Phần lương ở công ty chính vẫn được ủy quyền. Muốn hoàn lại khoản 10% thì phải tự quyết toán, gộp mọi nguồn.' },
+      { q: 'Nộp thừa thuế mà không quyết toán thì có sao không?',
+        a: 'Không sao: người có số thuế phải nộp nhỏ hơn số đã nộp và không đề nghị hoàn hoặc bù trừ thì không phải quyết toán. Nhưng số nộp thừa chỉ được hoàn khi bạn nộp hồ sơ quyết toán.' },
+    ],
+  },
+  // src: engine golden; NĐ 399/2026/NĐ-CP (lương tối thiểu vùng 2027)
+  'payroll-batch': {
+    lede: 'Dán cột lương gộp và số người phụ thuộc từ Excel để ra bảo hiểm, thuế, thực nhận và chi phí công ty của từng người. Danh sách không rời khỏi máy bạn.',
+    faq: [
+      { q: 'Bảng lương tháng 01/2027 khác tháng 12/2026 ở đâu?',
+        a: 'Lương tối thiểu vùng tăng, vùng I từ 5.310.000 lên 5.700.000 đồng, nên trần đóng bảo hiểm thất nghiệp vùng I tăng từ 106,2 lên 114 triệu đồng. Biểu thuế, giảm trừ gia cảnh và tỷ lệ đóng 10,5% của người lao động giữ nguyên.' },
+      { q: 'Danh sách lương dán vào trang có bị lưu hay gửi đi đâu không?',
+        a: 'Không. Phép tính chạy ngay trong trình duyệt của bạn; danh sách không gửi lên máy chủ và mất khi đóng trang. Muốn giữ kết quả thì sao chép hoặc tải tệp CSV về máy.' },
+    ],
+  },
+  // src: Luật Việc làm 74/2025/QH15 Điều 38, 39; NĐ 399/2026/NĐ-CP
+  'unemployment-benefit': {
+    lede: 'Nghỉ việc thì nhận trợ cấp thất nghiệp bao nhiêu, trong mấy tháng? Nhập lương đóng bảo hiểm bình quân 6 tháng cuối, số tháng đã đóng và vùng lương.',
+    faq: [
+      { q: 'Trợ cấp thất nghiệp tối đa năm 2027 là bao nhiêu một tháng?',
+        a: 'Bằng 5 lần lương tối thiểu vùng của tháng cuối cùng đóng bảo hiểm thất nghiệp. Tháng cuối đóng từ 01/2027: vùng I 28,5 triệu, vùng II 25,4 triệu, vùng III 22,25 triệu, vùng IV 20,2 triệu đồng.' },
+      { q: 'Đóng bảo hiểm thất nghiệp bao lâu thì được hưởng mấy tháng trợ cấp?',
+        a: 'Đóng đủ 12 đến 36 tháng được 3 tháng trợ cấp. Sau đó cứ đủ thêm 12 tháng đóng được thêm 1 tháng, tối đa 12 tháng. Mỗi tháng nhận 60% lương đóng bảo hiểm thất nghiệp bình quân của 6 tháng cuối, không quá mức trần.' },
+    ],
+  },
 };

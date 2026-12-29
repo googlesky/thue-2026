@@ -51,7 +51,10 @@ export type TabType =
   | 'land-tax'
   | 'import-tax'
   | 'environment-tax'
-  | 'tax-changes';
+  | 'tax-changes'
+  | 'settlement-check'
+  | 'payroll-batch'
+  | 'unemployment-benefit';
 
 export interface TabItem {
   id: TabType;
@@ -104,8 +107,8 @@ const TAB_DESCRIPTIONS: Record<TabType, string> = {
   'crypto-tax': 'Bitcoin, Ethereum, NFT',
   'gold-tax': 'Vàng miếng 0,1% (chưa áp dụng thu)',
   'special-income': 'Tên miền .vn, carbon, biển số xe',
-  'tax-deadline': 'Quản lý deadline nộp thuế',
-  'income-summary': 'Dashboard thu nhập năm',
+  'tax-deadline': 'Ghi và nhắc hạn nộp thuế',
+  'income-summary': 'Mọi khoản thu trong năm',
   'region-compare': 'So sánh NET 4 vùng',
   'monthly-planner': 'Kế hoạch lương 12 tháng',
   'mua-nha': 'Trả góp, phí, khả năng vay',
@@ -116,7 +119,17 @@ const TAB_DESCRIPTIONS: Record<TabType, string> = {
   'import-tax': 'Hàng nhập, mua qua sàn',
   'environment-tax': 'Xăng dầu, than, túi ni lông',
   'tax-changes': 'Mọi sắc thuế, trước và sau',
+  'settlement-check': 'Tự làm, ủy quyền hay không cần',
+  'payroll-batch': 'Dán từ Excel, tính cả danh sách',
+  'unemployment-benefit': 'Mỗi tháng bao nhiêu, mấy tháng',
 };
+
+/** Tools whose inputs live in the component only: share links and saves open the tool, not the numbers */
+export const UNSAVED_TABS: ReadonlySet<string> = new Set<TabType>([
+  'securities', 'rental', 'household-business', 'content-creator', 'crypto-tax', 'gold-tax', 'special-income', 'real-estate',
+  'exemption-checker', 'tax-deadline', 'corporate-tax', 'excise-tax', 'registration-fee', 'land-tax', 'import-tax',
+  'environment-tax', 'settlement-check', 'payroll-batch', 'unemployment-benefit',
+]);
 
 export const TAB_GROUPS: TabGroup[] = [
   {
@@ -128,6 +141,8 @@ export const TAB_GROUPS: TabGroup[] = [
       { id: 'gross-net', label: 'GROSS ⇄ NET', description: TAB_DESCRIPTIONS['gross-net'] },
       { id: 'overtime', label: 'Lương tăng ca', description: TAB_DESCRIPTIONS.overtime },
       { id: 'annual-settlement', label: 'Quyết toán thuế', description: TAB_DESCRIPTIONS['annual-settlement'] },
+      { id: 'settlement-check', label: 'Ai phải quyết toán', description: TAB_DESCRIPTIONS['settlement-check'] },
+      { id: 'payroll-batch', label: 'Bảng lương nhiều người', description: TAB_DESCRIPTIONS['payroll-batch'] },
       { id: 'bonus-calculator', label: 'Thưởng Tết', description: TAB_DESCRIPTIONS['bonus-calculator'] },
       { id: 'esop-calculator', label: 'ESOP', description: TAB_DESCRIPTIONS['esop-calculator'] },
       { id: 'foreigner-tax', label: 'Người nước ngoài', description: TAB_DESCRIPTIONS['foreigner-tax'] },
@@ -144,6 +159,7 @@ export const TAB_GROUPS: TabGroup[] = [
       { id: 'real-estate', label: 'Chuyển nhượng BĐS', description: TAB_DESCRIPTIONS['real-estate'] },
       { id: 'pension', label: 'Dự tính lương hưu', description: TAB_DESCRIPTIONS.pension },
       { id: 'severance', label: 'Trợ cấp thôi việc', description: TAB_DESCRIPTIONS.severance },
+      { id: 'unemployment-benefit', label: 'Trợ cấp thất nghiệp', description: TAB_DESCRIPTIONS['unemployment-benefit'] },
       { id: 'monthly-planner', label: 'Kế hoạch 12 tháng', description: TAB_DESCRIPTIONS['monthly-planner'] },
       { id: 'mua-nha', label: 'Vay mua nhà', description: TAB_DESCRIPTIONS['mua-nha'] },
     ],

@@ -1,4 +1,4 @@
-// Copy of the 48 tool pages: shape, length, uniqueness and date-neutral wording.
+// Copy of the 51 tool pages: shape, length, uniqueness and date-neutral wording.
 import assert from 'node:assert/strict';
 import { TOOL_CONTENT } from '@/lib/toolPageContent';
 import { TAB_GROUPS } from '@/lib/tabCatalog';
@@ -6,9 +6,10 @@ import { TAB_GROUPS } from '@/lib/tabCatalog';
 const ids = TAB_GROUPS.flatMap((g) => g.tabs.map((t) => t.id));
 const entries = Object.entries(TOOL_CONTENT);
 assert.deepEqual(Object.keys(TOOL_CONTENT).sort(), [...ids].sort(), 'one entry per tab, none extra');
-assert.equal(entries.length, 48);
+assert.equal(entries.length, 51);
 
 const THREE = new Set([
+  'settlement-check',
   'calculator', 'gross-net', 'annual-settlement', 'household-business',
   'tax-changes', 'salary-compare', 'excise-tax', 'environment-tax',
 ]);
@@ -32,5 +33,5 @@ for (const [id, { lede, faq }] of entries) {
     assert.doesNotMatch(`${q} ${a}`, BANNED, id);
   }
 }
-assert.equal(questions.size, 104);
+assert.equal(questions.size, 111);
 console.log(`tool-content: ${entries.length} pages, ${questions.size} questions`);

@@ -58,8 +58,8 @@ const page = renderToStaticMarkup(
 );
 const hrefs = new Set([...page.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/\/$/, '')));
 const tools = TAB_GROUPS.flatMap((g) => g.tabs.map((t) => toolPath(t.id).replace(/\/$/, '')));
-assert.equal(new Set(tools).size, 48);
-assert.deepEqual(tools.filter((t) => !hrefs.has(t)), [], 'all 48 tool links are in the HTML');
+assert.equal(new Set(tools).size, 51);
+assert.deepEqual(tools.filter((t) => !hrefs.has(t)), [], 'all 51 tool links are in the HTML');
 assert.ok(![...hrefs].some((h) => h.includes('/tinh-thue#')), 'no hash links left');
 assert.equal((page.match(/data-role=/g) ?? []).length, 4, 'four role entries');
 assert.equal((page.match(/data-highlight=/g) ?? []).length, 6, 'six before/after figures');

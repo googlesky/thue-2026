@@ -212,10 +212,17 @@ export function ShortcutHint({
  * "Press ? for shortcuts" hint
  */
 export function ShortcutHelpHint() {
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
 
-  // Hide after 10 seconds
+  // Shown once per browser, for 10 seconds: it covers the page corner and every tool is its own page
   useEffect(() => {
+    try {
+      if (localStorage.getItem('shortcut-hint-seen')) return;
+      localStorage.setItem('shortcut-hint-seen', '1');
+    } catch {
+      return;
+    }
+    setIsVisible(true);
     const timer = setTimeout(() => {
       setIsVisible(false);
     }, 10000);

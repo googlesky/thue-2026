@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { CalculatorSnapshot } from '@/lib/snapshotTypes';
 import { generateShareURL, copyToClipboard } from '@/lib/snapshotCodec';
+import { UNSAVED_TABS } from '@/lib/tabCatalog';
 import QRCodeModal from './QRCodeModal';
 
 interface ShareSectionProps {
@@ -34,7 +35,7 @@ export default function ShareSection({ snapshot }: ShareSectionProps) {
         const grossIncome = snapshot.sharedState?.grossIncome ?? snapshot.state?.grossIncome ?? 0;
         await navigator.share({
           title: 'Tính thuế, bảo hiểm và lương',
-          text: `Tính thuế với thu nhập ${new Intl.NumberFormat('vi-VN').format(grossIncome)} VND`,
+          text: UNSAVED_TABS.has(snapshot.activeTab) ? undefined : `Tính thuế với thu nhập ${new Intl.NumberFormat('vi-VN').format(grossIncome)} VND`,
           url: shareURL,
         });
       } catch {
@@ -130,9 +131,11 @@ export default function ShareSection({ snapshot }: ShareSectionProps) {
       </div>
 
       {/* Info text */}
-      <p className="text-xs text-primary-400">
-        Quét mã QR hoặc chia sẻ link này để người khác xem kết quả tính thuế của bạn.
-      </p>
+      {!UNSAVED_TABS.has(snapshot.activeTab) && (
+        <p className="text-xs text-primary-400">
+          Quét mã QR hoặc chia sẻ link này để người khác xem kết quả tính thuế của bạn.
+        </p>
+      )}
 
       {/* QR Modal */}
       {showQRModal && (

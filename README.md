@@ -62,8 +62,11 @@
 | **GROSS ⇄ NET** | Quy đổi lương 2 chiều với thuật toán binary search |
 | **Lương tăng ca** | Tính OT theo ngày thường (150%), cuối tuần (200%), lễ (300%) |
 | **Quyết toán thuế** | Tổng hợp thu nhập cả năm, tính thuế phải nộp hoặc hoàn |
+| **Ai phải quyết toán** | Vài câu hỏi để biết phải tự quyết toán, được ủy quyền hay không cần, kèm căn cứ và hạn nộp |
+| **Bảng lương nhiều người** | Dán danh sách từ Excel, ra bảo hiểm, thuế, thực nhận, chi phí công ty từng người |
 | **Thưởng Tết** | Tạm khấu trừ tháng nhận thưởng và thuế sau quyết toán năm |
 | **ESOP Calculator** | Thuế khi bán cổ phiếu ESOP/thưởng theo NĐ 253/2026 (khấu trừ 10%, quyết toán, 0,1% chuyển nhượng) |
+| **Trợ cấp thất nghiệp** | Mức hưởng mỗi tháng, số tháng, mức trần theo vùng |
 | **Dự tính lương hưu** | Ước tính lương hưu dựa trên số năm đóng BHXH |
 
 ### Công cụ mới 2026
@@ -112,7 +115,7 @@
 
 ### Tính năng kỹ thuật
 
-- **Mỗi công cụ một trang** - 48 địa chỉ riêng (`/tinh-thue/<tên>/`), link cũ dạng `/tinh-thue#<tab>` vẫn mở đúng
+- **Mỗi công cụ một trang** - 51 địa chỉ riêng (`/tinh-thue/<tên>/`), link cũ dạng `/tinh-thue#<tab>` vẫn mở đúng
 - **Chia sẻ URL** - Lưu và chia sẻ kết quả với LZ compression
 - **QR Code** - Tạo mã QR để scan trên mobile
 - **Xuất PDF** - Tạo báo cáo PDF chuyên nghiệp
@@ -280,7 +283,7 @@ src/
 │   ├── page.tsx                # Trang chủ
 │   ├── tinh-thue/
 │   │   ├── page.tsx            # Tính thuế TNCN từ lương
-│   │   └── [tool]/page.tsx     # 47 công cụ còn lại, mỗi công cụ một địa chỉ
+│   │   └── [tool]/page.tsx     # 50 công cụ còn lại, mỗi công cụ một địa chỉ
 │   ├── robots.ts               # Robots.txt
 │   └── sitemap.ts              # Sitemap.xml
 ├── components/

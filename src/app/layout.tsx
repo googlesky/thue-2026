@@ -29,7 +29,7 @@ const plexMono = IBM_Plex_Mono({
 
 const title = `${SITE_NAME}, ví bạn đổi bao nhiêu? Tính thuế, lương, bảo hiểm`;
 const description =
-  'Tính ra tiền phần thay đổi của năm 2027: lương thực nhận, xăng, GTGT 8% lên 10%, bia, nước ngọt, thuốc lá. Kèm 48 công cụ thuế và lương. Miễn phí.';
+  'Tính ra tiền phần thay đổi của năm 2027: lương thực nhận, xăng, GTGT 8% lên 10%, bia, nước ngọt, thuốc lá. Kèm 51 công cụ thuế và lương. Miễn phí.';
 
 export const metadata: Metadata = {
   // Basic metadata

@@ -504,6 +504,12 @@ export function LatePaymentCalculator({ tabState, onTabStateChange }: LatePaymen
             Khai sai dẫn đến thiếu thuế: phạt 20% số thuế khai thiếu; trốn thuế: phạt 1–3 lần số thuế trốn
             (Luật Quản lý thuế 108/2025 Điều 44).
           </p>
+          <p>
+            Đã ngừng kinh doanh nhưng chưa đóng mã số thuế, hoặc không còn ở địa chỉ đăng ký, tính đến hết 23/10/2026:
+            nợ lệ phí môn bài được xóa; tiền chậm nộp thuế được xóa nếu đã nộp đủ thuế gốc, tiền phạt và hồ sơ khôi phục hoặc đóng
+            mã số thuế. Tiền chậm nộp không được xóa nếu vẫn phát sinh kinh doanh, có hành vi trốn thuế, gian lận thuế, dùng hóa đơn không hợp pháp,
+            hoặc là chi nhánh, văn phòng đại diện của doanh nghiệp còn hoạt động. Thực hiện đến hết 30/6/2028 (NQ 63/2026/QH16).
+          </p>
         </div>
       </div>
     </div>
