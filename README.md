@@ -85,7 +85,7 @@
 | **Lệ phí trước bạ** | Nhà đất, ô tô, xe máy, tàu thuyền | Ô tô điện 0% kéo dài đến hết 2030 |
 | **Đất phi nông nghiệp** | Đất ở lũy tiến theo hạn mức, chung cư, đất kinh doanh | Đất bỏ hoang 0,2% từ 01/07/2027; bảng giá đất mới từ 2028 |
 | **Thuế nhập khẩu** | Chuỗi nhập khẩu, tiêu thụ đặc biệt, môi trường, GTGT | Hàng mua qua sàn: miễn đơn đến 1 triệu, tối đa 48 triệu/năm từ 01/03/2027 |
-| **Bảo vệ môi trường** | Xăng dầu, than, túi ni lông | Xăng từ 0 đ về 4.000 đ/lít |
+| **Bảo vệ môi trường** | Xăng dầu, than, túi ni lông | Xăng từ 0 đ về 4.000 đ/lít theo luật, chờ nghị quyết |
 | **GTGT** | Khấu trừ, trực tiếp trên doanh thu | Hết giảm 8%, về 10% |
 
 ### Công cụ so sánh
@@ -179,7 +179,7 @@
 | 01/01/2027 | GTGT hàng hóa, dịch vụ đang được giảm | 8% | **10%** |
 | 01/01/2027 | Doanh thu được chọn nộp theo tỷ lệ % (hộ kinh doanh, doanh nghiệp) | 3 tỷ/năm | **10 tỷ/năm** (Luật 33/2026/QH16) |
 | 01/01/2027 | Bia, rượu từ 20 độ | 65% | **70%** (Luật 66/2025/QH15) |
-| 01/01/2027 | Thuế bảo vệ môi trường xăng | 0 đ | **4.000 đ/lít** |
+| 01/01/2027 | Thuế bảo vệ môi trường xăng | 0 đ | **4.000 đ/lít** theo luật, chờ nghị quyết (Bộ Tài chính đề nghị giữ 0 đ đến hết 31/3/2027) |
 | 01/02/2027 | BHXH phía công ty | 17,5% | **17,3%** đến hết 31/12/2027 (NĐ 424/2026/NĐ-CP) |
 | 01/03/2027 | Miễn thuế nhập khẩu hàng mua qua sàn | Đơn đến 1 triệu | **Thêm trần 48 triệu/năm** (NĐ 417/2026/NĐ-CP) |
 | 01/01/2028 | Giảm 30% thuế thu nhập hộ kinh doanh, doanh nghiệp nhỏ | Đang giảm | **Hết giảm** |

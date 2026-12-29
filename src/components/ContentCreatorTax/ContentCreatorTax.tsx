@@ -16,6 +16,7 @@ import {
   formatRate,
   formatTy,
   getPercentageMethodMaxRevenue,
+  isIncomeMethodForced,
   getTaxMethodLabel,
   getDirectVatRate,
   getDefaultBusinessYear,
@@ -114,8 +115,8 @@ export default function ContentCreatorTax({
 
   const shownTab = result ? activeTab : 'input';
   const threshold = getRevenueThreshold(year);
-  // Trên 3 tỷ: kỳ 2026 (và từ 10 tỷ ở mọi kỳ) phải tính theo lợi nhuận nên cần chi phí cho cả bảng so sánh
-  const needsExpenses = year >= 2026 && totalIncome > getPercentageMethodMaxRevenue(2026);
+  // Above 10 tỷ the 2027+ columns use the income method, so expenses are needed
+  const needsExpenses = year >= 2026 && isIncomeMethodForced(2027, totalIncome);
   const yearly = COMPARE_YEARS.map((y) => ({ year: y, tax: calculateContentCreatorTax({ ...calculatorInput, year: y }) }));
   const forcedYears = yearly.filter((r) => !r.tax.isExempt && r.tax.method === 'income').map((r) => r.year);
 
@@ -315,7 +316,7 @@ export default function ContentCreatorTax({
               {needsExpenses && (
                 <div className="mt-4 border-t border-gray-200 pt-4">
                   <label className="text-sm text-gray-700">
-                    Chi phí có hóa đơn cả năm (VND): doanh thu trên {formatTy(getPercentageMethodMaxRevenue(2026))} (kỳ 2026) hoặc {formatTy(getPercentageMethodMaxRevenue(2027))} (từ 2027) bắt buộc phương pháp thu nhập
+                    Chi phí có hóa đơn cả năm (VND): cần khi doanh thu trên {formatTy(getPercentageMethodMaxRevenue(2027))} (từ 2027, bắt buộc phương pháp thu nhập)
                   </label>
                   <input
                     type="text"

@@ -40,6 +40,7 @@ export function RegistrationFee() {
       sources={[
         'Nghị định 10/2022/NĐ-CP, sửa đổi bởi Nghị định 175/2025/NĐ-CP.',
         'Ô tô điện: Nghị định 51/2025/NĐ-CP (đến 28/02/2027), Nghị định 202/2026/NĐ-CP (01/3/2027 – hết 31/12/2030).',
+        'Giảm cho người có định danh điện tử mức 2 đến hết 28/02/2027: Thông tư 117/2026/TT-BTC (chưa trừ vào số trên).',
       ]}
       form={
         <>

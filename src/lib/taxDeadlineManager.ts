@@ -80,7 +80,7 @@ export const DEADLINE_CONFIGS: Record<DeadlineType, DeadlineConfig> = {
   },
   household_quarterly: {
     name: 'Khai thuế hộ kinh doanh (doanh thu > 1 tỷ)',
-    description: 'Hộ, cá nhân kinh doanh doanh thu trên 1 tỷ đồng/năm khai quý (trên 50 tỷ khai tháng); từ 1 tỷ trở xuống chỉ thông báo doanh thu trước 31/01 năm sau',
+    description: 'Hộ, cá nhân kinh doanh doanh thu trên 1 tỷ đồng/năm khai quý (trên 50 tỷ khai tháng); từ 1 tỷ trở xuống chỉ thông báo doanh thu chậm nhất ngày 31/01 năm sau',
     legalBasis: 'NĐ 68/2026/NĐ-CP Điều 8 (ngưỡng 1 tỷ theo NĐ 141/2026/NĐ-CP)',
     penalty: `tiền chậm nộp 0,03%/ngày; ${LATE_FILING}`,
   },
@@ -98,7 +98,7 @@ export const DEADLINE_CONFIGS: Record<DeadlineType, DeadlineConfig> = {
   },
   dependent_registration: {
     name: 'Đăng ký người phụ thuộc',
-    description: 'Đăng ký người phụ thuộc để được giảm trừ gia cảnh cho chính năm tính thuế',
+    description: 'Đăng ký người phụ thuộc trước ngày 31/12 để được giảm trừ gia cảnh cho chính năm tính thuế',
     legalBasis: 'TT 87/2026/TT-BTC',
     penalty: 'không được giảm trừ nếu không đăng ký',
   },
@@ -196,7 +196,7 @@ export function generateStandardDeadlines(
   if (includePersonal) {
     deadlines.push(
       make('pit_annual', `${year - 1}`, `Quyết toán thuế TNCN năm ${year - 1} (cá nhân tự quyết toán)`, annualDeadline(year - 1, 'individual')),
-      make('dependent_registration', `${year}`, `Đăng ký người phụ thuộc năm ${year}`, new Date(year, 11, 31)),
+      make('dependent_registration', `${year}`, `Đăng ký người phụ thuộc năm ${year}`, new Date(year, 11, 30)),
       make('rental_quarterly', `${year}-H1`, `Khai thuế cho thuê tài sản 6 tháng đầu ${year}`, toWorkingDay(new Date(year, 6, 31))),
       make('rental_quarterly', `${year}-H2`, `Khai thuế cho thuê tài sản 6 tháng cuối ${year} (hoặc cả năm)`, toWorkingDay(new Date(year + 1, 0, 31))),
     );

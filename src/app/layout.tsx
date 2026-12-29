@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import pkg from '../../package.json';
 import { Be_Vietnam_Pro, IBM_Plex_Mono } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
@@ -169,7 +170,7 @@ const jsonLd = {
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Any',
   browserRequirements: 'Requires JavaScript. Modern browser recommended.',
-  softwareVersion: '2.0',
+  softwareVersion: pkg.version,
   datePublished: '2025-12-01',
   dateModified: new Date().toISOString(),
   offers: {
@@ -283,7 +284,7 @@ export default function RootLayout({
                   name: 'Từ 01/01/2027 thuế và bảo hiểm thay đổi gì?',
                   acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Biểu thuế lương 5 bậc và giảm trừ gia cảnh giữ nguyên. Lương tối thiểu vùng I tăng từ 5,31 lên 5,7 triệu đồng, kéo trần đóng bảo hiểm thất nghiệp từ 106,2 lên 114 triệu đồng/tháng. GTGT đang giảm còn 8% trở lại 10%; thuế tiêu thụ đặc biệt bia, rượu mạnh từ 65% lên 70%; thuế bảo vệ môi trường xăng từ 0 lên 4.000 đồng/lít. Hộ kinh doanh, doanh nghiệp có doanh thu đến 10 tỷ đồng/năm được chọn nộp thuế thu nhập theo tỷ lệ % doanh thu và tiếp tục được giảm 30% thuế thu nhập trong kỳ 2027.',
+                    text: 'Biểu thuế lương 5 bậc và giảm trừ gia cảnh giữ nguyên. Lương tối thiểu vùng I tăng từ 5,31 lên 5,7 triệu đồng, kéo trần đóng bảo hiểm thất nghiệp từ 106,2 lên 114 triệu đồng/tháng. GTGT đang giảm còn 8% trở lại 10%; thuế tiêu thụ đặc biệt bia, rượu mạnh từ 65% lên 70%; xăng dầu chịu lại GTGT 10%; thuế bảo vệ môi trường xăng theo luật trở lại 4.000 đồng/lít, trừ khi có nghị quyết kéo dài mức giảm (Bộ Tài chính đã đề nghị giữ 0 đồng đến hết 31/3/2027). Hộ kinh doanh, doanh nghiệp có doanh thu đến 10 tỷ đồng/năm được chọn nộp thuế thu nhập theo tỷ lệ % doanh thu và tiếp tục được giảm 30% thuế thu nhập trong kỳ 2027.',
                   },
                 },
                 {

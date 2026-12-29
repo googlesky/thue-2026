@@ -3,7 +3,7 @@
  *
  * Căn cứ pháp lý:
  * - Luật Thuế TTĐB 66/2025/QH15 Điều 8, sửa đổi bởi Luật 09/2026/QH16 Điều 4
- * - Xăng 0% từ 01/11/2026 đến hết 31/3/2027: Nghị quyết 45/2026/NQ-CP (nguồn thứ cấp)
+ * - Xăng 0% từ 01/11/2026 đến hết 31/3/2027: Nghị quyết 45/2026/NQ-CP Điều 1, Điều 2.1
  *
  * Công thức: TTĐB = giá tính thuế (chưa TTĐB, chưa GTGT, chưa BVMT) × thuế suất + số lượng × mức tuyệt đối.
  */

@@ -36,4 +36,15 @@ eq(run({ asset: 'gun', value: 10e6 }).fee, 200_000, 'súng');
 eq(run({ asset: 'house-land', value: NaN }).fee, 0, 'giá trị NaN');
 eq(run({ asset: 'car-9-seats', value: -1 }).fee, 0, 'giá trị âm');
 
+// e-ID discount (TT 117/2026): note only, the fee does not change; last day 28/02/2027
+for (const [asset, firstTime] of [['house-land', true], ['car-9-seats', false], ['motorbike', false]] as const) {
+  const at = (date: Date) => calculateRegistrationFee({ asset, value: 1e9, firstTime, date });
+  const last = at(new Date(2027, 1, 28, 23)), after = at(new Date(2027, 2, 1));
+  eq([last.note.includes('117/2026'), after.note.includes('117/2026')], [true, false], `${asset}: note ends after 28/02/2027`);
+  eq(last.fee, after.fee, `${asset}: same fee`);
+}
+const eidNote = (input: Partial<Parameters<typeof calculateRegistrationFee>[0]>) =>
+  calculateRegistrationFee({ asset: 'motorbike', value: 1e8, firstTime: false, date: new Date(2026, 11, 29), ...input }).note.includes('117/2026');
+eq([eidNote({}), eidNote({ firstTime: true }), eidNote({ asset: 'house-land', familyTransfer: true }), eidNote({ date: new Date(2026, 7, 14) })], [true, false, false, false], 'e-ID note scope');
+
 console.log(`registration-fee: ${n} ca đạt`);

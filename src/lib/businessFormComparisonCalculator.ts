@@ -23,6 +23,7 @@ import {
   BusinessCategory,
   BUSINESS_CATEGORY_LABELS,
   TaxMethod,
+  getPercentageMethodMaxRevenue,
 } from './householdBusinessTaxCalculator';
 import { calculateFreelancerTax, getSelfHealthInsuranceAnnual } from './freelancerCalculator';
 
@@ -230,7 +231,8 @@ function calculateHouseholdTax(
   const lines = [{ category: businessCategory, revenue: annualRevenue, expenses }];
   const percentage = calculateBusinessLinesTax(lines, year, 'khoan');
   const income = calculateBusinessLinesTax(lines, year, 'income');
-  const best = percentage.pit <= income.pit ? percentage : income;
+  // Tool assumption: a household above the limit was in that bracket from the start of the year, so it uses the income method
+  const best = annualRevenue > getPercentageMethodMaxRevenue(year) ? income : percentage.pit <= income.pit ? percentage : income;
   const totalTax = best.pit + best.vat;
   const isExempt = !best.isAboveThreshold;
 

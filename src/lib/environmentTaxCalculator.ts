@@ -4,6 +4,7 @@
  * Căn cứ pháp lý:
  * - Nghị quyết 579/2018/UBTVQH14 (biểu mức thuế, áp dụng lại từ 01/01/2027)
  * - Nghị quyết 109/2025/UBTVQH15, Nghị quyết 43/2026/NQ-CP (mức giảm đến hết 31/12/2026)
+ * - Nghị quyết 19/2026/QH16 Điều 1, 2 (zero rate, extended to 31/12/2026 by NQ 43/2026/NQ-CP Điều 2)
  * Xăng pha etanol chỉ tính thuế trên phần xăng gốc hóa thạch.
  */
 
@@ -43,8 +44,9 @@ export const ENVIRONMENT_ITEMS: EnvironmentItem[] = [
 export const ENVIRONMENT_RATE_RESTORE_DATE = new Date(2027, 0, 1);
 
 export const ENVIRONMENT_TAX_DRAFT_NOTE =
-  'Dự thảo nghị quyết (Bộ Tài chính, 12/2026) đưa ra hai phương án: kéo dài mức 0 đồng cho xăng dầu đến 31/3/2027, ' +
-  'hoặc thu xăng 1.000 đồng/lít, dầu 0 đồng. Chưa ban hành tính đến 24/12/2026 nên không đưa vào phép tính.';
+  'Dự thảo nghị quyết của Chính phủ (Bộ Tài chính lấy ý kiến tháng 12/2026) có hai phương án cho giai đoạn 01/01 đến 31/3/2027: giữ mức 0 đồng với xăng, dầu (phương án Bộ Tài chính chọn), hoặc thu xăng 1.000 đồng/lít, dầu 0 đồng. Cả hai đều thu lại GTGT 10%. Số trên trang tính theo mức luật, chỉ đúng khi không có nghị quyết kéo dài; hãy đối chiếu văn bản mới nhất.';
+// Last day of the period the draft resolution covers
+export const ENVIRONMENT_TAX_DRAFT_UNTIL = new Date(2027, 2, 31);
 
 // ===== HÀM =====
 

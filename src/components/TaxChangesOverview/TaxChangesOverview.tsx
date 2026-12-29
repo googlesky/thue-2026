@@ -2,7 +2,8 @@
 
 // Tab "Nay ⇄ 2027": mọi sắc thuế, nay và sắp tới, lấy từ sổ thay đổi lawChanges.ts
 import { useState } from 'react';
-import LawStatus from '@/components/LawStatus';
+import LawStatus, { LawPending } from '@/components/LawStatus';
+import { useToday } from '@/hooks/useToday';
 import { Sources } from '@/components/OtherTaxes/fields';
 import {
   LAW_CHANGES,
@@ -10,6 +11,7 @@ import {
   LAW_DRAFTS,
   LAW_UNCHANGED_2027,
   formatViDate,
+  parseLocalDate,
   type LawChangeItem,
   type LawChangeTax,
 } from '@/lib/lawChanges';
@@ -25,6 +27,10 @@ const NO_CALCULATOR = [
   'Lệ phí môn bài: đã bỏ từ 01/01/2026.',
 ];
 
+/** False once the day after item.until has started; true before mount (static export) */
+const stillOpen = (item: LawChangeItem, today: Date | null) =>
+  !today || !item.until || new Date(today.getFullYear(), today.getMonth(), today.getDate()) <= parseLocalDate(item.until);
+
 function ChangeRow({ item }: { item: LawChangeItem }) {
   return (
     <li className={`${columns} px-4 sm:px-6 py-4 text-sm break-words`}>
@@ -37,6 +43,7 @@ function ChangeRow({ item }: { item: LawChangeItem }) {
       </p>
       <p className="font-data text-[13px] font-semibold text-primary-700">
         <span className={mobileLabel}>Sau:</span> {item.after}
+        <LawPending item={item} />
       </p>
       <div>
         <p className="text-xs text-primary-500">
@@ -76,8 +83,9 @@ function FilterButton({ pressed, onClick, children }: { pressed: boolean; onClic
 export default function TaxChangesOverview() {
   const [tax, setTax] = useState<LawChangeTax | 'all'>('all');
   const [showPast, setShowPast] = useState(false);
+  const today = useToday();
 
-  const period = LAW_CHANGES.filter((g) => showPast || g.effective >= UPCOMING_FROM);
+  const period = LAW_CHANGES.filter((g) => showPast || g.effective >= UPCOMING_FROM || (g.until ?? '') >= UPCOMING_FROM);
   const taxes = (Object.keys(LAW_CHANGE_TAX_LABELS) as LawChangeTax[]).filter(
     (key) => key === tax || period.some((g) => g.items.some((i) => i.tax === key))
   );
@@ -139,7 +147,7 @@ export default function TaxChangesOverview() {
             <span className="stamp stamp-flat">Dự thảo</span>
           </div>
           <ul className="space-y-3">
-            {LAW_DRAFTS.map((d) => (
+            {LAW_DRAFTS.filter((d) => stillOpen(d, today)).map((d) => (
               <li key={d.label} className="text-sm text-primary-500">
                 <span className="font-semibold text-primary-700">{d.label}:</span> {d.before}{' '}
                 <span aria-hidden>→</span> {d.after}. {d.affects}.

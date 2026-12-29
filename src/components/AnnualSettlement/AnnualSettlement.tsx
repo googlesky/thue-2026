@@ -1042,7 +1042,7 @@ export default function AnnualSettlement({
                       {result.isSmallDifference && (
                         <p className="mt-2 text-xs text-gray-600">
                           {result.settlementType === "pay"
-                            ? "Từ 50.000đ trở xuống: được miễn, không phải nộp (NĐ 252/2026/NĐ-CP Điều 32.2.a)."
+                            ? "Từ 50.000đ trở xuống: được miễn số thuế nộp thêm, nhưng vẫn phải nộp hồ sơ quyết toán để cơ quan thuế xác định miễn (NĐ 252/2026/NĐ-CP Điều 32.2.a, Điều 11)."
                             : "Từ 50.000đ trở xuống: không hoàn, được bù trừ vào kỳ sau (NĐ 252/2026/NĐ-CP Điều 29.4.a)."}
                         </p>
                       )}

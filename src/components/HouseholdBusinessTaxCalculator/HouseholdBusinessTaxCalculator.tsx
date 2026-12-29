@@ -20,6 +20,7 @@ import {
   getBusinessPitReductionRate,
   INCOME_TAX_BRACKETS_2026,
   getPercentageMethodMaxRevenue,
+  isIncomeMethodForced,
   getTaxMethodLabel,
   getTaxMethodDescription,
   BusinessCategory,
@@ -75,9 +76,10 @@ export function HouseholdBusinessTaxCalculator() {
   const threshold = getRevenueThreshold(year);
   const monthlyThreshold = getMonthlyThreshold(year);
   const isAboveThreshold = result.summary.totalAnnualRevenue > threshold;
-  // Phương pháp thực tế áp dụng (DT vượt mức được chọn tỷ lệ: bắt buộc phương pháp thu nhập)
+  // Phương pháp thực tế áp dụng (từ 2027, DT trên 10 tỷ: bắt buộc phương pháp thu nhập)
   const effectiveMethod = result.summary.taxMethod;
-  const percentageLocked = year >= 2026 && result.summary.totalAnnualRevenue > getPercentageMethodMaxRevenue(year);
+  const percentageLocked = isIncomeMethodForced(year, result.summary.totalAnnualRevenue);
+  const keptPercentage2026 = year === 2026 && result.summary.totalAnnualRevenue > getPercentageMethodMaxRevenue(2026);
   const isPercentage = year >= 2026 && effectiveMethod === 'khoan';
   const pitRates = year >= 2026 ? PIT_RATES : PIT_RATES_2025;
   const threshold2026 = formatTy(getRevenueThreshold(2026));
@@ -165,6 +167,11 @@ export function HouseholdBusinessTaxCalculator() {
             {percentageLocked && (
               <div className="text-orange-800 mt-1 font-medium">
                 Tổng doanh thu trên {maxPercentage}: bắt buộc phương pháp thu nhập (NĐ 68/2026 Điều 4.5).
+              </div>
+            )}
+            {keptPercentage2026 && (
+              <div className="text-orange-800 mt-1 font-medium">
+                Doanh thu năm 2026 trên {maxPercentage}: nếu đã chọn tỷ lệ % từ đầu năm, bạn được giữ tỷ lệ % đến hết năm 2026 (Công văn 9929/CT-QLNT ngày 24/12/2026). Nếu ngay từ đầu năm bạn đã thuộc diện doanh thu trên {maxPercentage} (không được chọn tỷ lệ %), hãy chọn phương pháp thu nhập.
               </div>
             )}
           </div>
@@ -725,6 +732,10 @@ export function HouseholdBusinessTaxCalculator() {
         missingExpenseYears={missingExpenseYears}
         note={`Năm 2025 là thuế khoán trên toàn bộ doanh thu.${
           forcedYears.length ? ` Năm ${forcedYears.join(', ')}: doanh thu vượt mức được chọn tỷ lệ % nên tính theo phương pháp thu nhập.` : ''
+        }${
+          taxMethod === 'khoan' && result.summary.totalAnnualRevenue > getPercentageMethodMaxRevenue(2026)
+            ? ' Cột 2026 tính theo tỷ lệ %: chỉ đúng nếu đã chọn tỷ lệ % từ đầu năm 2026.'
+            : ''
         }`}
       />
 
@@ -743,13 +754,13 @@ export function HouseholdBusinessTaxCalculator() {
           <li className="flex items-start gap-2">
             <span className="text-blue-500 mt-0.5">•</span>
             <span>
-              <strong>Tỷ lệ % trên doanh thu:</strong> TNCN = (Doanh thu − {threshold2026}) × tỷ lệ ngành; chỉ được chọn khi doanh thu năm không quá {maxPercentage}. Không cần chứng từ chi phí.
+              <strong>Tỷ lệ % trên doanh thu:</strong> TNCN = (Doanh thu − {threshold2026}) × tỷ lệ ngành; chỉ được chọn khi doanh thu năm không quá {maxPercentage}{year === 2026 && ' (đã chọn từ đầu năm 2026 thì giữ đến hết năm dù thực tế vượt)'}. Không cần chứng từ chi phí.
             </span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-blue-500 mt-0.5">•</span>
             <span>
-              <strong>Phương pháp thu nhập:</strong> TNCN = (Doanh thu − Chi phí) × {INCOME_TAX_BRACKETS_2026.map((b) => formatRate(b.rate)).join('/')}; bắt buộc khi doanh thu năm trên {maxPercentage}; áp dụng ổn định 2 năm liên tục (NĐ 68/2026 Điều 4.5.d).
+              <strong>Phương pháp thu nhập:</strong> TNCN = (Doanh thu − Chi phí) × {INCOME_TAX_BRACKETS_2026.map((b) => formatRate(b.rate)).join('/')}; bắt buộc {year === 2026 ? `với hộ thuộc diện doanh thu trên ${maxPercentage} ngay từ đầu năm` : `khi doanh thu năm trên ${maxPercentage}`}; áp dụng ổn định 2 năm liên tục (NĐ 68/2026 Điều 4.5.d).
             </span>
           </li>
           <li className="flex items-start gap-2">

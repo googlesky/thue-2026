@@ -80,7 +80,7 @@ export const INCOME_CATEGORIES: IncomeCategoryConfig[] = [
     color: '#F59E0B', // amber
     taxMethod: 'business',
     defaultTaxRate: 0.05,
-    description: 'Cho thuê nhà, đất, xe, thiết bị: 5% phần doanh thu năm vượt 1 tỷ (tính chung ngưỡng với kinh doanh); kỳ 2026, 2027 giảm 30% số thuế. Cho thuê xe, thiết bị trên 3 tỷ (từ 2027: 10 tỷ) phải tính theo lợi nhuận ở tab Hộ kinh doanh',
+    description: 'Cho thuê nhà, đất, xe, thiết bị: 5% phần doanh thu năm vượt 1 tỷ (tính chung ngưỡng với kinh doanh); kỳ 2026, 2027 giảm 30% số thuế. Cho thuê xe, thiết bị trên 3 tỷ: kỳ 2026 giữ tỷ lệ % nếu đã chọn từ đầu năm; từ 2027 trên 10 tỷ phải tính theo lợi nhuận ở tab Hộ kinh doanh',
   },
   {
     id: 'investment',

@@ -26,11 +26,18 @@ eq(run(2026, [['youtube', flat(100e6)], ['shopee', flat(50e6)]], true).totalWith
 const c3 = run(2026, [['tiktok', spreadAnnual(1e9)]]);
 eq([c3.isExempt, c3.totalTaxDue, c3.quarters.map(q => q.tax)], [true, 0, [0, 0, 0, 0]], 'C3 ngưỡng');
 
-// C4: > 3 tỷ: YouTube 4,8 tỷ, chi phí 1,2 tỷ -> PP thu nhập (4,8 - 1,2) x 17% = 612tr, giảm 30% -> 428,4tr; GTGT 4% = 192tr
-// Quý: lũy kế 1,2 tỷ -> 48tr + 0,9 tỷ x 17% x 70% = 48tr + 107,1tr = 155,1tr; mỗi quý 155,1tr
+// C4: 2026, YouTube 4,8 tỷ stays on the percentage method (CV 9929): (4,8 - 1) tỷ x 5% = 190tr, 30% cut -> 133tr; VAT 4% = 192tr
+// Cumulative: 1,2 tỷ -> 48tr + 7tr = 55tr; 2,4 tỷ -> 96 + 49 = 145tr; 3,6 tỷ -> 144 + 91 = 235tr; 4,8 tỷ -> 325tr
 const c4 = run(2026, [['youtube', flat(400e6)]], false, 1.2e9);
-eq([c4.method, c4.pitAmount, c4.vatAmount], ['income', 428_400_000, 192_000_000], 'C4 bắt buộc PP thu nhập');
-eq(c4.quarters.map(q => q.tax), [155.1e6, 155.1e6, 155.1e6, 155.1e6], 'C4 tạm nộp theo quý');
+eq([c4.method, c4.pitAmount, c4.vatAmount], ['khoan', 133_000_000, 192_000_000], 'C4 2026 above 3 tỷ keeps percentage');
+eq(c4.quarters.map(q => q.tax), [55e6, 90e6, 90e6, 90e6], 'C4 quarterly');
+eq(c4.recommendations.find(r => r.id === 'percentage-2026')?.description.includes('9929'), true, 'C4 condition note');
+
+// C4b: 2026, 12 tỷ stays on percentage but loses the 30% cut for the year, so early quarters must not get it either
+// Cumulative VAT 4% + PIT (DT - 1 tỷ) x 5%: 220tr, 490tr, 760tr, 1.030tr
+const c4b = run(2026, [['youtube', flat(1e9)]]);
+eq([c4b.method, c4b.pitReduction, c4b.totalTaxDue], ['khoan', 0, 1030e6], 'C4b no cut above 10 tỷ');
+eq(c4b.quarters.map(q => q.tax), [220e6, 270e6, 270e6, 270e6], 'C4b quarters use the full-year reduction rate');
 
 // C5: 2025: ngưỡng 100tr, 2% + 5% trên toàn bộ doanh thu
 const c5 = run(2025, [['youtube', spreadAnnual(200e6)]]);
@@ -72,12 +79,15 @@ eq(run(2028, [['youtube', flat(125e6)]]).pitAmount, 25e6, 'C13 2028');
 // Phương pháp thu nhập: không quý nào âm vì làm tròn, tổng bốn quý bằng cả năm
 let seed = 7;
 const rnd = (max: number) => (seed = (seed * 48271) % 2147483647) % max;
+let forced = 0;
 for (let i = 0; i < 3000; i++) {
-  const months = Array.from({ length: 12 }, (_, m) => (rnd(3) && m < 9 ? rnd(900_000_000) : 0));
-  const r = run(2026, [['youtube', months], ['shopee', months.map((x) => Math.floor(x / 3))]], true, rnd(2_000_000_000));
+  const months = Array.from({ length: 12 }, (_, m) => (rnd(3) && m < 9 ? rnd(3_000_000_000) : 0));
+  const r = run(2027, [['youtube', months], ['shopee', months.map((x) => Math.floor(x / 3))]], true, rnd(6_000_000_000));
+  if (r.method === 'income') forced++;
   assert.ok(r.quarters.every((q) => q.tax >= 0), `quý âm ở ca ${i}: ${r.quarters.map((q) => q.tax)}`);
   assert.equal(r.quarters.reduce((s, q) => s + q.tax, 0), r.totalTaxDue, `tổng quý ca ${i}`);
 }
+eq(forced > 500, true, `income method is actually exercised: ${forced}`);
 n++;
 
 console.log(`BUS contentCreator OK: ${n} assertions`);

@@ -7,7 +7,7 @@
  */
 
 import { daysBetween, toWorkingDay } from '@/lib/taxDeadlines';
-import { LAW_CHANGES, formatViDate, type LawChangeGroup } from '@/lib/lawChanges';
+import { LAW_CHANGES, formatChange, formatViDate, type LawChangeGroup } from '@/lib/lawChanges';
 
 export type DeadlineCategory = 'settlement' | 'declaration' | 'payment' | 'registration' | 'special';
 export type DeadlinePriority = 'critical' | 'important' | 'normal';
@@ -79,7 +79,7 @@ const QUARTER_DECLARATION =
 // Sự kiện từ sổ thay đổi luật: tối đa 5 mục trong mô tả
 function lawEvent({ effective, items }: LawChangeGroup): TaxDeadline {
   const [year, month, day] = effective.split('-').map(Number);
-  const changes = items.slice(0, 5).map((i) => `${i.label}: ${i.before} → ${i.after}`);
+  const changes = items.slice(0, 5).map(formatChange);
   if (items.length > 5) changes.push(`và ${items.length - 5} thay đổi khác`);
   return {
     id: `law-${effective}`,
@@ -158,8 +158,8 @@ export const TAX_DEADLINES: TaxDeadline[] = [
   {
     id: 'dependent-registration-next-year',
     title: 'Hạn đăng ký người phụ thuộc của năm tính thuế',
-    description: 'Đăng ký người phụ thuộc chậm nhất ngày 31/12 để được tính giảm trừ gia cảnh cho chính năm tính thuế đó. Người phụ thuộc có thu nhập bình quân tháng không quá 3 triệu đồng (TT 87/2026/TT-BTC).',
-    date: { month: 12, day: 31 },
+    description: 'Đăng ký người phụ thuộc kèm hồ sơ chứng minh trước ngày 31/12 để được tính giảm trừ gia cảnh cho chính năm tính thuế đó (NĐ 253/2026/NĐ-CP Điều 48.2.a). Người phụ thuộc có thu nhập bình quân tháng không quá 3 triệu đồng (TT 87/2026/TT-BTC).',
+    date: { month: 12, day: 30 },
     category: 'registration',
     priority: 'important',
     applicableTo: 'employee',
@@ -212,7 +212,7 @@ export const TAX_DEADLINES: TaxDeadline[] = [
   {
     id: 'household-revenue-notice',
     title: 'Hạn thông báo doanh thu hộ kinh doanh năm trước',
-    description: 'Hộ, cá nhân kinh doanh doanh thu năm từ 1 tỷ đồng trở xuống (không nộp thuế GTGT, TNCN) thông báo doanh thu thực tế phát sinh trong năm chậm nhất ngày 31/01 năm sau (NĐ 68/2026/NĐ-CP Điều 8.1).',
+    description: 'Hộ, cá nhân kinh doanh doanh thu năm từ 1 tỷ đồng trở xuống (không nộp thuế GTGT, TNCN) thông báo doanh thu thực tế phát sinh trong năm chậm nhất ngày 31/01 năm sau (NĐ 68/2026/NĐ-CP Điều 8.1.a). Hạn theo nghị định là 31/01. Năm nào ngày này rơi vào ngày nghỉ thì nên gửi trước ngày 31/01, không chờ ngày làm việc kế tiếp. Hộ mới ra kinh doanh trong 6 tháng đầu năm còn phải thông báo doanh thu đến 30/6 chậm nhất ngày 31/7 (Điều 9.1).',
     date: { month: 1, day: 31 },
     category: 'declaration',
     priority: 'important',

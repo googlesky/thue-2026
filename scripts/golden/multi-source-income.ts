@@ -53,7 +53,7 @@ const mix = run([{ type: 'freelance', isBusiness: true, amount: 1.2e9, frequency
 eq(mix.sourceResults.map(r => r.taxAmount), [15_400_000, 0], 'C5 trừ 1 tỷ vào cho thuê 5% trước, còn 100tr trừ KD 2% → 1,1 tỷ×2%×70%');
 // Trên 10 tỷ không giảm: (12 − 1) tỷ × 5% = 550tr; trên 3 tỷ có note bắt buộc phương pháp thu nhập
 eq(run([{ type: 'rental', amount: 12e9, frequency: 'yearly' }]).totalTax, 550_000_000, 'C5 trên 10 tỷ không giảm');
-ok(run([{ type: 'freelance', isBusiness: true, amount: 5e9, frequency: 'yearly' }]).sourceResults[0].notes.some((x) => x.includes('trên 3 tỷ')), 'C5 note 3 tỷ 2026');
+ok(run([{ type: 'freelance', isBusiness: true, amount: 5e9, frequency: 'yearly' }]).sourceResults[0].notes.some((x) => x.includes('trên 3 tỷ') && x.includes('9929')), 'C5 note 3 tỷ 2026');
 eq(calculateBusinessTaxable([{ revenue: 600e6, rate: 0.015 }, { revenue: 700e6, rate: 0.05 }], 2026), [300e6, 0], 'ưu tiên trừ thuế suất cao');
 
 // C6: thù lao không ĐKKD = tiền công. 500tr: (500 − 186)/12 = 26.166.666,67 → 500k + 1.616.666,67 → ×12
@@ -141,6 +141,6 @@ ok(run([{ type: 'freelance', isBusiness: true, amount: 11e9, frequency: 'yearly'
   .sourceResults[0].notes.some((x) => x.includes('trên 50 tỷ là 20%')), 'ghi chú vượt mức nêu 20%');
 // Cho thuê luôn 5%, không cộng vào mức 3 tỷ được chọn tỷ lệ %
 ok(!run([{ type: 'freelance', isBusiness: true, amount: 2e9, frequency: 'yearly' }, { type: 'rental', amount: 2e9, frequency: 'yearly' }], { taxYear: 2026 })
-  .sourceResults.some((r) => r.notes.some((x) => x.includes('bắt buộc tính theo thu nhập'))), '2 tỷ dịch vụ + 2 tỷ cho thuê: không cảnh báo');
+  .sourceResults[0].notes.some((x) => x.includes('trên 3 tỷ')), '2 tỷ dịch vụ + 2 tỷ cho thuê: không cảnh báo');
 
 console.log(`multisource: ${n} assert OK`);

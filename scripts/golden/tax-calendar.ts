@@ -48,7 +48,7 @@ const feb1 = idsOn(2027, 2, 1);
 assert.ok(['quarterly-pit-q4', 'household-revenue-notice', 'rental-annual'].every(id => feb1.includes(id)), `01/02/2027: ${feb1}`); n++;
 const may4 = idsOn(2026, 5, 4);
 assert.ok(may4.includes('annual-settlement') && may4.includes('quarterly-pit-q1'), `04/5/2026: ${may4}`); n++;
-assert.ok(idsOn(2026, 12, 31).includes('dependent-registration-next-year'), 'NPT 31/12 không dời'); n++;
+assert.ok(idsOn(2026, 12, 30).includes('dependent-registration-next-year'), 'NPT 31/12 không dời'); n++;
 assert.ok(idsOn(2026, 7, 1).includes('new-law-2026') && !idsOn(2027, 7, 1).includes('new-law-2026'), 'sự kiện chỉ năm 2026'); n++;
 eq(idsOn(2026, 2, 20).includes('monthly-vat-pit-20'), false, '20/02/2026 Tết không có mốc');
 assert.ok(idsOn(2026, 2, 23).includes('monthly-vat-pit-20'), '→ 23/02/2026'); n++;

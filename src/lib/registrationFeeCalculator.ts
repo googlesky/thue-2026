@@ -5,6 +5,7 @@
  * - Nghị định 10/2022/NĐ-CP, sửa đổi bởi Nghị định 175/2025/NĐ-CP
  * - Ô tô điện chạy pin lần đầu 0%: Nghị định 51/2025/NĐ-CP (đến 28/02/2027),
  *   Nghị định 202/2026/NĐ-CP (01/3/2027 – hết 31/12/2030)
+ * - E-ID level 2 discount (15/8/2026 – 28/02/2027): Thông tư 117/2026/TT-BTC (note only)
  * - Miễn khi nhà, đất thừa kế, tặng cho trong gia đình: Nghị định 10/2022/NĐ-CP Điều 10.10
  */
 
@@ -40,6 +41,12 @@ export const REGISTRATION_ASSET_LABELS: Record<RegistrationAsset, string> = {
 export const CAR_RATE_RANGE = { min: 0.1, max: 0.15 } as const; // HĐND cấp tỉnh quyết định
 export const REGISTRATION_FEE_CAP = 500_000_000; // một tài sản, một lần
 export const EV_FREE_END_EXCLUSIVE = new Date(2031, 0, 1);
+
+// Conditional e-ID discount (TT 117/2026/TT-BTC): shown as a note only, never applied to the fee
+const EID_DISCOUNT_START = new Date(2026, 7, 15);
+const EID_DISCOUNT_END_EXCLUSIVE = new Date(2027, 2, 1);
+const EID_DISCOUNT_NOTE =
+  'Đến hết 28/02/2027, người có định danh điện tử mức 2 khai và nộp lệ phí trước bạ bằng phương thức điện tử được giảm 10% (nhà, đất nhận chuyển nhượng), 50% (ô tô đến 9 chỗ từ lần 2), 100% (xe máy từ lần 2); mỗi loại một lần trong năm, tối đa 12.650.000 đ (TT 117/2026/TT-BTC).';
 
 const UNCAPPED: RegistrationAsset[] = ['car-9-seats', 'ev-9-seats', 'yacht', 'aircraft'];
 
@@ -111,6 +118,13 @@ export function calculateRegistrationFee({
     rate = 0.02;
   } else {
     rate = 0.01; // tàu thuyền, du thuyền, tàu bay
+  }
+
+  const discountable = asset === 'house-land'
+    ? !familyTransfer
+    : !firstTime && (asset === 'car-9-seats' || asset === 'ev-9-seats' || asset === 'motorbike');
+  if (discountable && date >= EID_DISCOUNT_START && date < EID_DISCOUNT_END_EXCLUSIVE) {
+    note = note ? `${note} ${EID_DISCOUNT_NOTE}` : EID_DISCOUNT_NOTE;
   }
 
   const amount = Number.isFinite(value) && value > 0 ? value : 0;

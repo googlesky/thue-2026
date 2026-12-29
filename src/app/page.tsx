@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import HeroCompare from '@/components/HeroCompare';
-import LawStatus from '@/components/LawStatus';
+import LawStatus, { LawPending } from '@/components/LawStatus';
 import { TAB_GROUPS } from '@/lib/tabCatalog';
 import { LAW_CHANGES, formatViDate, type LawChangeGroup } from '@/lib/lawChanges';
 
@@ -32,7 +32,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Số liệu ở đây lấy từ đâu?',
-    a: 'Công thức bám theo văn bản pháp luật: Luật 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16), Nghị định 253/2026/NĐ-CP, Thông tư 87/2026/TT-BTC, Nghị quyết 110/2025/UBTVQH15, Nghị định 141/2026/NĐ-CP, Nghị định 161/2026/NĐ-CP, Nghị định 293/2025/NĐ-CP. Phần từ 2027 theo Luật 33/2026/QH16, Luật 66/2025/QH15, Nghị quyết 43/2026/QH16, Nghị định 398/2026, 399/2026, 417/2026 và 424/2026/NĐ-CP. Riêng mức 0% thuế tiêu thụ đặc biệt của xăng (Nghị quyết 45/2026/NQ-CP) lấy theo báo chí. Mỗi mốc hiệu lực được tính đúng theo ngày.',
+    a: 'Công thức bám theo văn bản pháp luật: Luật 109/2025/QH15 (sửa đổi bởi Luật 09/2026/QH16), Nghị định 253/2026/NĐ-CP, Thông tư 87/2026/TT-BTC, Nghị quyết 110/2025/UBTVQH15, Nghị định 141/2026/NĐ-CP, Nghị định 161/2026/NĐ-CP, Nghị định 293/2025/NĐ-CP. Phần từ 2027 theo Luật 33/2026/QH16, Luật 66/2025/QH15, Nghị quyết 43/2026/QH16, Nghị định 398/2026, 399/2026, 417/2026 và 424/2026/NĐ-CP. Thuế xăng dầu theo Nghị quyết 579/2018/UBTVQH14 và Nghị quyết 45/2026/NQ-CP; mức từ 01/01/2027 còn chờ nghị quyết của Chính phủ. Mỗi mốc hiệu lực được tính đúng theo ngày.',
   },
   {
     q: 'Tôi cần khai gì để dùng công cụ?',
@@ -69,6 +69,7 @@ function LawCard({ group }: { group: LawChangeGroup }) {
                 ) : (
                   item.label
                 )}
+                <LawPending item={item} />
               </p>
               <p className="font-data text-[13px] text-primary-600">
                 <span className="text-primary-400 line-through decoration-seal/40">

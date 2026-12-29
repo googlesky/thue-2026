@@ -14,7 +14,7 @@
  * Quy định chính (từ 2026):
  * - Tổng doanh thu năm ≤ 1 tỷ: không nộp TNCN, GTGT; thông báo doanh thu chậm nhất 31/01 năm sau
  * - Trên 1 tỷ: GTGT 5% (4% đến hết 2026) trên toàn bộ doanh thu; TNCN = (DT − 1 tỷ) × 5% (nội dung số, quảng cáo số)
- *   hoặc 2% (hoa hồng tiếp thị liên kết); trên 3 tỷ (từ 2027: trên 10 tỷ) bắt buộc phương pháp thu nhập (DT − CP) × 17%/20%
+ *   hoặc 2% (hoa hồng tiếp thị liên kết); kỳ 2026 giữ tỷ lệ % kể cả khi thực tế vượt 3 tỷ (CV 9929/CT-QLNT); từ 2027 trên 10 tỷ bắt buộc phương pháp thu nhập (DT − CP) × 17%/20%
  * - Nghĩa vụ phát sinh từ quý doanh thu lũy kế vượt 1 tỷ
  * - Khoản bị khấu trừ 10% theo chế độ tiền công (chưa đăng ký kinh doanh) không trừ vào thuế kinh doanh
  * Năm 2025: ngưỡng 100 triệu, GTGT 5% + TNCN 2% trên toàn bộ doanh thu (quy định cũ)
@@ -68,7 +68,7 @@ export interface ContentCreatorInput {
   year: number;
   platforms: PlatformIncome[];
   isRegisteredBusiness: boolean; // Đã đăng ký kinh doanh/đăng ký thuế: không bị khấu trừ 10% tiền công
-  annualExpenses?: number;       // Chi phí có hóa đơn (phương pháp thu nhập, bắt buộc khi DT > 3 tỷ; từ 2027 > 10 tỷ)
+  annualExpenses?: number;       // Chi phí có hóa đơn (phương pháp thu nhập, bắt buộc từ 2027 khi DT > 10 tỷ)
 }
 
 export interface QuarterSummary {
@@ -145,6 +145,15 @@ function generateRecommendations(
     });
   }
 
+  if (input.year === 2026 && r.totalIncome > getPercentageMethodMaxRevenue(2026)) {
+    recs.push({
+      id: 'percentage-2026',
+      type: 'warning',
+      title: `Doanh thu năm 2026 trên ${formatTy(getPercentageMethodMaxRevenue(2026))}`,
+      description: 'Số thuế trên tính theo tỷ lệ %, đúng nếu bạn đã theo tỷ lệ % từ đầu năm 2026 (Công văn 9929/CT-QLNT ngày 24/12/2026; NĐ 68/2026 Điều 4.5.d). Nếu ngay từ đầu năm bạn đã thuộc diện doanh thu trên 3 tỷ thì phải tính theo phương pháp thu nhập: dùng tab Hộ kinh doanh và chọn phương pháp thu nhập.',
+    });
+  }
+
   if (hasForeignIncome && is2026) {
     recs.push({
       id: 'foreign-platform',
@@ -217,7 +226,9 @@ export function calculateContentCreatorTax(input: ContentCreatorInput): ContentC
       return vat + pit - Math.round(pit * getBusinessPitReductionRate(input.year, totalIncome));
     }
     const t = calculateBusinessLinesTax(linesFor(revenues), input.year, 'khoan');
-    return t.pit + t.vat;
+    // The 30% cut depends on full-year revenue, not on the cumulative part
+    const cut = Math.round(t.pitBeforeReduction * getBusinessPitReductionRate(input.year, totalIncome));
+    return t.vat + t.pitBeforeReduction - cut;
   };
 
   const totalTaxDue = annual.pit + annual.vat;

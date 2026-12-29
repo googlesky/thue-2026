@@ -15,9 +15,9 @@
  * Từ kỳ tính thuế 2026 (bỏ thuế khoán từ 01/01/2026):
  * - Tổng doanh thu năm ≤ 1 tỷ: không nộp TNCN, GTGT; thông báo doanh thu (Mẫu 01/TKN-CNKD) chậm nhất 31/01 năm sau.
  * - Trên 1 tỷ: GTGT = toàn bộ doanh thu × tỷ lệ ngành; TNCN theo
- *   + phương pháp thu nhập (bắt buộc khi DT > 3 tỷ; từ 2027 khi DT > 10 tỷ): (DT − chi phí) × 15%/17%/20%
+ *   + phương pháp thu nhập (kỳ 2026: bắt buộc với hộ thuộc diện trên 3 tỷ ngay từ đầu năm; từ 2027 khi DT > 10 tỷ): (DT − chi phí) × 15%/17%/20%
  *     theo mốc 3 tỷ, 50 tỷ (không đổi năm 2027)
- *   + phương pháp tỷ lệ (chỉ được chọn khi 1 tỷ < DT ≤ 3 tỷ; từ 2027 ≤ 10 tỷ): (DT − 1 tỷ) × tỷ lệ ngành
+ *   + phương pháp tỷ lệ (chọn khi 1 tỷ < DT ≤ 3 tỷ, giữ hết năm 2026 dù thực tế vượt 3 tỷ; từ 2027 ≤ 10 tỷ): (DT − 1 tỷ) × tỷ lệ ngành
  * Năm 2025: ngưỡng 100 triệu, thuế khoán trên toàn bộ doanh thu (chỉ dùng để so sánh).
  */
 
@@ -103,7 +103,7 @@ export interface HouseholdBusinessTaxResult {
     threshold: number;
     thresholdUsed: number; // Tổng ngưỡng đã trừ (tối đa bằng ngưỡng)
     year: number;
-    taxMethod: TaxMethod; // Phương pháp thực tế áp dụng (vượt mức được chọn tỷ lệ thì luôn là 'income')
+    taxMethod: TaxMethod; // Method actually applied (from 2027, revenue above 10 tỷ always means 'income')
   };
 }
 
@@ -117,6 +117,11 @@ export const REVENUE_THRESHOLDS = {
 // (Luật Điều 7.3: 3 tỷ; Luật 33/2026/QH16: 10 tỷ từ kỳ tính thuế 2027)
 export function getPercentageMethodMaxRevenue(year: number): number {
   return year >= 2027 ? 10_000_000_000 : 3_000_000_000;
+}
+
+/** From 2027 actual revenue above the limit forces the income method (Luật 33/2026) */
+export function isIncomeMethodForced(year: number, totalRevenue: number): boolean {
+  return year >= 2027 && totalRevenue > getPercentageMethodMaxRevenue(year);
 }
 
 // Giảm 30% thuế TNCN kinh doanh, cho thuê của cá nhân cư trú (NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP)
@@ -169,14 +174,15 @@ export const formatRate = (rate: number) =>
 export function getTaxMethodLabel(method: TaxMethod, year: number): string {
   return method === 'income'
     ? 'Phương pháp thu nhập (% lợi nhuận)'
-    : `Tỷ lệ % trên doanh thu (DT ${REVENUE_THRESHOLDS[2026] / 1e9}–${getPercentageMethodMaxRevenue(year) / 1e9} tỷ)`;
+    : 'Tỷ lệ % trên doanh thu';
 }
 
 export function getTaxMethodDescription(method: TaxMethod, year: number): string {
   const max = formatTy(getPercentageMethodMaxRevenue(year));
+  const range = `${formatTy(REVENUE_THRESHOLDS[2026])} đến ${max}`;
   return method === 'income'
-    ? `TNCN = (Doanh thu − Chi phí) × ${INCOME_TAX_BRACKETS_2026.map((b) => formatRate(b.rate)).join('/')} theo doanh thu năm. Bắt buộc khi doanh thu năm trên ${max}; cần hóa đơn, chứng từ chi phí hợp lệ.`
-    : `TNCN = (Doanh thu − ${formatTy(REVENUE_THRESHOLDS[2026])}) × tỷ lệ ngành (0,5%–5%). Chỉ được chọn khi doanh thu năm trên ${formatTy(REVENUE_THRESHOLDS[2026])} đến ${max}; không cần chứng từ chi phí.`;
+    ? `TNCN = (Doanh thu − Chi phí) × ${INCOME_TAX_BRACKETS_2026.map((b) => formatRate(b.rate)).join('/')} theo doanh thu năm. ${year === 2026 ? `Bắt buộc với hộ thuộc diện doanh thu trên ${max} ngay từ đầu năm` : `Bắt buộc khi doanh thu năm trên ${max}`}; cần hóa đơn, chứng từ chi phí hợp lệ.`
+    : `TNCN = (Doanh thu − ${formatTy(REVENUE_THRESHOLDS[2026])}) × tỷ lệ ngành (0,5%–5%). ${year === 2026 ? `Được chọn khi doanh thu năm trên ${range}; đã chọn từ đầu năm 2026 thì giữ đến hết năm dù doanh thu thực tế vượt ${max}` : `Chỉ được chọn khi doanh thu năm trên ${range}`}; không cần chứng từ chi phí.`;
 }
 
 export const BUSINESS_CATEGORY_LABELS: Record<BusinessCategory, string> = {
@@ -282,8 +288,9 @@ export function calculateBusinessLinesTax(
   const total = lines.reduce((sum, l) => sum + l.revenue, 0);
   const isAboveThreshold = total > threshold;
   const is2026 = year >= 2026;
-  // Vượt mức được chọn tỷ lệ: bắt buộc phương pháp thu nhập (NĐ 68/2026 Điều 4.5.b; Luật 33/2026)
-  const effective: TaxMethod = !is2026 ? 'khoan' : total > getPercentageMethodMaxRevenue(year) ? 'income' : method;
+  // 2026: a household that chose the percentage method at the start of the year keeps it for the whole year even if
+  // actual revenue ends above 3 tỷ; it switches from the next year (NĐ 68/2026 Điều 4.5.d, CV 9929/CT-QLNT 24/12/2026)
+  const effective: TaxMethod = !is2026 ? 'khoan' : isIncomeMethodForced(year, total) ? 'income' : method;
   // Suất ăn cho trường học, cơ sở y tế: miễn TNCN từ 2027, doanh thu vẫn tính vào tổng
   const exempt = lines.map((l) => year >= 2027 && !!l.mealExempt);
 
@@ -461,7 +468,7 @@ export function getMonthlyThreshold(year: number): number {
 
 /**
  * So sánh 2 phương pháp (từ 2026). Không trả chênh lệch cho phương án không hợp lệ:
- * DT vượt mức được chọn tỷ lệ thì khoanResult = null (bắt buộc phương pháp thu nhập).
+ * Từ 2027, DT trên 10 tỷ thì khoanResult = null. Kỳ 2026 trên 3 tỷ vẫn trả cả hai, kèm điều kiện.
  */
 export function compareTaxMethods(businesses: HouseholdBusiness[], year: BusinessTaxYear): {
   khoanResult: HouseholdBusinessTaxResult | null;
@@ -474,7 +481,7 @@ export function compareTaxMethods(businesses: HouseholdBusiness[], year: Busines
   const { totalAnnualRevenue: total, threshold } = incomeResult.summary;
 
   const max = getPercentageMethodMaxRevenue(year);
-  if (total > max) {
+  if (isIncomeMethodForced(year, total)) {
     return {
       khoanResult: null,
       incomeResult,
@@ -498,6 +505,15 @@ export function compareTaxMethods(businesses: HouseholdBusiness[], year: Busines
   const khoanTax = khoanResult.summary.totalTax;
   const incomeTax = incomeResult.summary.totalTax;
   const savings = Math.abs(khoanTax - incomeTax);
+  if (total > max) {
+    return {
+      khoanResult,
+      incomeResult,
+      recommendedMethod: khoanTax <= incomeTax ? 'khoan' : 'income',
+      savings,
+      explanation: `Doanh thu năm ${year} trên ${formatTy(max)}: hộ đã chọn tỷ lệ % từ đầu năm được giữ tỷ lệ % đến hết năm ${year} (NĐ 68/2026 Điều 4.5.d; Công văn 9929/CT-QLNT ngày 24/12/2026). Hộ thuộc diện doanh thu trên ${formatTy(max)} ngay từ đầu năm không được chọn tỷ lệ %, phải tính theo phương pháp thu nhập (Điều 4.5.b).`,
+    };
+  }
   return khoanTax <= incomeTax
     ? {
         khoanResult,

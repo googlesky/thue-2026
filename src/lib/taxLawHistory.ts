@@ -1,7 +1,7 @@
 /**
  * Tax Law History - Timeline and comparison data for Vietnam PIT law changes
  */
-import { LAW_CHANGES, formatViDate } from './lawChanges';
+import { LAW_CHANGES, formatChange, formatViDate } from './lawChanges';
 
 export interface TaxLawMilestone {
   id: string;
@@ -155,7 +155,7 @@ export const TAX_LAW_MILESTONES: TaxLawMilestone[] = [
     title: `Thay đổi từ ${formatViDate(g.effective)}`,
     description: g.note,
     type: 'effective' as const,
-    changes: g.items.map((i) => `${i.label}: ${i.before} → ${i.after}`),
+    changes: g.items.map(formatChange),
   })),
 ];
 

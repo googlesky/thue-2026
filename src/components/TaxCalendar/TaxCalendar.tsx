@@ -345,7 +345,7 @@ export default function TaxCalendar() {
           { badge: '31/3', color: 'bg-red-100', title: 'Tổ chức quyết toán', text: 'Tổ chức trả thu nhập quyết toán TNCN (kể cả quyết toán thay khi được ủy quyền), TNDN' },
           { badge: '30/4', color: 'bg-red-100', title: 'Cá nhân quyết toán', text: 'Cá nhân tự quyết toán TNCN: ngày cuối cùng của tháng 4' },
           { badge: 'Quý', color: 'bg-blue-100', title: 'Khai thuế quý', text: 'Cuối tháng đầu quý sau: GTGT quý, TNCN khấu trừ từ lương, hộ kinh doanh; GTGT khai tháng: ngày 20' },
-          { badge: '31/12', color: 'bg-green-100', title: 'Đăng ký NPT', text: 'Hạn đăng ký người phụ thuộc để giảm trừ cho chính năm tính thuế' },
+          { badge: '30/12', color: 'bg-green-100', title: 'Đăng ký NPT', text: 'Đăng ký người phụ thuộc trước ngày 31/12 để giảm trừ cho chính năm tính thuế' },
         ].map(card => (
           <div key={card.title} className="bg-white rounded-xl border border-gray-200 p-4">
             <div className="flex items-center gap-3 mb-2">

@@ -66,8 +66,10 @@ else assert.ok(!imports.includes('Theo từng mốc'), 'nhập khẩu: hết m�
 
 // BVMT xăng E10 40 lít: 2026 = 0; 2027: 40 × 4.000 × 90% = 144.000
 const environment = render(EnvironmentTax);
-has(environment, 'Dự thảo', '3.600', year <= 2026 ? '144.000' : '144.000 đ');
+has(environment, '3.600', year <= 2026 ? '144.000' : '144.000 đ');
 assert.equal(environment.includes('Chênh lệch'), year <= 2026);
+// The draft only covers up to 31/3/2027, so its note disappears afterwards
+assert.equal(environment.includes('Dự thảo'), new Date() < new Date(2027, 3, 1), 'draft note visibility');
 
 // Nhóm "Thuế khác" đứng sau "Tính toán", GTGT chuyển sang đó
 assert.equal(TAB_GROUPS[1].label, 'Thuế khác');

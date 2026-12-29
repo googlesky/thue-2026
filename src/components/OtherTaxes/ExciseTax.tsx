@@ -122,7 +122,7 @@ export function ExciseTax() {
           </div>
           {fuel && (
             <p className="text-xs text-primary-400">
-              Từ 01/01/2027 giá xăng còn cộng thuế bảo vệ môi trường và GTGT 10%. Bảng dưới đã tính cả hai, theo mức luật hiện có.
+              Từ 01/01/2027 giá xăng cộng thêm GTGT 10% và thuế bảo vệ môi trường theo mức luật. Thuế bảo vệ môi trường chỉ đúng khi không có nghị quyết kéo dài mức 0 đồng.
             </p>
           )}
         </>

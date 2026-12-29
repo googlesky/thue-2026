@@ -116,6 +116,10 @@ const html = renderToString(React.createElement(TaxChangesOverview)).replace(/<!
 ok(html.includes('Thuế nào đổi, đổi bao nhiêu') && html.includes('aria-pressed="true"'), 'render tổng quan');
 ok(html.includes('href="#excise-tax"') && html.includes('Từ 01/01/2027') && !html.includes('Từ 01/07/2026'), 'mặc định từ 01/11/2026');
 ok(!/\p{Extended_Pictographic}/u.test(html), 'không emoji');
+ok(html.split('Chờ nghị quyết').length === 3, 'petrol and diesel carry the pending stamp');
+ok(html.includes('0,45%') && html.includes('Thuế xăng dầu từ 01/01 đến 31/3/2027'), 'e-ID discount group and fuel draft shown by default');
+const eid = LAW_CHANGES.find((g) => g.effective === '2026-08-15')!;
+ok(lawStatus(eid, new Date(2027, 1, 28, 23)) === 'Đang áp dụng' && lawStatus(eid, new Date(2027, 2, 1)) === 'Đã hết hạn', 'e-ID discount ends 28/02/2027');
 
 // Modal luật: đã đổi và sắp đổi
 const modal = renderToString(React.createElement(LawInfoModal, { isOpen: true, onClose: () => {} }));

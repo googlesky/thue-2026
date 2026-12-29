@@ -56,7 +56,7 @@ function TimelineItem({ milestone, isLast }: { milestone: TaxLawMilestone; isLas
           </span>
         </div>
 
-        <h3 className="font-semibold text-gray-900 mb-1">{milestone.title}</h3>
+        <h3 className="font-semibold text-gray-900 mb-1 break-words">{milestone.title}</h3>
         <p className="text-sm text-gray-600">{milestone.description}</p>
 
         {milestone.changes && milestone.changes.length > 0 && (

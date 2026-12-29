@@ -561,8 +561,17 @@ export default function IncomeSummaryDashboard({
 
       {result.percentageLimitExceeded && (
         <p className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
-          Doanh thu kinh doanh (không kể cho thuê) trên {formatShortCurrency(result.percentageLimitExceeded)}/năm: bắt buộc tính thuế theo lợi nhuận.
-          Số thuế kinh doanh ở đây tính theo tỷ lệ %, chỉ để tham khảo. Hãy tính lại ở tab{' '}
+          {input.year === 2026 ? (
+            <>
+              Doanh thu kinh doanh năm 2026 (không kể cho thuê) trên {formatShortCurrency(result.percentageLimitExceeded)}: số trên đúng nếu bạn đã theo tỷ lệ % từ đầu năm (Công văn 9929/CT-QLNT).
+              Nếu ngay từ đầu năm đã thuộc diện doanh thu trên {formatShortCurrency(result.percentageLimitExceeded)} thì phải tính theo lợi nhuận ở tab{' '}
+            </>
+          ) : (
+            <>
+              Doanh thu kinh doanh (không kể cho thuê) trên {formatShortCurrency(result.percentageLimitExceeded)}/năm: bắt buộc tính thuế theo lợi nhuận.
+              Số thuế kinh doanh ở đây tính theo tỷ lệ %, chỉ để tham khảo. Hãy tính lại ở tab{' '}
+            </>
+          )}
           <a href="#household-business" className="underline underline-offset-2">Hộ kinh doanh</a>.
         </p>
       )}

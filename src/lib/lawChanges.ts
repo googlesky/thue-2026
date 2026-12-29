@@ -32,6 +32,8 @@ export interface LawChangeItem {
   tax: LawChangeTax;
   tab?: TabType;
   basis?: string;
+  pending?: string; // Condition still awaiting a legal document, shown as a stamp
+  until?: string; // Last day the draft row or pending stamp is shown ('YYYY-MM-DD')
 }
 
 export interface LawChangeGroup {
@@ -47,7 +49,7 @@ const LAW_33 = 'Luật 33/2026/QH16';
 const VAT_CUT = 'NQ 204/2025/QH15, NĐ 174/2025/NĐ-CP';
 const WAGE_2027 = 'NĐ 399/2026/NĐ-CP';
 const CUT_30 = 'NQ 43/2026/QH16, NĐ 398/2026/NĐ-CP';
-const EPT = 'NQ 579/2018/UBTVQH14';
+const EPT = 'NQ 579/2018/UBTVQH14; mức giảm năm 2026 theo NQ 19/2026/QH16, NQ 43/2026/NQ-CP';
 
 export const LAW_CHANGES: LawChangeGroup[] = [
   {
@@ -82,6 +84,16 @@ export const LAW_CHANGES: LawChangeGroup[] = [
     ],
   },
   {
+    effective: '2026-08-15',
+    until: '2027-02-28',
+    note: 'Giảm cho công dân có định danh điện tử mức 2, khai và nộp điện tử; hết ngày 28/02/2027',
+    items: [
+      { label: 'Trước bạ nhà, đất nhận chuyển nhượng', before: '0,5%', after: '0,45%', affects: 'Mỗi loại tài sản một lần trong năm, giảm tối đa 12.650.000 đ', tax: 'registration', tab: 'registration-fee', basis: 'TT 117/2026/TT-BTC, NQ 66.22/2026/NQ-CP' },
+      { label: 'Trước bạ ô tô đến 9 chỗ, lần 2 trở đi', before: '2%', after: '1%', affects: 'Mỗi loại tài sản một lần trong năm, giảm tối đa 12.650.000 đ', tax: 'registration', tab: 'registration-fee', basis: 'TT 117/2026/TT-BTC, NQ 66.22/2026/NQ-CP' },
+      { label: 'Trước bạ xe máy, lần 2 trở đi', before: '1%', after: '0%', affects: 'Mỗi loại tài sản một lần trong năm, giảm tối đa 12.650.000 đ', tax: 'registration', tab: 'registration-fee', basis: 'TT 117/2026/TT-BTC, NQ 66.22/2026/NQ-CP' },
+    ],
+  },
+  {
     effective: '2026-11-01',
     until: '2027-03-31',
     note: 'Giảm tạm thời cho xăng, hết ngày 31/3/2027',
@@ -97,7 +109,7 @@ export const LAW_CHANGES: LawChangeGroup[] = [
       { label: 'Trần đóng BHTN vùng I', before: '106,2tr', after: '114tr', affects: 'Người lương trên 106,2tr/tháng: đóng thêm tối đa 78.000 đ', tax: 'insurance', tab: 'region-compare', basis: WAGE_2027 },
       { label: 'GTGT hàng hóa, dịch vụ đang được giảm', before: '8%', after: '10%', affects: 'Người mua hàng, dịch vụ đang tính 8%', tax: 'vat', tab: 'vat', basis: VAT_CUT },
       { label: 'GTGT hộ kinh doanh theo tỷ lệ', before: 'Giảm 20% mức tỷ lệ', after: 'Hết giảm', affects: 'Hộ kinh doanh ngành đang được giảm GTGT', tax: 'vat', tab: 'household-business', basis: VAT_CUT },
-      { label: 'GTGT xăng dầu', before: 'Không phải kê khai, tính nộp', after: '10%', affects: 'Người mua xăng, dầu', tax: 'vat', tab: 'environment-tax' },
+      { label: 'GTGT xăng dầu', before: 'Không phải kê khai, tính nộp', after: '10%', affects: 'Người mua xăng, dầu', tax: 'vat', tab: 'environment-tax', basis: 'NQ 19/2026/QH16, NQ 43/2026/NQ-CP (hết 31/12/2026)' },
       { label: 'Hộ kinh doanh chọn nộp theo tỷ lệ % doanh thu', before: 'Đến 3 tỷ/năm', after: 'Đến 10 tỷ/năm', affects: 'Hộ kinh doanh doanh thu trên 3 đến 10 tỷ/năm', tax: 'business', tab: 'household-business', basis: LAW_33 },
       { label: 'Doanh nghiệp chọn nộp theo tỷ lệ % doanh thu', before: 'Đến 3 tỷ và không xác định được chi phí', after: 'Đến 10 tỷ, tự chọn', affects: 'Doanh nghiệp doanh thu đến 10 tỷ/năm', tax: 'corporate', tab: 'corporate-tax', basis: LAW_33 },
       { label: 'Suất ăn cho trường học, bệnh viện: hộ, cá nhân', before: 'Chịu thuế TNCN', after: 'Miễn thuế TNCN', affects: 'Hộ, cá nhân nấu suất ăn cho cơ sở giáo dục, khám chữa bệnh', tax: 'business', tab: 'household-business', basis: LAW_33 },
@@ -107,8 +119,8 @@ export const LAW_CHANGES: LawChangeGroup[] = [
       { label: 'Thuốc lá điếu', before: '75%', after: '75% + 2.000 đ/bao', affects: 'Người hút thuốc', tax: 'excise', tab: 'excise-tax', basis: SCT },
       { label: 'Nước giải khát có đường (trên 5 g/100 ml)', before: '0%', after: '8%', affects: 'Người mua nước ngọt', tax: 'excise', tab: 'excise-tax', basis: SCT },
       { label: 'Xe pick-up cabin kép, VAN đến 2.500 cm³', before: '15%', after: '18%', affects: 'Người mua xe bán tải, xe VAN', tax: 'excise', tab: 'excise-tax', basis: SCT },
-      { label: 'Bảo vệ môi trường: xăng', before: '0 đ', after: '4.000 đ/lít', affects: 'Người đổ xăng', tax: 'environment', tab: 'environment-tax', basis: EPT },
-      { label: 'Bảo vệ môi trường: dầu diesel', before: '0 đ', after: '2.000 đ/lít', affects: 'Xe tải, xe chạy dầu, người vận tải', tax: 'environment', tab: 'environment-tax', basis: EPT },
+      { label: 'Bảo vệ môi trường: xăng', before: '0 đ', after: '4.000 đ/lít', affects: 'Người đổ xăng', tax: 'environment', tab: 'environment-tax', basis: EPT, pending: 'Chờ nghị quyết', until: '2027-03-31' },
+      { label: 'Bảo vệ môi trường: dầu diesel', before: '0 đ', after: '2.000 đ/lít', affects: 'Xe tải, xe chạy dầu, người vận tải', tax: 'environment', tab: 'environment-tax', basis: EPT, pending: 'Chờ nghị quyết', until: '2027-03-31' },
       { label: 'Bảo vệ môi trường: dầu nhờn', before: '1.000 đ/lít', after: '2.000 đ/lít', affects: 'Người thay dầu xe, máy', tax: 'environment', tab: 'environment-tax', basis: EPT },
       { label: 'Thuế đất phi nông nghiệp: thêm diện miễn', before: 'Chưa miễn', after: 'Miễn', affects: 'Đất giáo dục; đất ở trong hạn mức của người dân tộc thiểu số vùng dân tộc thiểu số, miền núi', tax: 'land', tab: 'land-tax', basis: 'VBHN 190/VBHN-VPQH' },
     ],
@@ -170,7 +182,7 @@ export const LAW_CHANGES: LawChangeGroup[] = [
 export const LAW_DRAFTS: LawChangeItem[] = [
   { label: 'Bảo hiểm y tế', before: '4,5%', after: 'Dự kiến 5,1% từ 01/07/2027', affects: 'Người lao động: dự kiến đóng 1,7% thay vì 1,5%', tax: 'insurance' },
   { label: 'Ngưỡng miễn thuế hàng nhập nhỏ lẻ', before: '1tr/đơn', after: 'Dự kiến 100.000 đ/lần', affects: 'Người mua hàng nước ngoài', tax: 'import' },
-  { label: 'Thuế bảo vệ môi trường xăng dầu', before: '4.000 đ/lít xăng từ 01/01/2027', after: 'Dự kiến giữ 0 đ đến 31/3/2027, hoặc xăng 1.000 đ/lít và dầu 0 đ', affects: 'Người mua xăng, dầu', tax: 'environment' },
+  { label: 'Thuế xăng dầu từ 01/01 đến 31/3/2027', before: 'Bảo vệ môi trường 4.000 đ/lít xăng, 2.000 đ/lít diesel; GTGT 10%', after: 'Dự kiến GTGT 10%; bảo vệ môi trường giữ 0 đ (phương án Bộ Tài chính chọn) hoặc xăng 1.000 đ/lít, dầu 0 đ', affects: 'Người mua xăng, dầu. Bộ Tài chính ước tính xăng tăng 1.900–3.000, dầu 2.400 đ/lít', tax: 'environment', until: '2027-03-31' },
 ];
 
 export const LAW_UNCHANGED_2027: string[] = [
@@ -187,6 +199,10 @@ export const parseLocalDate = (iso: string): Date => {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d);
 };
+
+/** One-line summary of a change, keeping the pending condition when there is one */
+export const formatChange = ({ label, before, after, pending }: LawChangeItem): string =>
+  `${label}: ${before} → ${after}${pending ? ` (theo luật, ${pending.toLowerCase()})` : ''}`;
 
 export const formatViDate = (iso: string): string => iso.split('-').reverse().join('/');
 

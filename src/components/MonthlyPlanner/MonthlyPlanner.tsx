@@ -352,12 +352,6 @@ function MonthlyPlannerComponent({
                   stroke="#16a34a"
                   strokeDasharray="4 4"
                   strokeWidth={1.5}
-                  label={{
-                    value: `TB ${formatCurrency(summary.averageMonthlyNet)}`,
-                    position: 'right',
-                    fontSize: 9,
-                    fill: '#16a34a',
-                  }}
                 />
                 <Bar dataKey="insurance" stackId="stack" fill="#f97316" isAnimationActive={true} animationDuration={400} />
                 <Bar dataKey="tax" stackId="stack" fill="#ef4444" isAnimationActive={true} animationDuration={400} />
@@ -385,7 +379,7 @@ function MonthlyPlannerComponent({
             <span className="w-2.5 h-2.5 rounded-sm bg-[#22c55e]" /> Thực nhận
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-4 border-t-2 border-dashed border-green-600" /> NET trung bình
+            <span className="w-4 border-t-2 border-dashed border-green-600" /> NET trung bình {formatCurrency(summary.averageMonthlyNet)}
           </div>
         </div>
       </div>
@@ -449,7 +443,7 @@ function MonthlyPlannerComponent({
                           )}
                         </div>
                       </div>
-                      <span className="text-xs sm:text-sm font-mono tabular-nums font-bold text-green-600 flex-shrink-0 w-[80px] sm:w-[100px] text-right">
+                      <span className="text-xs sm:text-sm font-mono tabular-nums font-bold text-green-600 flex-shrink-0 min-w-[80px] sm:min-w-[100px] text-right">
                         {formatCurrency(m.net)}
                       </span>
                     </div>

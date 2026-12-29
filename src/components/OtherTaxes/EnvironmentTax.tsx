@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   ENVIRONMENT_ITEMS,
   ENVIRONMENT_TAX_DRAFT_NOTE,
+  ENVIRONMENT_TAX_DRAFT_UNTIL,
   calculateEnvironmentTax,
   getEnvironmentTaxRate,
 } from '@/lib/environmentTaxCalculator';
@@ -16,6 +17,9 @@ export function EnvironmentTax() {
   const [quantity, setQuantity] = useState(40);
 
   const item = ENVIRONMENT_ITEMS.find((i) => i.id === itemId)!;
+  const draftOpen = today < new Date(ENVIRONMENT_TAX_DRAFT_UNTIL.getTime() + 86_400_000);
+  // Fuels covered by the draft: those at 0 in 2026 and above 0 by law from 2027
+  const awaitingResolution = draftOpen && today >= new Date(2027, 0, 1) && item.rate2026 === 0;
   const columns = milestones(today, [new Date(2027, 0, 1)]);
   const amounts = columns.map((c) => calculateEnvironmentTax({ itemId, quantity, date: c.date }));
 
@@ -25,7 +29,7 @@ export function EnvironmentTax() {
       intro="Thuế tính theo số lượng xăng dầu, than, túi ni lông và một số hóa chất."
       sources={[
         'Nghị quyết 579/2018/UBTVQH14 (biểu thuế, áp dụng lại từ 01/01/2027).',
-        'Mức giảm đến hết 31/12/2026: Nghị quyết 109/2025/UBTVQH15, Nghị quyết 43/2026/NQ-CP.',
+        'Mức giảm đến hết 31/12/2026: Nghị quyết 109/2025/UBTVQH15, Nghị quyết 19/2026/QH16, Nghị quyết 43/2026/NQ-CP.',
       ]}
       form={
         <>
@@ -42,7 +46,11 @@ export function EnvironmentTax() {
       }
       result={
         <>
-          <Headline label="Thuế bảo vệ môi trường hôm nay" value={amounts[0]} />
+          <Headline
+            label="Thuế bảo vệ môi trường hôm nay"
+            value={amounts[0]}
+            note={awaitingResolution ? 'Mức theo luật khi không có nghị quyết kéo dài mức 0 đồng; xem ghi chú dự thảo bên dưới.' : undefined}
+          />
           <Row label={`Mức thu mỗi ${item.unit}`} value={dong(getEnvironmentTaxRate(itemId, today))} />
           {columns.length > 1 && (
             <CompareTable
@@ -68,10 +76,12 @@ export function EnvironmentTax() {
           cells: [new Date(2026, 11, 31), new Date(2027, 0, 1)].map((d) => formatNumber(getEnvironmentTaxRate(i.id, d))),
         }))}
       />
-      <p className="text-xs text-primary-500">
-        <span className="stamp stamp-flat mr-2">Dự thảo</span>
-        {ENVIRONMENT_TAX_DRAFT_NOTE}
-      </p>
+      {draftOpen && (
+        <p className="text-xs text-primary-500">
+          <span className="stamp stamp-flat mr-2">Dự thảo</span>
+          {ENVIRONMENT_TAX_DRAFT_NOTE}
+        </p>
+      )}
     </TaxCard>
   );
 }

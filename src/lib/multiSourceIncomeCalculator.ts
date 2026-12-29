@@ -374,6 +374,7 @@ export function calculateMultiSourceTax(input: MultiSourceInput): MultiSourceRes
   );
   const reductionRate = getBusinessPitReductionRate(year, businessRevenue);
   const percentageMax = getPercentageMethodMaxRevenue(year);
+  const note2026 = `Doanh thu năm 2026 trên ${formatTy(percentageMax)}: số trên đúng nếu bạn đã theo tỷ lệ % từ đầu năm (Công văn 9929/CT-QLNT). Nếu ngay từ đầu năm đã thuộc diện doanh thu trên ${formatTy(percentageMax)} thì phải tính theo thu nhập, xem tab Hộ kinh doanh.`;
   // Cho thuê bất động sản không có phương pháp thu nhập (Luật 109/2025/QH15 Điều 7.4)
   const ownBusinessRevenue = business.filter((r) => r.source.type !== 'rental').reduce((sum, r) => sum + r.annualAmount, 0);
   business.forEach((r, i) => {
@@ -394,13 +395,17 @@ export function calculateMultiSourceTax(input: MultiSourceInput): MultiSourceRes
     } else if (r.source.type === 'rental') {
       r.notes.push('Còn thuế GTGT 5% trên toàn bộ doanh thu cho thuê (nộp riêng)');
       if (isNewLaw && businessRevenue > percentageMax) {
-        r.notes.push(`Cho thuê nhà, đất luôn tính 5%. Cho thuê xe, thiết bị mà tổng doanh thu trên ${formatTy(percentageMax)} thì phải tính theo thu nhập, xem tab Hộ kinh doanh`);
+        r.notes.push(year === 2026
+          ? `Cho thuê nhà, đất luôn tính 5%. Cho thuê xe, thiết bị mà tổng doanh thu trên ${formatTy(percentageMax)}: tỷ lệ % vẫn đúng nếu đã chọn từ đầu năm 2026 (Công văn 9929/CT-QLNT); nếu ngay từ đầu năm đã thuộc diện trên ${formatTy(percentageMax)} thì phải tính theo thu nhập, xem tab Hộ kinh doanh`
+          : `Cho thuê nhà, đất luôn tính 5%. Cho thuê xe, thiết bị mà tổng doanh thu trên ${formatTy(percentageMax)} thì phải tính theo thu nhập, xem tab Hộ kinh doanh`);
       }
     }
     if (r.source.type === 'freelance') {
       r.notes.push('Tạm tính tỷ lệ dịch vụ 2% (phân phối hàng hóa 0,5%; sản xuất, vận tải 1,5%)');
       if (isNewLaw && ownBusinessRevenue > percentageMax) {
-        r.notes.push(`Doanh thu năm trên ${formatTy(percentageMax)}: bắt buộc tính theo thu nhập ((doanh thu − chi phí) × 17%, trên 50 tỷ là 20%), số trên chỉ để tham khảo`);
+        r.notes.push(year === 2026
+          ? note2026
+          : `Doanh thu năm trên ${formatTy(percentageMax)}: bắt buộc tính theo thu nhập ((doanh thu − chi phí) × 17%, trên 50 tỷ là 20%), số trên chỉ để tham khảo`);
       }
     }
   });

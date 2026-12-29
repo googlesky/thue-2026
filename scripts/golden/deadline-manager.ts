@@ -25,7 +25,7 @@ sameDay(get('rental_quarterly-2026-H2').dueDate, D(2027, 2, 1), 'cho thuê lần
 sameDay(get('vat_quarterly-2026-Q1').dueDate, D(2026, 5, 4), 'quý 1/2026 → 04/5/2026');
 sameDay(get('vat_quarterly-2026-Q3').dueDate, D(2026, 11, 2), 'quý 3/2026 → 02/11/2026');
 sameDay(get('household_quarterly-2026-Q4').dueDate, D(2027, 2, 1), 'hộ KD quý 4/2026 → 01/02/2027');
-sameDay(get('dependent_registration-2026').dueDate, D(2026, 12, 31), 'đăng ký NPT 31/12 của chính năm');
+sameDay(get('dependent_registration-2026').dueDate, D(2026, 12, 30), 'dependants: before 31/12, so 30/12 of the same year');
 eq(a.some(d => (d.type as string) === 'insurance_annual'), false, 'bỏ "Quyết toán BHXH 28/2"');
 eq('insurance_annual' in DEADLINE_CONFIGS, false, 'không còn cấu hình BHXH');
 assert.match(DEADLINE_CONFIGS.household_quarterly.name, /1 tỷ/); n++;
