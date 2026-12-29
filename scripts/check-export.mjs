@@ -1,6 +1,6 @@
 // Run after `npx next build`: every tool has its own static page with its own metadata and content.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { tsImport } from 'tsx/esm/api';
 
 const load = (path) => tsImport(path, import.meta.url);
@@ -66,5 +66,11 @@ assert.equal(new Set(titles).size, 52, 'titles must be unique');
 assert.equal(new Set(descriptions).size, 52, 'descriptions must be unique');
 assert.equal(read('sitemap.xml').match(/<loc>/g)?.length, 52, 'sitemap urls');
 assert.ok(!existsSync(new URL('og-image.png', out)), 'old share image is gone');
+
+// Next 16.0 prefetched "Range: bytes=0-63" of each page. Chrome then kept those 64 bytes in its HTTP cache
+// and showed a blank page on the next full load, because GitHub Pages resumes with a gzip body.
+for (const file of readdirSync(new URL('_next/static/', out), { recursive: true })) {
+  if (file.endsWith('.js')) assert.ok(!read(`_next/static/${file}`).includes('bytes=0-'), `${file} prefetches a byte range of the HTML`);
+}
 
 console.log('export OK: 51 tool pages + home');
