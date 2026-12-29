@@ -261,6 +261,11 @@ body {
 }
 
 /* Smooth scroll behavior */
+/* Some browsers paint native selects grey; :where keeps every bg-* class stronger */
+:where(select) {
+  background-color: #fff;
+}
+
 html {
   scroll-behavior: smooth;
   accent-color: #223349; /* native checkboxes, radios, ranges */

@@ -366,7 +366,7 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
               <p className="text-xs text-primary-400">
                 {result.householdBusiness.isExempt
                   ? 'Hộ kinh doanh không nộp TNCN, GTGT vì doanh thu không quá 1 tỷ đồng/năm.'
-                  : `Hộ kinh doanh tính TNCN theo: ${getTaxMethodLabel(result.householdBusiness.method, result.householdBusiness.year)}.`}
+                  : `Hộ kinh doanh tính TNCN theo: ${getTaxMethodLabel(result.householdBusiness.method, result.householdBusiness.year)}. Bảo hiểm của hộ gồm ${money(result.householdBusiness.compulsoryInsurance)} đ BHXH bắt buộc của chủ hộ, mức thấp nhất.`}
               </p>
 
               <details>
@@ -418,7 +418,7 @@ export function BusinessFormComparison({ tabState, onTabStateChange }: BusinessF
           <li>• Kỳ {shownYear}: {getBusinessPitReductionRate(shownYear, 0) > 0 ? 'hộ kinh doanh được giảm 30% thuế TNCN khi doanh thu năm đến 10 tỷ (NĐ 398/2026/NĐ-CP)' : 'không còn giảm 30% thuế TNCN kinh doanh'}; {shownYear === 2026 ? 'tỷ lệ GTGT được giảm 20% với ngành được giảm' : 'tỷ lệ GTGT không còn được giảm 20%'}.</li>
           <li>• Freelancer (không đăng ký kinh doanh) bị tạm khấu trừ 10% khoản chi từ 5 triệu đồng/lần; cuối năm quyết toán theo biểu lũy tiến 5 bậc, được giảm trừ gia cảnh, không được trừ chi phí (NĐ 253/2026/NĐ-CP Điều 8.2.c). Giả định mỗi lần chi trả từ 5 triệu đồng.</li>
           <li>• Doanh nghiệp có doanh thu kỳ trước liền kề không quá 1 tỷ được miễn thuế TNDN từ kỳ tính thuế 2026; doanh nghiệp mới xét doanh thu trong năm (Luật 09/2026/QH16 Điều 3, NĐ 141/2026/NĐ-CP).</li>
-          <li>• Chủ hộ có doanh thu trên 1 tỷ/năm phải đóng BHXH bắt buộc 25% mức thu nhập tự chọn (Luật BHXH 41/2024/QH15, CV 2220/BHXH-QLT). Kết quả đã trừ theo mức thấp nhất: {formatNumber(getOwnerSocialInsuranceAnnual(shownYear))} đ cho năm {shownYear}. Người đang đóng BHXH bắt buộc ở nơi làm việc hoặc đã đến tuổi nghỉ hưu có thể không phải đóng.</li>
+          <li>• Chủ hộ có doanh thu trên 1 tỷ/năm phải đóng BHXH bắt buộc 25% mức thu nhập tự chọn (Luật BHXH 41/2024/QH15, CV 2220/BHXH-QLT). Kết quả đã trừ theo mức thấp nhất: {formatNumber(getOwnerSocialInsuranceAnnual(shownYear))} đ cho năm {shownYear}. Người đang hưởng lương hưu hoặc đã đủ tuổi nghỉ hưu không thuộc diện này; người đồng thời đi làm có BHXH theo quy định riêng của Chính phủ.</li>
           <li>• BHXH là quyền lợi quan trọng, cần cân nhắc kỹ trước khi từ bỏ.</li>
         </ul>
       </div>

@@ -219,8 +219,9 @@ function calculateFreelancerOption(
 
 /**
  * Compulsory social insurance of a household owner above the revenue threshold: 25% (22% pension, 3% sickness)
- * of a self-chosen base, at least the reference salary (Law 41/2024/QH15 art. 31, 33; Official Letter 2220/BHXH-QLT).
- * Uses the lowest base. Owners already insured through a job or past retirement age do not pay it.
+ * of a self-chosen base, at least the reference salary (Law 41/2024/QH15 art. 31.1.d and 33.4; the 1 billion
+ * threshold and the 01/01/2026 start are in Official Letter 2220/BHXH-QLT). Uses the lowest base.
+ * Pensioners and owners past retirement age are exempt (art. 2.7).
  */
 export function getOwnerSocialInsuranceAnnual(year: number): number {
   return Array.from({ length: 12 }, (_, m) => 0.25 * getBaseSalary(new Date(year, m, 1))).reduce((a, b) => a + b, 0);
