@@ -97,8 +97,8 @@ export function PayrollBatch() {
               className="input-field font-data text-base !px-2 sm:!px-3 tracking-tighter sm:tracking-normal [tab-size:4]"
             />
             <p className="text-xs text-primary-500 mt-1">
-              Mỗi dòng một người: Họ tên; Lương gộp; Số người phụ thuộc; Lương đóng bảo hiểm. Dán thẳng từ Excel hoặc
-              ngăn bằng dấu chấm phẩy. Hai cột cuối bỏ trống được.
+              Mỗi dòng một người: Họ tên; Lương gộp; Số người phụ thuộc; Lương đóng bảo hiểm. Hai cột cuối bỏ trống được.
+              Dán từ Excel kèm dòng tiêu đề thì thứ tự cột nào cũng được.
             </p>
             <p className="text-xs text-primary-500 mt-1">
               Danh sách được tính ngay trên máy bạn, không gửi đi đâu và không lưu lại. Đóng hoặc tải lại trang là mất.
@@ -183,7 +183,14 @@ export function PayrollBatch() {
         <div className="text-sm">
           {parsed.header !== undefined && (
             <p className="text-primary-500 break-words">
-              Dòng {parsed.header} được coi là tiêu đề cột nên không tính: “{source[parsed.header - 1]?.trim().slice(0, 60)}”
+              {parsed.columns ? (
+                <>
+                  Đọc theo tiêu đề ở dòng {parsed.header}: {parsed.columns.used.join(', ')}.
+                  {parsed.columns.ignored.length > 0 && <> Không dùng: {parsed.columns.ignored.join(', ')}.</>}
+                </>
+              ) : (
+                <>Dòng {parsed.header} được coi là tiêu đề cột nên không tính: “{source[parsed.header - 1]?.trim().slice(0, 60)}”</>
+              )}
             </p>
           )}
           {parsed.totalRows.length > 0 && (

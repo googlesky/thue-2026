@@ -28,6 +28,8 @@ export interface PayrollParse {
   truncated: number;
   /** line taken as the column header, so that the screen can say it was not counted */
   header?: number;
+  /** header names, when the columns were read by name */
+  columns?: { used: string[]; ignored: string[] };
   /** lines taken as total rows of the pasted table, not counted either */
   totalRows: number[];
 }
@@ -50,8 +52,30 @@ const amount = (bare: string) =>
     bare.replace(/^(\d+)\.\d{1,2}$/, '$1').replace(/^(\d{4,})[.,]\d+$/, '$1').replace(/^([\d.]*\.\d+),\d*$|^([\d,]*,\d+)\.\d*$/, '$1$2'),
   ).value;
 
+/** Column positions from a header row, or null when no salary column is recognised */
+function readHeader(cells: string[]) {
+  const find = (...patterns: RegExp[]) => {
+    for (const pattern of patterns) {
+      const at = cells.findIndex((c) => pattern.test(c));
+      if (at >= 0) return at;
+    }
+    return -1;
+  };
+  const at = {
+    name: find(/họ.*tên|^tên/i, /^nhân viên/i),
+    // Not take-home pay, not the insurance salary, not the 13th month
+    gross: find(
+      /^(?!.*(net|thực|bảo hiểm|bh|13)).*(gộp|gross|tổng (lương|thu nhập))/i,
+      /^(?!.*(net|thực|bảo hiểm|bh|13)).*lương/i,
+    ),
+    dependents: find(/npt|số.*phụ thuộc/i, /phụ thuộc/i),
+    insurance: find(/(lương|mức).*(bảo hiểm|bh)/i),
+  };
+  return at.gross < 0 ? null : at;
+}
+
 export function parsePayroll(text: string): PayrollParse {
-  const parsed: PayrollParse = { rows: [], errors: [], truncated: 0, header: undefined, totalRows: [] };
+  const parsed: PayrollParse = { rows: [], errors: [], truncated: 0, header: undefined, columns: undefined, totalRows: [] };
   const lines = text.normalize('NFC').split(/\r\n?|\n/).flatMap((raw, index) => {
     if (!raw.trim()) return [];
     // Commas and spaces are never separators: they belong to amounts and names
@@ -61,29 +85,41 @@ export function parsePayroll(text: string): PayrollParse {
     return [{ line: index + 1, cells, nameAt, start, isTotal: nameAt >= 0 && TOTAL_LABEL.test(cells[nameAt]) }];
   });
 
-  // The salary sits in one column for the whole list: the most common one, the leftmost when tied
+  // Lines above the first number are titles; the last of them may name the columns
+  const firstRow = lines.findIndex((l) => l.start >= 0);
+  const header = lines[firstRow - 1];
+  const at = header && readHeader(header.cells);
+  if (at) {
+    const used = [at.name, at.gross, at.dependents, at.insurance].filter((i) => i >= 0);
+    parsed.header = header.line;
+    parsed.columns = { used: used.map((i) => header.cells[i]), ignored: header.cells.filter((c, i) => c && !used.includes(i)) };
+  }
+
+  // Without names, the salary sits in the most common column, the leftmost when tied
   const votes = new Map<number, number>();
   for (const l of lines) if (l.start >= 0 && !l.isTotal) votes.set(l.start, (votes.get(l.start) ?? 0) + 1);
   const salaryColumn = [...votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? 0;
 
   let named = true; // every row so far has a name
   let sum = 0; // salaries since the last total row
-  lines.forEach(({ line, cells, nameAt, start, isTotal }, index) => {
+  lines.forEach(({ line, cells, nameAt, start: guess, isTotal }, index) => {
+    if (at && index < firstRow) return;
     const fail = (message: string) => void parsed.errors.push({ line, message });
     const skipTotal = () => {
       parsed.totalRows.push(line);
       sum = 0;
     };
     if (isTotal) return skipTotal();
-    if (start < 0) {
+    if (guess < 0) {
       if (index === 0) parsed.header = line;
       else fail('Không đọc được lương');
       return;
     }
-    if (start > salaryColumn) return fail('Ô lương trống hoặc không phải số dương');
-
-    // From the salary on, columns are positional: an empty cell or "-" means "not given"
-    const [gross, dependents = '', insurance = ''] = cells.slice(start, start + 3).map((c) => (c === '-' ? '' : c));
+    // Without a header, columns are positional from the salary on. An empty cell or "-" means "not given"
+    const start = at ? at.gross : guess;
+    const [gross, dependents, insurance] = [start, at ? at.dependents : start + 1, at ? at.insurance : start + 2]
+      .map((i) => (cells[i] === '-' ? '' : cells[i] ?? ''));
+    if (start > salaryColumn && !at || numeric(gross) === null) return fail('Ô lương trống hoặc không phải số dương');
     const value = amount(numeric(gross)!);
     if (value < MIN_GROSS) return fail('Lương quá nhỏ, hãy kiểm tra thứ tự cột');
     if (value > MAX_MONTHLY_INCOME) return fail('Lương quá lớn, hãy kiểm tra lại');
@@ -97,7 +133,8 @@ export function parsePayroll(text: string): PayrollParse {
     if (declared && declared < BASE_SALARY_2026)
       return fail(`Lương đóng bảo hiểm thấp hơn mức tối thiểu ${formatNumber(BASE_SALARY_2026)} đ, hãy kiểm tra thứ tự cột`);
 
-    const hasName = nameAt >= 0 && nameAt < start;
+    const ownName = at && at.name >= 0 ? cells[at.name] : '';
+    const hasName = !!ownName || (nameAt >= 0 && nameAt < start);
     // A total row without a label: nameless in a named list, and exactly the sum of the rows above
     if (!hasName && named && parsed.rows.length > 1 && value === sum) return skipTotal();
     named &&= hasName;
@@ -110,7 +147,7 @@ export function parsePayroll(text: string): PayrollParse {
     parsed.rows.push({
       line,
       name: hasName
-        ? cells.slice(nameAt, start).find((c) => c && c !== '-' && !EMPLOYEE_CODE.test(c)) ?? cells[nameAt]
+        ? ownName || cells.slice(nameAt, start).find((c) => c && c !== '-' && !EMPLOYEE_CODE.test(c)) || cells[nameAt]
         : `Người ${parsed.rows.length + 1}`,
       gross: value,
       dependents: people,

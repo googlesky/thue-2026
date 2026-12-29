@@ -12,6 +12,7 @@ import {
   getMaxSocialInsuranceSalary,
   getFullEmployerCostResult,
   formatNumber,
+  lowInsuranceSalaryWarning,
 } from '@/lib/taxCalculator';
 import { CurrencyInputIssues, MAX_MONTHLY_INCOME, parseCurrencyInput } from '@/utils/inputSanitizers';
 import { EmployerCostTabState } from '@/lib/snapshotTypes';
@@ -258,8 +259,8 @@ export default function EmployerCostCalculator({
                   placeholder="Lương đóng BHXH, BHYT, BHTN"
                   className="w-full px-3 py-2 border border-line rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 />
-                {declaredWarning && (
-                  <p className="text-xs text-primary-700 mt-1">{declaredWarning}</p>
+                {(declaredWarning ?? lowInsuranceSalaryWarning(declaredSalary)) && (
+                  <p className="text-xs text-seal mt-1">{declaredWarning ?? lowInsuranceSalaryWarning(declaredSalary)}</p>
                 )}
                 <p className="text-xs text-primary-700">BH tính trên mức này - Thuế tính trên lương thực</p>
               </>

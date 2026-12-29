@@ -16,6 +16,7 @@ import {
   getMealAllowanceLimit,
   getVoluntaryPensionCap,
   DEPENDENT_INCOME_LIMIT,
+  lowInsuranceSalaryWarning,
 } from "@/lib/taxCalculator";
 import {
   grossToNet,
@@ -622,8 +623,8 @@ function TaxInputComponent({ onCalculate, initialValues }: TaxInputProps) {
                 placeholder="Ví dụ: lương thực 30tr, đóng BH trên 5tr"
                 aria-describedby="declared-salary-hint"
               />
-              {declaredWarning && (
-                <p className="text-xs text-primary-700 mt-1">{declaredWarning}</p>
+              {(declaredWarning ?? lowInsuranceSalaryWarning(declaredSalary)) && (
+                <p className="text-xs text-seal mt-1">{declaredWarning ?? lowInsuranceSalaryWarning(declaredSalary)}</p>
               )}
               <p
                 id="declared-salary-hint"

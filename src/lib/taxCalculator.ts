@@ -135,6 +135,14 @@ export function getRegionalMinimumWages(date: Date = new Date()) {
 export const BASE_SALARY = 2_340_000; // Lương cơ sở từ 01/07/2024 (đến 30/6/2026)
 export const BASE_SALARY_2026 = 2_530_000; // Lương cơ sở từ 01/7/2026 (NĐ 161/2026/NĐ-CP)
 
+/** Social Insurance Law 41/2024/QH15 Article 31.1.đ: the contribution salary is never below the reference level */
+export const lowInsuranceSalaryWarning = (salary?: number | string): string | null => {
+  const value = Number(salary);
+  return value > 0 && value < BASE_SALARY_2026
+    ? `Thấp hơn mức đóng tối thiểu ${formatNumber(BASE_SALARY_2026)} đ (Luật Bảo hiểm xã hội 41/2024/QH15, Điều 31).`
+    : null;
+};
+
 // Lấy lương cơ sở (mức tham chiếu) theo ngày
 export function getBaseSalary(date: Date = new Date()): number {
   return date >= EFFECTIVE_DATES.BASE_SALARY_2026 ? BASE_SALARY_2026 : BASE_SALARY;

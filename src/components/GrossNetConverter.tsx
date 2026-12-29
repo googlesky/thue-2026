@@ -12,6 +12,7 @@ import {
   TaxResult,
   calculateNewTax,
   DEPENDENT_INCOME_LIMIT,
+  lowInsuranceSalaryWarning,
 } from "@/lib/taxCalculator";
 import {
   CurrencyInputIssues,
@@ -405,9 +406,9 @@ export default function GrossNetConverter({
                     placeholder="Ví dụ: 5.000.000"
                     aria-describedby="gn-declared-salary-hint"
                   />
-                  {declaredWarning && (
-                    <p className="text-xs text-primary-700 mt-1">
-                      {declaredWarning}
+                  {(declaredWarning ?? lowInsuranceSalaryWarning(declaredSalary)) && (
+                    <p className="text-xs text-seal mt-1">
+                      {declaredWarning ?? lowInsuranceSalaryWarning(declaredSalary)}
                     </p>
                   )}
                   <p

@@ -6,7 +6,7 @@ import { renderToString } from 'react-dom/server';
 import { PayrollBatch } from '@/components/PayrollBatch';
 import { csvCell } from '@/lib/exportUtils';
 import { MAX_ROWS, SAMPLE, computePayroll, parsePayroll, payrollTable, payrollTsv } from '@/lib/payrollBatch';
-import { formatNumber, type RegionType } from '@/lib/taxCalculator';
+import { formatNumber, type RegionType, lowInsuranceSalaryWarning } from '@/lib/taxCalculator';
 
 // ---------- parsing ----------
 const one = (input: string) => {
@@ -47,7 +47,7 @@ for (const [input, name, gross, dependents, insurance] of reads) {
 }
 
 // header, blank lines, CRLF: skipped header is reported, error line numbers are the real ones
-const mixed = parsePayroll('Họ tên; Lương gộp; NPT\r\n\r\nA; 30.000.000\r\n\r\nH; abc\r\n10234; 30.000.000\r\nI; 30.000.000; 25\r\nK; 30.000.000; hai\r\nL; 99.000.000.000\r\nM; 30.000.000; 1,5\r\nN; 30tr\r\nO; 30.000.000; 0; x');
+const mixed = parsePayroll('Tên; Số tiền; Người\r\n\r\nA; 30.000.000\r\n\r\nH; abc\r\n10234; 30.000.000\r\nI; 30.000.000; 25\r\nK; 30.000.000; hai\r\nL; 99.000.000.000\r\nM; 30.000.000; 1,5\r\nN; 30tr\r\nO; 30.000.000; 0; x');
 assert.equal(mixed.header, 1);
 assert.deepEqual(mixed.rows.map((r) => [r.line, r.name]), [[3, 'A']]);
 assert.deepEqual(mixed.errors.map((e) => e.line), [5, 6, 7, 8, 9, 10, 11, 12]);
@@ -58,7 +58,7 @@ assert.match(mixed.errors[3].message, /người phụ thuộc/i);
 assert.equal(mixed.errors[4].message, 'Lương quá lớn, hãy kiểm tra lại');
 assert.match(mixed.errors[7].message, /đóng bảo hiểm/);
 assert.equal(parsePayroll('A; 30.000.000').header, undefined);
-assert.deepEqual(parsePayroll('  \n\n'), { rows: [], errors: [], truncated: 0, header: undefined, totalRows: [] });
+assert.deepEqual(parsePayroll('  \n\n'), { rows: [], errors: [], truncated: 0, header: undefined, columns: undefined, totalRows: [] });
 
 // A total row copied along with the list is not an employee; the surname "Tống" is
 for (const label of ['Tổng', 'TỔNG CỘNG', 'Tổng cộng:', 'Cộng', 'Total', 'Tổng số', 'Tổng quỹ lương', 'Tổng cộng (2 người)', 'Cộng phòng Kế toán', '']) {
@@ -84,6 +84,27 @@ for (const allowance of ['', '0']) {
   assert.match(parsePayroll(`A\t30.000.000\t${allowance}\t2`).errors[0].message, /thấp hơn mức tối thiểu 2\.530\.000 đ/);
 }
 assert.equal(one('A\t30.000.000\t0\t2.530.000')[3], 2_530_000);
+// With a header row the columns are read by name, in any order, and the unused ones are named
+const sheet = parsePayroll([
+  'BẢNG LƯƠNG THÁNG 12/2026',
+  'STT\tMã NV\tHọ và tên\tLương cơ bản\tPhụ cấp\tNPT\tLương đóng BHXH',
+  '1\tNV01\tNguyễn Văn A\t30.000.000\t0\t2\t10.000.000',
+  '2\tNV02\tTrần Thị B\t20.000.000\t\t0\t',
+  '3\tNV03\tLê Văn C\t\t500.000\t1\t10.000.000',
+  '\t\tTổng cộng\t50.000.000\t500.000\t3\t20.000.000',
+].join('\n'));
+assert.deepEqual(sheet.rows.map((r) => [r.name, r.gross, r.dependents, r.insuranceSalary]), [
+  ['Nguyễn Văn A', 30_000_000, 2, 10_000_000],
+  ['Trần Thị B', 20_000_000, 0, undefined],
+]);
+assert.deepEqual(sheet.errors, [{ line: 5, message: 'Ô lương trống hoặc không phải số dương' }]);
+assert.deepEqual([sheet.header, sheet.totalRows], [2, [6]]);
+assert.deepEqual(sheet.columns, { used: ['Họ và tên', 'Lương cơ bản', 'NPT', 'Lương đóng BHXH'], ignored: ['STT', 'Mã NV', 'Phụ cấp'] });
+// The total pay column wins over the basic one; take-home pay is never read as gross
+const wide = parsePayroll('Họ tên\tLương thực nhận\tLương cơ bản\tTổng thu nhập\tSố người phụ thuộc\nA\t26.000.000\t25.000.000\t30.000.000\t1');
+assert.deepEqual(wide.rows.map((r) => [r.gross, r.dependents]), [[30_000_000, 1]]);
+// A header without a salary column changes nothing
+assert.equal(parsePayroll('Tên\tSố tiền\tGhi chú\nA\t30.000.000').rows[0].gross, 30_000_000);
 // Phone and ID numbers keep their leading zero: not a salary
 assert.deepEqual(one('A\t0912345678\t30.000.000\t1'), ['A', 30_000_000, 1, undefined]);
 // Employee codes are not names, unless there is nothing else
@@ -140,6 +161,12 @@ const flagged = (month: Date) => run(month, sample).lines.filter((l) => l.belowM
 assert.deepEqual(flagged(months[0]), []);
 assert.deepEqual(flagged(months[1]), ['Nhân viên D']);
 assert.equal(run(months[1]).minimumWage, 5_700_000);
+
+// The single-person tools warn below the same floor
+assert.match(lowInsuranceSalaryWarning(2_529_999) ?? '', /2\.530\.000 đ/);
+assert.equal(lowInsuranceSalaryWarning('2530000'), null);
+assert.equal(lowInsuranceSalaryWarning(''), null);
+assert.equal(lowInsuranceSalaryWarning(undefined), null);
 
 // ---------- copy and CSV ----------
 const evil = run(months[0], parsePayroll('=HYPERLINK("x")\t30.000.000\n+cmd\t30000000\n-2+3 x\t30000000\n@a\t30000000\n"quoted\t30000000').rows);
