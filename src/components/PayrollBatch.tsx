@@ -2,11 +2,12 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { exportToCSV } from '@/lib/exportUtils';
-import { MAX_ROWS, SAMPLE, computePayroll, parsePayroll, payrollTable, payrollTsv } from '@/lib/payrollBatch';
+import { MAX_ROWS, SAMPLE, computePayroll, parsePayroll, payrollTable, payrollTsv, type Field, type Mapping } from '@/lib/payrollBatch';
 import { formatNumber, type RegionType } from '@/lib/taxCalculator';
 import { CheckField, Delta, Row, SelectField, TaxCard, dong } from './OtherTaxes/fields';
 
 const REGIONS = ['I', 'II', 'III', 'IV'];
+const FIELDS: [Field, string][] = [['name', 'Cột họ tên'], ['gross', 'Cột lương gộp'], ['dependents', 'Cột số người phụ thuộc'], ['insurance', 'Cột lương đóng bảo hiểm']];
 const monthLabel = (d: Date) => `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 const button = 'min-h-[44px] flex-1 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-semibold transition-colors';
 const th = 'px-2 py-2 text-right align-bottom font-semibold';
@@ -14,9 +15,13 @@ const td = 'px-2 py-2 text-right align-top font-data whitespace-nowrap';
 // The name column stays in view while the numbers scroll
 const nameCell = 'sticky left-0 bg-white px-2 py-2 text-left align-top';
 
+const columnsKey = (columns: { label: string }[]) => columns.map((c) => c.label).join('\t');
+
 export function PayrollBatch() {
   const [today] = useState(() => new Date());
   const [text, setText] = useState(SAMPLE);
+  // Columns chosen by hand, kept while the pasted list has the same columns
+  const [picked, setPicked] = useState<{ columns: string; mapping: Partial<Mapping> }>({ columns: '', mapping: {} });
   const [offset, setOffset] = useState(0);
   const [region, setRegion] = useState<RegionType>(1);
   const [unionFee, setUnionFee] = useState(true);
@@ -28,7 +33,16 @@ export function PayrollBatch() {
   const month = monthAt(offset);
   const previousMonth = monthAt(offset - 1);
 
-  const parsed = useMemo(() => parsePayroll(text), [text]);
+  const parsed = useMemo(() => {
+    const auto = parsePayroll(text);
+    return picked.columns === columnsKey(auto.columns) ? parsePayroll(text, picked.mapping) : auto;
+  }, [text, picked]);
+  const pick = (field: Field, column: number) => {
+    const columns = columnsKey(parsed.columns);
+    setPicked({ columns, mapping: { ...(picked.columns === columns ? picked.mapping : {}), [field]: column } });
+  };
+  const chooseColumns = text !== SAMPLE && parsed.columns.length > 1;
+  const noSalaryColumn = chooseColumns && parsed.mapping.gross < 0;
   const current = useMemo(
     () => computePayroll(parsed.rows, { month: new Date(today.getFullYear(), today.getMonth() + offset, 15), region, unionFee }),
     [parsed, today, offset, region, unionFee],
@@ -104,6 +118,28 @@ export function PayrollBatch() {
               Danh sách được tính ngay trên máy bạn, không gửi đi đâu và không lưu lại. Đóng hoặc tải lại trang là mất.
             </p>
           </div>
+          {chooseColumns && (
+            <fieldset className="border-l-2 border-primary-600 pl-3">
+              <legend className="sr-only">Các cột đang dùng để tính</legend>
+              <p className="text-sm text-primary-600 mb-2">Kiểm tra các cột đang dùng, sai thì chọn lại.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {FIELDS.map(([field, label]) => (
+                  <SelectField key={field} label={label} value={parsed.mapping[field]} onChange={(v) => pick(field, Number(v))}>
+                    <option value={-1}>{field === 'gross' ? 'Hãy chọn cột' : 'Không có'}</option>
+                    {parsed.columns.map((c, i) => (
+                      <option key={i} value={i}>{c.label || `Cột ${i + 1}`}{c.sample && ` (${c.sample.slice(0, 24)})`}</option>
+                    ))}
+                  </SelectField>
+                ))}
+              </div>
+              {parsed.otherPay !== undefined && (
+                <p className="text-sm font-semibold text-seal mt-2 break-words">
+                  Cột “{parsed.columns[parsed.otherPay].label}” có số khác với cột lương đang dùng. Nếu đó mới là tổng thu nhập trước bảo hiểm và
+                  thuế thì hãy chọn cột đó.
+                </p>
+              )}
+            </fieldset>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <SelectField label="Tháng tính lương" value={offset} onChange={(v) => setOffset(Number(v))}>
               {[-1, 0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{monthLabel(monthAt(n))}</option>)}
@@ -117,8 +153,8 @@ export function PayrollBatch() {
       }
       result={
         lines.length === 0 ? (
-          <p className="text-sm text-primary-500">
-            {parsed.errors.length ? 'Chưa dòng nào tính được. Xem lý do từng dòng bên dưới.' : 'Dán danh sách để bắt đầu.'}
+          <p className={`text-sm ${noSalaryColumn ? 'font-semibold text-seal' : 'text-primary-500'}`}>
+            {noSalaryColumn ? 'Chưa rõ cột nào là lương gộp (trước bảo hiểm và thuế). Hãy chọn ở ô “Cột lương gộp”.' : parsed.errors.length ? 'Chưa dòng nào tính được. Xem lý do từng dòng bên dưới.' : 'Dán danh sách để bắt đầu.'}
           </p>
         ) : (
           <>
@@ -183,18 +219,14 @@ export function PayrollBatch() {
         <div className="text-sm">
           {parsed.header !== undefined && (
             <p className="text-primary-500 break-words">
-              {parsed.columns ? (
-                <>
-                  Đọc theo tiêu đề ở dòng {parsed.header}: {parsed.columns.used.join(', ')}.
-                  {parsed.columns.ignored.length > 0 && <> Không dùng: {parsed.columns.ignored.join(', ')}.</>}
-                </>
-              ) : (
-                <>Dòng {parsed.header} được coi là tiêu đề cột nên không tính: “{source[parsed.header - 1]?.trim().slice(0, 60)}”</>
-              )}
+              Dòng {parsed.header} là tiêu đề nên không tính: “{source[parsed.header - 1]?.trim().slice(0, 60)}”
             </p>
           )}
           {parsed.totalRows.length > 0 && (
-            <p className="text-primary-500">Dòng {parsed.totalRows.join(', ')} là hàng tổng nên không tính như một người.</p>
+            <p className="text-primary-500 break-words">
+              Không tính như một người: {parsed.totalRows.map((n) => `dòng ${n} (${source[n - 1]?.split(/[\t;|]/).find((c) => /\p{L}{2}/u.test(c))?.trim() ?? 'không có tên'})`).join(', ')}. Nếu
+              có người trong số này, hãy ghi đủ họ trước tên.
+            </p>
           )}
           {parsed.errors.length > 0 && (
             <ul className="mt-1 max-h-48 overflow-y-auto divide-y divide-line" aria-label="Các dòng chưa tính" tabIndex={0}>
